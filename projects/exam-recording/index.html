@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实操考试录像工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="exam-recording-demo">
+    <div class="workbench">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark"><i data-icon="video" aria-hidden="true"></i></span>考务录像管理</div>
+        <nav class="topnav" aria-label="工作区">
+          <button type="button" data-page="studio" aria-pressed="true">录制台</button>
+          <button type="button" data-page="archive" aria-pressed="false">录像档案</button>
+        </nav>
+        <span class="demo"><i data-icon="flask-conical" aria-hidden="true"></i>模拟画面</span>
+      </header>
+
+      <section class="page" data-view="studio" aria-labelledby="exam-studio-title">
+        <div class="page-title">
+          <div>
+            <h1 id="exam-studio-title">实操录制台</h1>
+            <p class="subtitle" data-context>电气控制线路安装 · 上午场 · 03 号工位</p>
+          </div>
+          <div class="date"><i data-icon="calendar-days" aria-hidden="true"></i>2026 年 12 月 8 日</div>
+        </div>
+
+        <div class="studio">
+          <section class="panel monitor" aria-labelledby="exam-monitor-title">
+            <div class="panel-heading">
+              <h2 id="exam-monitor-title">多机位预览</h2>
+              <span class="online">3 / 3 机位就绪</span>
+            </div>
+            <div class="camera-screen camera-large">
+              <canvas data-scene="main" width="640" height="288" aria-label="电气实操工位的模拟画面"></canvas>
+              <div class="camera-title"><span class="camera-code" data-main-code>CAM 01</span><span class="camera-name" data-main-name>工位全景</span></div>
+              <span class="camera-status dot" data-camera-status data-state="paused">录制暂停</span>
+              <span class="video-time" data-main-time>2026-12-08 09:12:38</span>
+              <button class="enlarge" type="button" data-action="enlarge" aria-label="放大当前机位"><i data-icon="maximize-2" aria-hidden="true"></i></button>
+            </div>
+            <div class="camera-strip" aria-label="切换主画面机位">
+              <button class="camera-screen focus-camera" type="button" data-focus="1">
+                <canvas data-scene="thumb0" width="480" height="208" aria-hidden="true"></canvas>
+                <span class="camera-title"><span class="camera-code">CAM 02</span><span class="camera-name">操作特写</span></span>
+                <span class="camera-cycle"><i data-icon="arrow-up-right" aria-hidden="true"></i></span>
+              </button>
+              <button class="camera-screen focus-camera" type="button" data-focus="2">
+                <canvas data-scene="thumb1" width="480" height="208" aria-hidden="true"></canvas>
+                <span class="camera-title"><span class="camera-code">CAM 03</span><span class="camera-name">台面俯视</span></span>
+                <span class="camera-cycle"><i data-icon="arrow-up-right" aria-hidden="true"></i></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel control" aria-labelledby="exam-control-title">
+            <div class="panel-heading">
+              <h2 id="exam-control-title">录制控制</h2>
+              <span class="state-tag" data-state-tag data-state="paused">已暂停</span>
+            </div>
+            <div class="fields">
+              <label>考试场次<select data-session></select></label>
+              <label>考生<select data-candidate></select></label>
+            </div>
+            <div class="mode">
+              <span class="field-name">分段方式</span>
+              <div class="segments" role="group" aria-label="分段方式">
+                <button type="button" data-mode="manual" aria-pressed="true">手动分段</button>
+                <button type="button" data-mode="auto" aria-pressed="false">流程自动</button>
+              </div>
+              <p class="mode-rule" data-mode-rule>工作人员切换操作环节。</p>
+            </div>
+            <div class="workflow-heading"><h2>操作环节</h2><span data-workflow-progress>第 3 / 4 环节</span></div>
+            <ol class="steps" data-steps></ol>
+            <div class="actions">
+              <button class="action primary" type="button" data-action="primary"><i data-icon="play" aria-hidden="true"></i><span>继续录制</span></button>
+              <button class="action danger" type="button" data-action="finish"><i data-icon="square" aria-hidden="true"></i>结束录制</button>
+            </div>
+            <button class="next-action" type="button" data-action="advance"><span>切换到下一环节</span> <i data-icon="arrow-right" aria-hidden="true"></i></button>
+          </section>
+        </div>
+
+        <section class="panel timeline" aria-labelledby="exam-timeline-title">
+          <div class="panel-heading">
+            <h2 id="exam-timeline-title">多机位分段时间轴</h2>
+            <span class="time-total">累计录制<strong data-total>00:12:38</strong></span>
+          </div>
+          <div class="plot" data-timeline></div>
+          <div class="plot-footer">
+            <div class="plot-legend"><span>已分段</span><span>当前环节</span></div>
+            <span data-timeline-detail>同一时间点同步切分 3 个机位</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" data-view="archive" aria-labelledby="exam-archive-title" hidden>
+        <div class="page-title">
+          <div><h1 id="exam-archive-title">录像档案</h1><p class="subtitle">按场次、考生和操作环节查询录像</p></div>
+          <div class="date"><i data-icon="calendar-days" aria-hidden="true"></i>2026 年 12 月 8 日</div>
+        </div>
+        <section class="panel archive-panel" aria-labelledby="exam-files-title">
+          <div class="fields archive-filters">
+            <label>考试场次<select data-filter="session"></select></label>
+            <label>考生<select data-filter="candidate"></select></label>
+            <label>操作环节<select data-filter="stage"></select></label>
+          </div>
+          <div class="panel-heading"><h2 id="exam-files-title">录像片段</h2><span class="record-count" data-record-count></span></div>
+          <div class="record-grid record-header" aria-hidden="true">
+            <span>操作环节</span><span class="record-session">场次</span><span>考生</span><span>时长</span><span class="record-camera">机位</span><span>回放</span>
+          </div>
+          <div data-records></div>
+        </section>
+        <section class="panel review" data-review hidden aria-labelledby="exam-review-title">
+          <div class="panel-heading"><h2 id="exam-review-title" data-review-title></h2><button class="action" type="button" data-action="close-review">关闭回放</button></div>
+          <div class="review-layout">
+            <div>
+              <div class="camera-screen review-screen">
+                <canvas data-scene="review" width="640" height="288" aria-label="当前回放机位的模拟画面"></canvas>
+                <span class="camera-title"><span class="camera-code" data-review-code></span><span class="camera-name" data-review-camera></span></span>
+                <span class="video-time" data-review-timestamp></span>
+              </div>
+              <div class="review-actions">
+                <button class="action" type="button" data-action="playback">播放</button>
+                <input type="range" min="0" max="1" step="1" value="0" data-review-range aria-label="回放位置">
+                <span class="review-time" data-review-time></span>
+              </div>
+            </div>
+            <div class="review-options" role="group" aria-label="回放机位">
+              <span class="field-name">切换机位</span>
+              <button class="action" type="button" data-review-focus="0">工位全景</button>
+              <button class="action" type="button" data-review-focus="1">操作特写</button>
+              <button class="action" type="button" data-review-focus="2">台面俯视</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <dialog data-finish-dialog aria-labelledby="exam-finish-title">
+        <h2 id="exam-finish-title">结束并归档录制</h2>
+        <p class="subtitle" data-finish-copy></p>
+        <div class="dialog-actions">
+          <button class="action" type="button" data-action="cancel-finish" autofocus>返回录制台</button>
+          <button class="action primary" type="button" data-action="confirm-finish">结束并归档</button>
+        </div>
+      </dialog>
+      <dialog class="enlarge-dialog" data-enlarge-dialog aria-labelledby="exam-enlarge-title">
+        <div class="panel-heading"><h2 id="exam-enlarge-title">机位画面</h2><button class="action" type="button" data-action="close-enlarge">关闭</button></div>
+        <div class="camera-screen"><canvas data-scene="enlarge" width="720" height="405" aria-label="放大的模拟画面"></canvas></div>
+      </dialog>
+      <p class="visually-hidden" aria-live="polite" data-announcement></p>
+    </div>
+  </div>
+</body>
+</html>
