@@ -3,6 +3,7 @@ bin
 obj
 
 # Local environments, secrets and generated runtime files for every subproject.
+/runtime/supply-link/
 .DS_Store
 __pycache__/
 *.py[cod]
