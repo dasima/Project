@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f5">
+  <meta name="description" content="供需桥连接产品供给和采购需求，支持产品发布、搜索筛选与智能匹配。">
+  <title>供需桥 · 供需协同平台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="#market" aria-label="供需桥首页"><span class="brand-mark" data-icon="link"></span><span>供需桥</span></a>
+      <nav class="navigation" aria-label="主导航">
+        <a href="#market" data-nav="market" aria-current="page">产品市场</a>
+        <a href="#match" data-nav="match"><span data-icon="sparkle"></span>智能匹配</a>
+        <a href="#workspace" data-nav="workspace">供给工作台</a>
+      </nav>
+      <div class="header-actions">
+        <button class="button outline" type="button" data-action="new-demand">发布需求</button>
+        <button class="button primary" type="button" data-action="new-product"><span data-icon="plus"></span>发布产品</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="market-view">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="eyebrow"><span></span> 企业供需协同平台</p>
+          <h1 id="hero-title">连接优质供给，<br><em>精准匹配需求</em></h1>
+          <p class="hero-description">汇集产品与采购需求，让企业找货、选品、发布更简单。</p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="browse">浏览产品 <span data-icon="arrow-right"></span></button>
+            <a class="button ghost" href="#match"><span data-icon="sparkle"></span> 试试智能匹配</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="market-layout">
+        <section class="market" id="catalog" aria-labelledby="market-title">
+          <div class="section-heading">
+            <div><h2 id="market-title">产品市场</h2><p>浏览各类供给，找到符合采购条件的产品。</p></div>
+          </div>
+          <form class="filter-row" id="market-search" role="search">
+            <div class="search-field"><span data-icon="search"></span><input id="search" type="search" maxlength="120" placeholder="搜索产品、供应商或关键词" aria-label="搜索产品"></div>
+            <label class="select-field"><span data-icon="pin"></span><select id="region" aria-label="供应地区"><option value="">全部地区</option></select><span data-icon="chevron"></span></label>
+            <button class="button primary search-button" type="submit">搜索</button>
+          </form>
+          <div class="catalog-controls">
+            <div id="categories" class="categories" aria-label="产品品类"><button class="category active" type="button" aria-pressed="true">全部产品</button></div>
+          </div>
+          <div class="results-bar">
+            <p id="result-count" aria-live="polite">正在加载产品…</p>
+            <label class="sort-field"><select id="sort" aria-label="排序方式"><option value="new">最新发布</option><option value="price-asc">价格从低到高</option><option value="price-desc">价格从高到低</option></select><span data-icon="chevron"></span></label>
+          </div>
+          <div class="product-grid" id="product-grid" aria-live="polite"></div>
+        </section>
+
+        <aside class="sidebar" aria-label="采购工具">
+          <section class="assistant-card" aria-labelledby="assistant-title">
+            <div class="assistant-heading"><span class="assistant-mark" data-icon="sparkle"></span><div><h2 id="assistant-title">AI 智能匹配</h2><p>用一句话描述你的采购需求</p></div></div>
+            <form class="match-form" data-match-form>
+              <label class="field-label" for="quick-description">采购需求</label>
+              <textarea required minlength="2" maxlength="1200" id="quick-description" name="description" placeholder="例如，我想买 20 把透气办公椅，单价不超过 400 元。"></textarea>
+              <p class="examples-label">试试这些需求</p>
+              <div class="examples" data-examples></div>
+              <button class="button primary match-button" type="submit"><span data-icon="sparkle"></span> 开始智能匹配 <span data-icon="arrow-right"></span></button>
+              <p class="form-error" role="alert" hidden></p>
+            </form>
+          </section>
+          <section class="demand-card" aria-labelledby="demand-title">
+            <span class="demand-mark" data-icon="clipboard"></span>
+            <div><h2 id="demand-title">有明确采购计划？</h2><p>提交采购需求，集中管理需求记录。</p><button type="button" class="text-button" data-action="new-demand">发布采购需求 <span data-icon="arrow-right"></span></button></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <section class="inner-view" id="match-view" aria-labelledby="match-title" hidden>
+      <div class="page-intro"><div class="intro-icon" data-icon="sparkle"></div><h1 id="match-title" tabindex="-1">AI 智能匹配</h1><p>描述所需产品、采购数量、预算或供货地区，查看匹配产品与推荐理由。</p></div>
+      <form class="match-form full-match" data-match-form>
+        <label class="field-label" for="match-description">采购需求</label>
+        <textarea required minlength="2" maxlength="1200" id="match-description" name="description" placeholder="例如，我想在广东采购 200 个可定制的瓦楞纸箱，单价 5 元以内。"></textarea>
+        <div class="examples" data-examples></div>
+        <div class="match-actions"><button type="button" class="button outline" data-action="new-demand">发布这条需求</button><button type="submit" class="button primary match-button"><span data-icon="sparkle"></span> 开始智能匹配 <span data-icon="arrow-right"></span></button></div>
+        <p class="form-error" role="alert" hidden></p>
+      </form>
+      <div id="match-results" class="match-results" aria-live="polite"></div>
+    </section>
+
+    <section class="inner-view" id="workspace-view" aria-labelledby="workspace-title" hidden>
+      <div class="page-intro"><div class="intro-icon" data-icon="layers"></div><h1 id="workspace-title" tabindex="-1">供给工作台</h1><p>管理发布的产品和提交的采购需求。</p></div>
+      <div class="workspace-card">
+        <div class="workspace-tools">
+          <div class="workspace-tabs" aria-label="工作台内容"><button class="workspace-tab active" type="button" data-tab="products" aria-pressed="true">我的产品</button><button class="workspace-tab" type="button" data-tab="demands" aria-pressed="false">我的需求</button></div>
+          <button class="button primary" type="button" id="workspace-create" data-action="new-product"><span data-icon="plus"></span>发布产品</button>
+        </div>
+        <div id="workspace-list" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="#market"><span class="brand-mark" data-icon="link"></span><span>供需桥</span></a><nav aria-label="底部导航"><a href="#market">产品市场</a><a href="#match">智能匹配</a><a href="#workspace">供给工作台</a></nav></div></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
