@@ -9,6 +9,7 @@
 - [择途志愿](gaokao-local/README.md) — Java / React 高考志愿规划演示，支持模拟分数与位次预测、兴趣测评报告和招生数据清洗。
 - [织序服装商品工作台](fashion-studio/README.md) — 本地服装设计工具，支持 3D 模特换装和姿势调整、PSD 分层导出，以及商品目录按 SKC 批量改名。
 - [界首复合肥发货系统](jieshou-logistics-go/README.md) — 基于 Go、PostgreSQL 和 Kubernetes 的发货工作台，覆盖订单接入、配载、称重、出厂和签收，支持应用多副本部署及数据库主备切换。
+- [栖选商城](projects/retail-studio/README.md) — 基于 Go 和 SQLite 的自营 B2C 商城，H5、Android、iOS 和微信小程序共用商城与交易服务，支持商品交易、会员积分、价格管控、一级推广返佣、直播带货、秒杀和展厅自提。
 
 集运系统的启动入口：
 

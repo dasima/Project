@@ -1,0 +1,9 @@
+{
+  "pages": ["pages/store/index"],
+  "window": {
+    "navigationBarTitleText": "栖选商城",
+    "navigationBarBackgroundColor": "#103b36",
+    "navigationBarTextStyle": "white"
+  },
+  "style": "v2"
+}

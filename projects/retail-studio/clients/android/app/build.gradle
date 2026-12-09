@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+def storefront = providers.gradleProperty('retailUrl').getOrElse('http://10.0.2.2:4317')
+
+android {
+    namespace 'cn.qixuan.store'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'cn.qixuan.store'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        buildConfigField 'String', 'RETAIL_URL', groovy.json.JsonOutput.toJson(storefront)
+    }
+    buildFeatures { buildConfig true }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'preReleaseBuild') {
+        task.doFirst {
+            if (!storefront.startsWith('https://')) {
+                throw new GradleException('Release builds require an HTTPS retailUrl.')
+            }
+        }
+    }
+}

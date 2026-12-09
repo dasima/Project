@@ -4,6 +4,7 @@ obj
 
 # Local environments, secrets and generated runtime files for every subproject.
 /runtime/supply-link/
+/runtime/retail-studio/
 .DS_Store
 __pycache__/
 *.py[cod]

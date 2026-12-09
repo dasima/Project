@@ -1,0 +1,20 @@
+name: Qixuan
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Qixuan:
+    type: application
+    platform: iOS
+    sources: Sources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: 栖选商城
+        UILaunchScreen: {}
+        RetailURL: "https://shop.example.com"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.qixuan.store
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"

@@ -1,0 +1,2 @@
+<view wx:if="{{error}}" class="message">{{error}}</view>
+<web-view wx:elif="{{url}}" src="{{url}}" />

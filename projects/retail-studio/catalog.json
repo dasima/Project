@@ -1,0 +1,180 @@
+{
+  "products": [
+    {
+      "id": "air",
+      "title": "Air Pro 无线降噪耳机",
+      "category": "数码影音",
+      "subtitle": "沉浸降噪 · 40 小时长续航",
+      "price": 39900,
+      "listPrice": 59900,
+      "memberPrice": 37900,
+      "floor": 34900,
+      "stock": 90,
+      "image": "headphones.webp",
+      "badge": "本周热卖"
+    },
+    {
+      "id": "bottle",
+      "title": "随行真空保温杯 500ml",
+      "category": "品质出行",
+      "subtitle": "双层不锈钢 · 雾沙白",
+      "price": 11900,
+      "listPrice": 15900,
+      "memberPrice": 10900,
+      "floor": 7900,
+      "stock": 120,
+      "image": "bottle.webp",
+      "badge": "限量秒杀"
+    },
+    {
+      "id": "lamp",
+      "title": "灵感护眼桌面台灯",
+      "category": "家居软装",
+      "subtitle": "柔和面光 · 三档色温",
+      "price": 19900,
+      "listPrice": 25900,
+      "memberPrice": 18900,
+      "floor": 14900,
+      "stock": 75,
+      "image": "lamp.webp",
+      "badge": "限量秒杀"
+    },
+    {
+      "id": "mouse",
+      "title": "静音人体工学无线鼠标",
+      "category": "数码影音",
+      "subtitle": "双模连接 · 舒适握感",
+      "price": 13900,
+      "listPrice": 19900,
+      "memberPrice": 12900,
+      "floor": 9900,
+      "stock": 64,
+      "image": "mouse.webp",
+      "badge": "限量秒杀"
+    },
+    {
+      "id": "chair",
+      "title": "森系人体工学办公椅",
+      "category": "家居软装",
+      "subtitle": "腰背支撑 · 多档调节",
+      "price": 69900,
+      "listPrice": 89900,
+      "memberPrice": 66900,
+      "floor": 62900,
+      "stock": 32,
+      "image": "chair.webp",
+      "badge": "展厅同款"
+    },
+    {
+      "id": "storage",
+      "title": "叠放式多功能收纳箱",
+      "category": "居家日用",
+      "subtitle": "莫兰迪绿 · 25L 大容量",
+      "price": 8900,
+      "listPrice": 11900,
+      "memberPrice": 7900,
+      "floor": 6900,
+      "stock": 135,
+      "image": "storage.webp",
+      "badge": "自营精选"
+    },
+    {
+      "id": "speaker",
+      "title": "方糖便携蓝牙音箱",
+      "category": "数码影音",
+      "subtitle": "立体声场 · 亚麻灰",
+      "price": 23900,
+      "listPrice": 29900,
+      "memberPrice": 21900,
+      "floor": 16900,
+      "stock": 78,
+      "image": "speaker.webp",
+      "badge": "限量秒杀"
+    },
+    {
+      "id": "laptop",
+      "title": "轻薄办公笔记本 14 英寸",
+      "category": "数码影音",
+      "subtitle": "全天办公 · 金属机身",
+      "price": 329900,
+      "listPrice": 379900,
+      "memberPrice": 319900,
+      "floor": 299900,
+      "stock": 16,
+      "image": "laptop.webp",
+      "badge": "展厅同款"
+    }
+  ],
+  "categories": [
+    "数码影音",
+    "居家日用",
+    "家居软装",
+    "品质出行"
+  ],
+  "deals": [
+    {
+      "product": "bottle",
+      "price": 7900,
+      "remaining": 32,
+      "capacity": 60
+    },
+    {
+      "product": "lamp",
+      "price": 15900,
+      "remaining": 28,
+      "capacity": 48
+    },
+    {
+      "product": "speaker",
+      "price": 16900,
+      "remaining": 25,
+      "capacity": 60
+    },
+    {
+      "product": "mouse",
+      "price": 9900,
+      "remaining": 18,
+      "capacity": 48
+    }
+  ],
+  "showrooms": [
+    {
+      "id": "sh-jingan",
+      "city": "上海",
+      "name": "上海 · 静安体验展厅",
+      "address": "静安区愚园路 68 号",
+      "hours": "周一至周日 10:00–21:00",
+      "products": [
+        "air",
+        "lamp",
+        "chair",
+        "laptop"
+      ]
+    },
+    {
+      "id": "hz-hubin",
+      "city": "杭州",
+      "name": "杭州 · 湖滨体验展厅",
+      "address": "上城区延安路 258 号",
+      "hours": "周一至周日 10:00–21:00",
+      "products": [
+        "air",
+        "bottle",
+        "speaker",
+        "storage"
+      ]
+    }
+  ],
+  "live": {
+    "title": "好物体验间 · 冬日生活专场",
+    "host": "栖选官方",
+    "status": "replay",
+    "source": "/media/showcase.mp4",
+    "products": [
+      "air",
+      "bottle",
+      "lamp",
+      "speaker"
+    ]
+  }
+}
