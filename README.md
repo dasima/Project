@@ -6,6 +6,7 @@
 
 - [Parcelink 集运系统](projects/parcelink/README.md)：Python / Django + PostgreSQL 集运查询与运营管理 Demo，支持客户登录、运单轨迹、多个客户账号与管理后台。
 - [实操考试录像工作台](projects/exam-recording/README.md) — 多机位录制、自动分段和录像归档原型。
+- 供需协同平台，支持产品发布与维护、采购搜索与需求提交、智能匹配与推荐理由。[供需桥](supply-link/README.md)
 - [择途志愿](gaokao-local/README.md) — Java / React 高考志愿规划演示，支持模拟分数与位次预测、兴趣测评报告和招生数据清洗。
 - [织序服装商品工作台](fashion-studio/README.md) — 本地服装设计工具，支持 3D 模特换装和姿势调整、PSD 分层导出，以及商品目录按 SKC 批量改名。
 - [界首复合肥发货系统](jieshou-logistics-go/README.md) — 基于 Go、PostgreSQL 和 Kubernetes 的发货工作台，覆盖订单接入、配载、称重、出厂和签收，支持应用多副本部署及数据库主备切换。
