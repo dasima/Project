@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: jieshou-migrate-v1
+spec:
+  backoffLimit: 10
+  activeDeadlineSeconds: 1500
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: jieshou-logistics
+          args: [migrate]
+          env:
+            - name: PGHOST
+              value: jieshou-db-rw
+            - name: PGDATABASE
+              value: logistics
+            - name: PGSSLMODE
+              value: verify-full
+            - name: PGSSLROOTCERT
+              value: /db-ca/ca.crt
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: jieshou-db-app
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jieshou-db-app
+                  key: password
+          volumeMounts:
+            - name: ca
+              mountPath: /db-ca
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: ca
+          secret:
+            secretName: jieshou-db-ca

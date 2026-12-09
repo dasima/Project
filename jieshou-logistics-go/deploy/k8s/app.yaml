@@ -1,0 +1,122 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: jieshou-logistics
+spec:
+  selector:
+    app: jieshou-logistics
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: jieshou-logistics
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: jieshou-logistics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jieshou-logistics
+spec:
+  replicas: 3
+  minReadySeconds: 5
+  selector:
+    matchLabels:
+      app: jieshou-logistics
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: jieshou-logistics
+    spec:
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: jieshou-logistics
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: jieshou-logistics
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: jieshou-logistics
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PGHOST
+              value: jieshou-db-rw
+            - name: PGDATABASE
+              value: logistics
+            - name: PGSSLMODE
+              value: verify-full
+            - name: PGSSLROOTCERT
+              value: /db-ca/ca.crt
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: jieshou-db-app
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jieshou-db-app
+                  key: password
+          volumeMounts:
+            - name: ca
+              mountPath: /db-ca
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            timeoutSeconds: 3
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: ca
+          secret:
+            secretName: jieshou-db-ca

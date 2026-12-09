@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>界首发货工作台</title>
+<style>
+:root{font:16px/1.55 Inter,"Microsoft YaHei",system-ui,sans-serif;color:#152b2a;background:#f1f6f4;--teal:#087268;--border:#cadbd6}
+*{box-sizing:border-box}body{margin:0}header{background:#103d38;color:#fff;padding:1rem max(1rem,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:1rem}h1{font-size:1.2rem;margin:0}main{max-width:1152px;margin:auto;padding:1.5rem 1rem}section,article{border:1px solid var(--border);border-radius:12px;background:#fff;padding:1.25rem;margin-bottom:1rem}h2{font-size:1.1rem;margin:0 0 .8rem}h3{margin:.2rem 0;font-size:1rem}form,.toolbar,.actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:end}label{display:grid;gap:.25rem}input,select,button{font:inherit;border:1px solid var(--border);border-radius:8px;padding:.55rem .7rem;max-width:100%}input:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}button{cursor:pointer;background:#fff;color:#16453f}button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}button:disabled{opacity:.5;cursor:wait}p{margin:.45rem 0}.subtle{color:#55716b}.badge{display:inline-block;border-radius:40px;background:#dcefe8;padding:.15rem .65rem;color:#1a584a}.notice{min-height:1.5rem}.error{color:#951f31}.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid var(--border);padding:.55rem .65rem}th{color:#55716b}#paper{display:none}[hidden]{display:none!important}
+@media(max-width:620px){main{padding:.8rem}section,article{padding:.9rem}form label{min-width:min(100%,12rem)}input{width:100%}}
+@media print{body{background:#fff}header,main{display:none}#paper{display:block;padding:10mm}#paper section{break-inside:avoid;border:1px solid #333;margin-bottom:4mm}}
+</style>
+</head>
+<body>
+<header><h1>界首发货工作台</h1><span id="who"></span><button id="logout" hidden>退出</button></header>
+<main>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  <section id="login"><h2>岗位登录</h2><form id="login-form"><label>访问令牌<input name="token" type="password" required autocomplete="off"></label><button class="primary">进入工作台</button></form></section>
+  <div id="workspace" hidden>
+    <div id="tools"></div>
+    <section id="shipments"><h2>运单</h2><form id="search"><label>运单号<input name="id" placeholder="扫描或输入运单号" autocomplete="off"></label><button>查询</button><button type="button" id="clear">查看全部</button></form></section>
+    <div id="waybills"></div>
+  </div>
+</main>
+<div id="paper"></div>
+<script>
+const byID = id => document.getElementById(id);
+const roles = {dispatch:'调度',gate:'门卫',yard:'化管与装货',scale:'地磅',print:'值班打印',shipper:'发货确认',checker:'复核',driver:'司机',registry:'登记审核',erp:'ERP'};
+const states = {allocated:'待接单',accepted:'待入园',entered:'待过皮',tared:'待叫号',called:'待核对配方',formula_hold:'配方待复核',formula_checked:'待打印',printed:'待装货',loaded:'待发货确认',shipper_confirmed:'待重车过磅',weighed:'待复核',verified:'待出厂',in_transit:'运输中',received:'已签收',cancelled:'已撤销'};
+const actions = [
+  ['driver','accept','接单',['allocated']], ['gate','enter','扫码入园',['accepted'], [['reason','黑名单例外原因（如适用）']]],
+  ['scale','tare','提交皮重',['entered'],[['weight_kg','皮重（公斤）','number',true]]],
+  ['yard','call','叫号',['tared']], ['yard','formula_check','确认配方',['called','formula_hold'],[['reason','配方复核结果（如适用）']]],
+  ['yard','formula_issue','上报配方问题',['called','formula_checked'],[['reason','异常说明','text',true]]],
+  ['print','print','确认四联单出纸',['formula_checked'],[['paper_confirmed','已核对实物出纸','checkbox',true]]],
+  ['print','reprint','登记补打',['printed','loaded','shipper_confirmed','weighed','verified'],[['paper_confirmed','已核对实物出纸','checkbox',true],['reason','补打原因','text',true]]],
+  ['yard','load','确认装货',['printed']], ['shipper','shipper_sign','确认发货',['loaded']],
+  ['scale','weigh','提交重磅',['shipper_confirmed','weighed','verified'],[['weight_kg','重磅重量（公斤）','number',true],['reason','复磅原因（如适用）']]],
+  ['checker','verify','复核确认',['weighed']], ['gate','depart','确认出厂',['verified']], ['driver','receive','确认签收',['in_transit']],
+  ['dispatch','cancel','撤销配载',['allocated','accepted'],[['reason','撤销原因','text',true]]]
+];
+let token = '', account, pending, searchID = '';
+
+function element(tag, text = '', className = '') {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (className) e.className = className;
+  return e;
+}
+function notice(text, error = false) {
+  byID('notice').textContent = text;
+  byID('notice').classList.toggle('error', error);
+}
+async function api(path, data) {
+  const request = {headers:{Authorization:`Bearer ${token}`}};
+  if (data !== undefined) {
+    const body = JSON.stringify(data);
+    if (pending && (pending.path !== path || pending.body !== body)) {
+      throw new Error('上一笔提交结果待确认，请用原数据重试或重新登录后核对运单。');
+    }
+    pending ??= {path, body, key: crypto.randomUUID()};
+    request.method = 'POST';
+    request.body = body;
+    request.headers['Content-Type'] = 'application/json';
+    request.headers['Idempotency-Key'] = pending.key;
+  }
+  let response;
+  try {
+    response = await fetch(path, request);
+  } catch {
+    throw new Error('连接中断，请用原数据重试。');
+  }
+  const result = await response.json().catch(() => ({}));
+  if (data !== undefined && response.status < 500) pending = undefined;
+  if (!response.ok) throw new Error(result.error || '服务暂不可用，请重试。');
+  return result;
+}
+function button(label, fn) {
+  const b = element('button', label);
+  b.type = 'button';
+  b.addEventListener('click', () => run(b, fn));
+  return b;
+}
+async function run(b, fn) {
+  b.disabled = true;
+  try { await fn(); } catch (error) { notice(error.message, true); } finally { b.disabled = false; }
+}
+function form(label, fields, submit) {
+  const entry = element('form');
+  const controls = fields.map(([name, caption, type = 'text', required = false]) => {
+    const wrapper = element('label', caption);
+    const input = element('input');
+    input.name = name;
+    input.type = type;
+    input.required = required;
+    if (type === 'number') input.min = 1;
+    wrapper.append(input);
+    entry.append(wrapper);
+    return input;
+  });
+  const send = element('button', label, 'primary');
+  entry.append(send);
+  entry.addEventListener('submit', event => {
+    event.preventDefault();
+    run(send, () => submit(Object.fromEntries(controls.filter(c => c.value || c.type === 'checkbox').map(c => [c.name,
+      c.type === 'checkbox' ? c.checked : c.type === 'number' ? Number(c.value) : c.value.trim()
+    ])), entry));
+  });
+  return entry;
+}
+function table(rows, columns) {
+  const wrap = element('div', '', 'table');
+  const grid = element('table');
+  const header = grid.createTHead().insertRow();
+  columns.forEach(([,label]) => header.append(element('th',label)));
+  const body = grid.createTBody();
+  rows.forEach(row => {
+    const line = body.insertRow();
+    columns.forEach(([field]) => line.append(element('td', String(row[field] ?? '—'))));
+  });
+  wrap.append(grid);
+  return wrap;
+}
+function printedCopy(w) {
+  const paper = byID('paper');
+  paper.replaceChildren();
+  for (const name of ['提货单','回单','出门证','装车票']) {
+    const copy = element('section');
+    copy.append(element('h2',name), element('p',`运单 ${w.id}　车牌 ${w.plate}　订单 ${w.order_id}`),
+      element('p',`${w.product}　计划 ${w.planned_kg} 公斤　${w.ticket_id}`), element('p',`配方 ${w.formula_version}　${w.formula}`));
+    paper.append(copy);
+  }
+  window.print();
+}
+function card(w) {
+  const item = element('article');
+  item.append(element('span',states[w.state] || w.state,'badge'),element('h3',`${w.plate} · ${w.product}`),
+    element('p',`运单 ${w.id} · 计划 ${w.planned_kg} 公斤${w.net_kg == null ? '' : ` · 净重 ${w.net_kg} 公斤`}`,'subtle'));
+  if (['yard','print','checker','dispatch'].includes(account.role)) item.append(element('p',`配方 ${w.formula_version} · ${w.formula}`));
+  if (account.role === 'print' && ['formula_checked','printed','loaded','shipper_confirmed','weighed','verified'].includes(w.state)) {
+    item.append(button('打印四联单', () => printedCopy(w)));
+  }
+  for (const [role,name,label,from,fields = []] of actions) {
+    if (role !== account.role || !from.includes(w.state)) continue;
+    item.append(form(label, fields, async data => {
+      if (name === 'formula_check') data.formula_version = w.formula_version;
+      await api(`/api/waybills/${encodeURIComponent(w.id)}/actions`, {action:name,version:w.version,...data});
+      notice(`已提交${label}`);
+      await showWaybills();
+    }));
+  }
+  if (account.role !== 'driver') {
+    const events = element('div');
+    item.append(button('查看操作记录', async () => {
+      const rows = await api(`/api/waybills/${encodeURIComponent(w.id)}/events`);
+      events.replaceChildren(table(rows,[['action','操作'],['actor','操作人'],['created_at','时间']]));
+    }), events);
+  }
+  return item;
+}
+async function showWaybills() {
+  const target = byID('waybills');
+  async function page(after) {
+    const query = new URLSearchParams({id:searchID,after});
+    const rows = await api(`/api/waybills?${query}`);
+    target.querySelector('[data-next]')?.remove();
+    if (!after) target.replaceChildren();
+    if (!rows.length && !after) target.append(element('p','暂无运单','subtle'));
+    target.append(...rows.map(card));
+    if (rows.length === 100) {
+      const next = button('加载更多', () => page(rows.at(-1).id));
+      next.dataset.next = '';
+      target.append(next);
+    }
+  }
+  await page('');
+}
+function toolSection(title, endpoint, columns, input, submitLabel) {
+  const group = element('section');
+  const result = element('div');
+  group.append(element('h2',title));
+  if (input) group.append(form(submitLabel,input,async (data, entry) => {
+    const response = await api(endpoint,data);
+    entry.reset();
+    notice(response.blacklist_warning ? '运单已生成，司机命中黑名单。' : '已保存');
+    if (endpoint === '/api/waybills') await showWaybills();
+  }));
+  if (columns) group.append(button('查询',async () => {
+    result.replaceChildren(table(await api(endpoint),columns));
+  }),result);
+  byID('tools').append(group);
+}
+function showTools() {
+  byID('tools').replaceChildren();
+  const required = (name,label,type = 'text') => [name,label,type,true];
+  if (['dispatch','erp'].includes(account.role)) toolSection('订单','/api/orders',
+    [['id','订单行号'],['product','品项'],['reserved_kg','占用（公斤）'],['available_kg','可配（公斤）'],['shipped_kg','已核销（公斤）']],
+    [required('id','订单行号'),required('revision','来源版本','number'),required('product','品项'),required('formula_version','配方版本'),required('formula','配方内容'),required('total_kg','可发重量（公斤）')],'保存订单');
+  if (['dispatch','registry'].includes(account.role)) toolSection('司机与车辆','/api/drivers',
+    [['id','司机账号'],['name','姓名'],['plate','车牌'],['approved','通过审核'],['blacklisted','黑名单']],account.role === 'registry' ?
+    [required('id','司机账号'),required('name','姓名'),required('plate','车牌'),['approved','审核通过','checkbox'],['blacklisted','列入黑名单','checkbox'],required('reason','审核原因')] : null,'提交审核');
+  if (account.role === 'dispatch') toolSection('新建配载','/api/waybills',null,
+    [required('order_id','订单行号'),required('driver_id','司机账号'),required('plate','车牌'),required('planned_kg','计划重量（公斤）','number')],'生成运单');
+  if (['dispatch','yard','print'].includes(account.role)) toolSection('电子装车票','/api/tickets',
+    [['ticket_id','装车票'],['plate','车牌'],['called_by','叫号人'],['loaded_by','装货确认人']],null);
+}
+byID('login-form').addEventListener('submit',event => {
+  event.preventDefault();
+  run(event.submitter, async () => {
+    token = new FormData(event.target).get('token').trim();
+    account = await api('/api/me');
+    byID('who').textContent = `${roles[account.role]} · ${account.id}`;
+    byID('login').hidden = true;
+    byID('logout').hidden = false;
+    byID('workspace').hidden = false;
+    event.target.reset();
+    notice('');
+    showTools();
+    byID('shipments').hidden = ['erp','registry'].includes(account.role);
+    if (!byID('shipments').hidden) await showWaybills();
+  });
+});
+byID('logout').addEventListener('click',() => location.reload());
+byID('search').addEventListener('submit',event => {
+  event.preventDefault();
+  searchID = new FormData(event.target).get('id').trim();
+  run(event.submitter,showWaybills);
+});
+byID('clear').addEventListener('click',event => {
+  searchID = '';
+  byID('search').reset();
+  run(event.currentTarget,showWaybills);
+});
+</script>
+</body>
+</html>
