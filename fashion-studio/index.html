@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>织序 · 服装商品工作台</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>织序</strong><small>服装商品工作台</small></div></div>
+    <nav class="navigation" aria-label="工作区">
+      <button class="nav active" data-view="studio"><span data-icon="layout"></span>设计工作台</button>
+      <button class="nav" data-view="listing"><span data-icon="box"></span>商品上架</button>
+    </nav>
+    <div class="header-actions">
+      <button class="quiet" id="save-project" title="下载可继续编辑的项目"><span data-icon="save"></span>保存项目</button>
+      <button class="primary" id="open-export"><span data-icon="download"></span>导出图稿<span data-icon="chevron"></span></button>
+    </div>
+  </header>
+
+  <main id="studio-view" class="workspace">
+    <section class="workspace-title">
+      <div><div class="eyebrow">DESIGN STUDIO</div><h1 id="project-title">服装设计工作台</h1></div>
+      <div class="title-actions"><span class="project-tag"><i></i><span id="project-tag">3D 样衣</span></span><button class="outline" id="import-button"><span data-icon="upload"></span>导入素材</button></div>
+    </section>
+
+    <div class="editor">
+      <aside class="panel layer-panel" aria-label="图层">
+        <div class="panel-heading"><div><span data-icon="layers"></span><h2>图层</h2></div><button class="icon-button" id="add-layer" title="导入图层" aria-label="导入图层"><span data-icon="plus"></span></button></div>
+        <div class="panel-subheading"><span>素材与部件</span><output id="layer-count"></output></div>
+        <div id="layers" class="layers"></div>
+        <div class="panel-footer"><button class="outline wide" id="sample-button"><span data-icon="refresh"></span>打开内置样衣</button></div>
+      </aside>
+
+      <section class="preview" aria-label="预览">
+        <div class="stage-toolbar">
+          <div class="segmented" aria-label="预览模式"><button id="scene-mode" class="active" aria-pressed="true"><span data-icon="cube"></span>3D 场景</button><button id="image-mode" aria-pressed="false"><span data-icon="image"></span>平面素材</button></div>
+          <div class="stage-tools"><button class="icon-button" id="zoom-out" title="缩小" aria-label="缩小"><span data-icon="minus"></span></button><button class="zoom-label" id="reset-view" title="重置视角">100%</button><button class="icon-button" id="zoom-in" title="放大" aria-label="放大"><span data-icon="plus"></span></button></div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="canvas" aria-label="服装和素材预览"></canvas>
+          <div class="stage-corner"><span class="corner-lines"></span><span id="stage-caption">实时预览</span></div>
+          <div class="view-controls" id="view-controls"><button data-angle="0" title="正视">前</button><button data-angle="1.57079632679" title="侧视">侧</button><button data-angle="3.14159265359" title="后视">后</button></div>
+          <div class="empty-stage" id="empty-stage" hidden><span data-icon="image"></span><strong>在这里编辑图片</strong><button class="outline" id="empty-import">导入 PSD、JPG 或 PNG</button></div>
+        </div>
+        <div class="stage-footer"><span id="stage-hint"><span data-icon="move"></span>拖动旋转 · 滚动缩放</span><span id="stage-state" class="stage-state">站立</span></div>
+      </section>
+
+      <aside class="panel property-panel" aria-label="编辑属性">
+        <div class="panel-heading"><div><span data-icon="sliders"></span><h2>编辑属性</h2></div></div>
+        <nav class="tabs" id="property-tabs" aria-label="编辑属性分类"></nav>
+        <div id="properties" class="properties"></div>
+      </aside>
+    </div>
+  </main>
+
+  <main id="listing-view" class="workspace" hidden>
+    <section class="workspace-title"><div><div class="eyebrow">PRODUCT LISTING</div><h1>商品上架</h1></div><button class="primary" id="scan-folder"><span data-icon="folder"></span>读取商品目录</button></section>
+    <div class="listing-grid">
+      <section class="panel listing-card"><h2>批量商品</h2><label for="folder-path">商品父目录</label><input id="folder-path" placeholder="C:\商品素材"><small>每个直接子文件夹对应一件商品。</small><div id="listing-summary" class="listing-summary">等待读取目录</div><div id="listing-table" class="listing-table"></div><div class="listing-actions"><button class="outline" id="download-manifest" disabled><span data-icon="download"></span>导出商品清单</button><button class="primary" id="rename-folders" disabled>按 SKC 重命名</button></div></section>
+      <section class="panel listing-card"><h2>店铺与文案</h2><div class="connection"><i></i><span>店铺接口待配置</span></div><p>可手动回填平台返回的 SKC，也可导入含有「原文件夹,SKC」两列的 CSV。</p><button class="outline wide" id="import-skc"><span data-icon="upload"></span>导入 SKC 表</button><hr><label for="product-name">商品名称</label><input id="product-name" placeholder="例如，落肩短袖 Polo 衫"><label for="product-pattern">颜色、图案或卖点</label><input id="product-pattern" placeholder="例如，砂岩色、纯色、透气棉质"><button class="outline wide" id="generate-copy"><span data-icon="sparkle"></span>生成介绍与提示词</button><label for="product-copy">商品文案</label><textarea id="product-copy" rows="6" readonly></textarea><button class="quiet" id="copy-copy"><span data-icon="copy"></span>复制文案</button></section>
+    </div>
+  </main>
+
+  <input type="file" id="file-input" accept=".psd,.jpg,.jpeg,.png,.json" multiple hidden>
+  <input type="file" id="texture-input" accept="image/png,image/jpeg" hidden>
+  <input type="file" id="mesh-input" accept=".obj" hidden>
+  <input type="file" id="skc-input" accept=".csv" hidden>
+  <dialog id="export-dialog"><form method="dialog"><div class="dialog-heading"><h2>导出图稿</h2><button class="icon-button" value="cancel" aria-label="关闭"><span data-icon="close"></span></button></div><p>导出当前视角和姿势。</p><div class="export-options"><button type="button" class="export-option" data-export="psd"><span class="format">Ps</span><span><strong>多图层 PSD</strong><small>独立编辑部件与服装裁片</small></span><span data-icon="download"></span></button><button type="button" class="export-option" data-export="png"><span class="format">PNG</span><span><strong>透明 PNG</strong><small>适用于商品图和后续合成</small></span><span data-icon="download"></span></button><button type="button" class="export-option" data-export="jpg"><span class="format">JPG</span><span><strong>白底 JPG</strong><small>适用于平台上传</small></span><span data-icon="download"></span></button></div></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
