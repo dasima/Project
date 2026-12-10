@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 无人直播</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main id="login-view" class="login-view" hidden>
+    <section class="login-intro">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◒</span> AI 无人直播</div>
+      <h1>直播工作台</h1>
+      <p>管理客户、算力与 AI 自动播报。</p>
+    </section>
+    <section class="login-panel">
+      <form id="login-form" class="login-form">
+        <h2>登录工作台</h2>
+        <label>账号<input name="username" autocomplete="username" required minlength="3" maxlength="40"></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <button class="primary">登录</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◒</span> AI 无人直播</div>
+      <nav id="nav" aria-label="功能导航"></nav>
+      <div class="profile">
+        <span id="profile-name"></span>
+        <button id="logout" type="button">退出</button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="top">
+        <div><span id="context" class="eyebrow"></span><h1 id="title"></h1></div>
+        <span id="balance" class="balance" hidden></span>
+      </header>
+      <div id="notice" role="status" hidden></div>
+      <div id="content"></div>
+    </main>
+  </div>
+</body>
+</html>
