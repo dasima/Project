@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>出单工作台 · 机动车安全服务</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3.3 7-10V5l-7-3-7 3v7c0 6.7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7m-8 3v6m-3-3h6"/></symbol>
+    <symbol id="i-records" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 3h8m-8 3h5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6 6-6-6 6-6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zm12-2h1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 9 2-5h10l2 5M5 18H3v-6l2-3h14l2 3v6h-2M5 18v2m14-2v2M5 18h14M6 13h2m8 0h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  </svg>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+        <div><div class="brand-name">出单工作台</div><div class="brand-caption">机动车安全服务</div></div>
+      </div>
+      <nav class="nav" aria-label="工作台导航">
+        <button id="nav-new" class="nav-item" aria-current="page" type="button"><svg class="icon"><use href="#i-new"/></svg>新建服务单</button>
+        <button id="nav-records" class="nav-item" type="button"><svg class="icon"><use href="#i-records"/></svg>出单记录</button>
+      </nav>
+      <div class="sidebar-footer"><span class="local-dot"></span>本机存储</div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div class="breadcrumb"><span>出单管理</span><span aria-hidden="true">/</span><span id="breadcrumb-current">新建服务单</span></div>
+        <div class="template-tag"><svg class="icon"><use href="#i-file"/></svg><span>机动车安全服务单模板</span></div>
+      </div>
+      <div class="content">
+        <section id="editor" aria-labelledby="editor-title">
+          <div class="page-heading">
+            <div><h1 id="editor-title">新建服务单</h1><p id="editor-description">录入服务方、客户和车辆资料，核对预览后生成单据。</p></div>
+            <div class="actions">
+              <button type="button" id="save-draft" class="button"><svg class="icon"><use href="#i-save"/></svg>保存草稿</button>
+              <button type="button" id="issue" class="button primary"><svg class="icon"><use href="#i-download"/></svg><span>生成并下载</span></button>
+            </div>
+          </div>
+          <div class="editor-grid">
+            <section class="form-card card" aria-label="服务单资料">
+              <div class="tab-list" role="tablist" aria-label="资料分组" id="tabs"></div>
+              <form id="policy-form" novalidate></form>
+              <div class="form-bottom">
+                <span id="form-state" class="form-state" aria-live="polite">带 <span class="required">*</span> 为必填项</span>
+                <div class="form-navigation">
+                  <button type="button" id="previous-tab" class="button quiet" hidden><svg class="icon"><use href="#i-back"/></svg>上一步</button>
+                  <button type="button" id="next-tab" class="button quiet">下一步<svg class="icon"><use href="#i-next"/></svg></button>
+                </div>
+              </div>
+            </section>
+            <section class="preview-card card" aria-labelledby="preview-heading">
+              <div class="preview-bar">
+                <div><h2 id="preview-heading">单据预览</h2><p id="preview-status">随录入实时更新</p></div>
+                <div class="preview-actions">
+                  <button type="button" id="print" class="icon-button" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF" hidden><svg class="icon"><use href="#i-print"/></svg></button>
+                  <button type="button" id="expand" class="icon-button" title="放大预览" aria-label="放大预览"><svg class="icon"><use href="#i-expand"/></svg></button>
+                </div>
+              </div>
+              <div class="preview-stage">
+                <article id="paper" class="paper" aria-label="机动车辆安全服务电子服务单预览">
+                  <header class="paper-heading">
+                    <img src="/template-image.png" alt="豆包 AI 生成">
+                    <h3>机动车辆安全服务电子服务单</h3>
+                  </header>
+                  <div class="paper-meta"><span>服务方（公司名称）<b data-sheet="company"></b></span><span>客服电话<b data-sheet="phone"></b></span><span>服务单号<b data-sheet="number"></b></span></div>
+                  <div class="paper-meta"><span>收费确认时间<b data-sheet="paymentTime"></b></span><span>投保确认时间<b data-sheet="confirmationTime"></b></span><span>服务单号<b data-sheet="number"></b></span></div>
+                  <table class="paper-table vehicle-table" aria-label="客户与车辆资料">
+                    <colgroup><col class="col-a"><col class="col-b"><col class="col-c"><col class="col-d"><col class="col-e"><col class="col-f"><col class="col-g"></colgroup>
+                    <tbody>
+                      <tr><th scope="row">车辆所有人</th><td colspan="6" data-sheet="owner"></td></tr>
+                      <tr><th scope="row">被服务人</th><td colspan="2" data-sheet="holder"></td><th>身份证号 / 组织机构代码</th><td colspan="3" data-sheet="identity"></td></tr>
+                      <tr><th scope="row">地址</th><td colspan="6" data-sheet="address"></td></tr>
+                      <tr><th rowspan="5" class="vertical-label">车辆信息</th><th>车牌号码</th><td colspan="2" data-sheet="plate"></td><th>厂牌型号</th><td colspan="2" data-sheet="model"></td></tr>
+                      <tr><th>发动机号</th><td colspan="2" data-sheet="engine"></td><th>VIN 码（车辆识别代号）</th><td colspan="2" data-sheet="vin"></td></tr>
+                      <tr><th>车辆种类</th><td data-sheet="vehicleType"></td><th>使用性质</th><td data-sheet="usage"></td><th>核定人数</th><td data-sheet="seats"></td></tr>
+                      <tr><th>核定载质量</th><td data-sheet="load"></td><th>初次登记日期</th><td data-sheet="registered"></td><th>已使用年限</th><td data-sheet="vehicleAge"></td></tr>
+                      <tr><th>行驶区域</th><td colspan="5" data-sheet="region"></td></tr>
+                    </tbody>
+                  </table>
+                  <table class="paper-table service-table" aria-label="服务项目与费用">
+                    <colgroup><col class="service-name-col"><col><col></colgroup>
+                    <thead><tr><th scope="col">服务种类</th><th scope="col">服务金额 / 责任限额（元）</th><th scope="col">服务费（元）</th></tr></thead>
+                    <tbody id="preview-services"></tbody>
+                    <tfoot><tr><th scope="row">服务费合计</th><td data-sheet="uppercaseFee"></td><td data-sheet="total"></td></tr></tfoot>
+                  </table>
+                  <table class="paper-table terms-table" aria-label="期限、约定及签章">
+                    <colgroup><col class="col-a"><col><col class="col-e"><col></colgroup>
+                    <tbody>
+                      <tr><th scope="row">服务期限</th><td colspan="3" data-sheet="period"></td></tr>
+                      <tr class="agreement-row"><th scope="row">特别约定</th><td colspan="3" data-sheet="agreements"></td></tr>
+                      <tr class="notice-row"><th scope="row">重要提示</th><td colspan="3" data-sheet="notice"></td></tr>
+                      <tr class="signature-row"><th scope="row">服务方签章</th><td class="stamp">（盖章）</td><th>被服务人签字</th><td></td></tr>
+                    </tbody>
+                  </table>
+                </article>
+              </div>
+              <div class="preview-foot"><svg class="icon"><use href="#i-file"/></svg><span>A4 纵向</span><span class="foot-dot"></span><span>Excel 模板</span></div>
+            </section>
+          </div>
+        </section>
+        <section id="records" aria-labelledby="records-title" hidden>
+          <div class="page-heading">
+            <div><h1 id="records-title">出单记录</h1><p>查找本机草稿与已生成的服务单。</p></div>
+            <button type="button" id="records-new" class="button primary"><svg class="icon"><use href="#i-new"/></svg>新建服务单</button>
+          </div>
+          <section class="records-card card" aria-label="服务单列表">
+            <form id="record-filters" class="filters" role="search">
+              <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" maxlength="120" placeholder="搜索单号、姓名、车牌或 VIN" aria-label="搜索单号、姓名、车牌或 VIN"></label>
+              <select id="status-filter" aria-label="按状态筛选"><option value="">全部状态</option><option value="draft">草稿</option><option value="issued">已生成</option></select>
+            </form>
+            <div class="table-scroll">
+              <table class="record-table"><thead><tr><th scope="col">服务单号</th><th scope="col">被服务人</th><th scope="col">车牌 / VIN</th><th scope="col">服务费</th><th scope="col">状态</th><th scope="col">最近更新</th><th scope="col">操作</th></tr></thead><tbody id="records-body"></tbody></table>
+            </div>
+            <div class="records-footer">
+              <span id="record-count" aria-live="polite"></span>
+              <div id="record-pages" class="form-navigation" hidden><button type="button" class="button quiet" id="records-prev">上一页</button><span id="page-count"></span><button type="button" class="button quiet" id="records-next">下一页</button></div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="notifications" class="notifications" role="status" aria-live="polite"></div>
+  <dialog id="preview-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-bar"><h2 id="dialog-title">单据预览</h2><div class="preview-actions"><button type="button" id="dialog-print" class="button" hidden><svg class="icon"><use href="#i-print"/></svg>打印 / 保存 PDF</button><form method="dialog"><button type="submit" class="icon-button" aria-label="关闭预览" title="关闭预览" autofocus><svg class="icon"><use href="#i-close"/></svg></button></form></div></div>
+    <div id="dialog-paper" class="dialog-stage"></div>
+  </dialog>
+</body>
+</html>
