@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>商桥 · 客服工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><strong>商桥</strong><span class="brand-divider"></span><span class="brand-description">电商客服中心</span></div>
+    <div class="top-actions">
+      <span class="environment" id="environment"><i></i><span>正在连接</span></span>
+      <div class="top-agent"><span class="avatar agent-avatar">客</span><span>客服专员</span></div>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="rail" aria-label="主导航">
+      <button class="rail-button is-current" data-page="inbox" aria-label="会话工作台" title="会话工作台"><desk-icon name="inbox"></desk-icon><span>会话</span></button>
+      <button class="rail-button" data-page="orders" aria-label="订单列表" title="订单列表"><desk-icon name="box"></desk-icon><span>订单</span></button>
+      <button class="rail-button rail-settings" data-page="settings" aria-label="渠道接入" title="渠道接入"><desk-icon name="settings"></desk-icon><span>接入</span></button>
+    </nav>
+    <main class="main">
+      <section class="page-heading">
+        <div><p class="eyebrow" id="eyebrow">客服中心 <desk-icon name="chevron"></desk-icon> 会话</p><h1 id="page-title">客服工作台</h1></div>
+        <button class="button button-outline" id="refresh"><desk-icon name="refresh"></desk-icon> 刷新数据</button>
+      </section>
+      <section class="metrics" id="metrics" aria-label="会话概览"></section>
+      <section class="workbench" id="workbench" data-mobile-view="list" aria-label="会话工作区">
+        <section class="conversation-pane" aria-label="会话列表">
+          <div class="list-header">
+            <div class="list-title"><h2>会话列表</h2><label class="channel-select"><span class="sr-only">渠道</span><select id="channel"><option value="all">全部渠道</option><option value="pdd">拼多多</option><option value="douyin">抖店</option></select><desk-icon name="down"></desk-icon></label></div>
+            <label class="search"><desk-icon name="search"></desk-icon><input type="search" id="search" placeholder="搜索客户、订单号或最新消息" aria-label="搜索客户、订单号或最新消息"></label>
+            <div class="tabs" id="filters" aria-label="会话状态筛选">
+              <button type="button" data-status="all" aria-pressed="true">全部</button>
+              <button type="button" data-status="waiting" aria-pressed="false">待回复</button>
+              <button type="button" data-status="active" aria-pressed="false">处理中</button>
+              <button type="button" data-status="resolved" aria-pressed="false">已解决</button>
+            </div>
+          </div>
+          <div class="thread-list" id="threads"></div>
+        </section>
+        <section class="chat-pane" aria-label="当前会话">
+          <div class="chat-empty" id="chat-empty"></div>
+          <div class="chat-content" id="chat-content" hidden>
+            <div class="chat-header" id="chat-header"></div>
+            <div class="message-log" id="messages" aria-label="消息记录"></div>
+            <div class="reply-area">
+              <div class="suggestion" id="suggestion"></div>
+              <form class="composer" id="composer">
+                <label class="sr-only" for="reply">回复内容</label>
+                <textarea id="reply" placeholder="输入回复消息…" maxlength="2000" rows="2"></textarea>
+                <div class="composer-actions">
+                  <div class="quick-wrap">
+                    <button type="button" class="quiet-button" id="quick" aria-expanded="false" aria-controls="quick-menu"><desk-icon name="bolt"></desk-icon> 快捷回复</button>
+                    <div class="quick-menu" id="quick-menu" hidden>
+                      <button type="button" data-template="您好，已收到您的消息，我马上为您核实。">确认收到</button>
+                      <button type="button" data-template="您好，请提供订单编号，方便我帮您核实。">请提供订单号</button>
+                      <button type="button" data-template="您好，物流状态请以订单页的最新更新为准，我也会帮您跟进。">回复物流进度</button>
+                    </div>
+                  </div>
+                  <div class="send-actions"><span class="keyboard-hint">Ctrl + Enter</span><button class="button button-primary" id="send" type="submit" disabled>发送 <desk-icon name="send"></desk-icon></button></div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        <aside class="detail-pane" id="details" aria-label="客户与订单"></aside>
+      </section>
+      <section id="secondary" class="secondary" hidden></section>
+    </main>
+  </div>
+  <dialog id="dialog"><div id="dialog-body"></div></dialog>
+  <output class="toast" id="toast" aria-live="polite" hidden></output>
+</body>
+</html>
