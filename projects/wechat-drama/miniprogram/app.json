@@ -1,0 +1,12 @@
+{
+  "pages": ["pages/home/home", "pages/player/player"],
+  "window": {
+    "navigationBarTitleText": "帧光剧场",
+    "navigationBarBackgroundColor": "#0a0b0f",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0a0b0f",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

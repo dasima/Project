@@ -1,0 +1,9 @@
+.env
+data/
+.media-tools/
+.tmp/
+node_modules/
+miniprogram/project.private.config.json
+*.log
+__pycache__/
+*.pyc

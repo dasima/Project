@@ -1,0 +1,67 @@
+page {
+  background: #0a0b0f;
+  color: #fbfbfc;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+view, text, image, button, input { box-sizing: border-box; }
+image { display: block; }
+button, button:not([size]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  border-radius: 0;
+}
+button::after { border: 0; }
+.pressed { opacity: .67; }
+.ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.muted { color: #9b9da7; }
+.action, button.action:not([size]) {
+  display: inline-flex;
+  background: #ff683a;
+  color: white;
+  height: 76rpx;
+  padding: 0 36rpx;
+  font-weight: 600;
+  font-size: 27rpx;
+  line-height: 1;
+  border-radius: 40rpx;
+}
+.play-mark {
+  width: 0;
+  height: 0;
+  border-left: 20rpx solid currentColor;
+  border-top: 13rpx solid transparent;
+  border-bottom: 13rpx solid transparent;
+  margin-right: 14rpx;
+}
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 60rpx;
+  min-height: 48vh;
+}
+.message-title { font-size: 33rpx; font-weight: 600; }
+.message-detail { color: #a9abb5; font-size: 26rpx; margin-top: 16rpx; }
+.message .action { margin-top: 36rpx; }
+.spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #32333b;
+  border-top-color: #ff683a;
+  border-radius: 50%;
+  animation: turn .8s linear infinite;
+}
+@keyframes turn { to { transform: rotate(360deg); } }

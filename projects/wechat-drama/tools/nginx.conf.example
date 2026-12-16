@@ -1,0 +1,23 @@
+# 先将域名和证书路径换成自己的配置，再放入 Nginx 的 http 配置块。
+server {
+    listen 443 ssl;
+    server_name drama.example.com;
+    ssl_certificate /etc/letsencrypt/live/drama.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/drama.example.com/privkey.pem;
+
+    client_max_body_size 500m;
+    client_body_timeout 900s;
+
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_set_header Range $http_range;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_send_timeout 900s;
+        proxy_read_timeout 900s;
+    }
+}

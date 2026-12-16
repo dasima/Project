@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0f">
+  <title>帧光剧场 · 短剧</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/theater.css">
+  <script type="module" src="/theater.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M2 4v6h6M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 4.8c0-1.62 1.57-2.28 2.9-1.5l12 7.18c1.25.74 1.25 2.3 0 3.04l-12 7.15C6.57 21.47 5 20.8 5 19.2z"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M10 2c1.6 7.8 2.6 8.8 10 10-7.3 1.6-8.7 2.7-10 10C8.7 14.7 7.4 13.4 0 12 7.6 10.6 8.5 9.2 10 2zm9-2c.5 3.4 1.4 4.3 5 5-3.5.6-4.3 1.4-5 5-.6-3.8-1.4-4.4-5-5 3.6-.8 4.4-1.6 5-5z"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="帧光剧场首页"><img src="/logo.svg" width="38" height="38" alt="">帧光剧场</a>
+    <label class="searchbox"><svg><use href="#search"/></svg><input id="query" placeholder="搜索剧名或类型" aria-label="搜索剧名或类型" type="search" maxlength="60" autocomplete="off"></label>
+    <button id="history" aria-label="观看记录" aria-pressed="false"><svg><use href="#clock"/></svg><span>观看记录</span></button>
+  </header>
+  <main class="wrap">
+    <section id="hero" hidden aria-label="精选短剧">
+      <img alt="" id="backdrop" fetchpriority="high">
+      <div class="intro" aria-live="polite">
+        <div class="label"><svg><use href="#spark"/></svg>剧场精选</div>
+        <h1></h1>
+        <div class="meta"></div>
+        <p></p>
+        <button id="start" class="primary"><svg><use href="#play"/></svg><span>立即播放</span></button>
+      </div>
+      <div class="slider">
+        <button id="previous" aria-label="上一部"><svg><use href="#prev"/></svg></button>
+        <div id="dots"></div>
+        <button id="following" aria-label="下一部"><svg><use href="#next"/></svg></button>
+      </div>
+    </section>
+    <div class="toolbar" hidden>
+      <button id="back" aria-label="返回剧场" hidden><svg><use href="#prev"/></svg></button>
+      <h2>全部短剧</h2>
+      <div id="categories"></div>
+      <button id="clear" hidden>清空记录</button>
+    </div>
+    <div id="grid"></div>
+    <div class="message" role="status"><p>正在加载剧目…</p><button class="primary" hidden></button></div>
+  </main>
+  <footer class="wrap"><a href="/admin">管理后台</a></footer>
+  <template id="card">
+    <button class="card">
+      <span class="poster">
+        <img alt="" loading="lazy">
+        <span class="count"></span>
+        <span class="hoverplay"><svg><use href="#play"/></svg></span>
+        <span class="progress"></span>
+      </span>
+      <strong></strong><small></small>
+    </button>
+  </template>
+  <dialog id="player" aria-labelledby="drama-title">
+    <button class="exit" aria-label="关闭播放器"><svg><use href="#close"/></svg></button>
+    <div id="stage">
+      <div class="notice" role="status"><p></p><button class="primary" hidden></button></div>
+    </div>
+    <aside>
+      <h2 id="drama-title"></h2>
+      <p id="episode-title"></p>
+      <div class="episodes-heading"><h3>选集</h3><small id="total"></small><button id="skip">下一集<svg><use href="#next"/></svg></button></div>
+      <div id="episodes"></div>
+      <p id="synopsis"></p>
+    </aside>
+  </dialog>
+</body>
+</html>

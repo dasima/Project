@@ -1,0 +1,114 @@
+[
+  {
+    "title": "下一站，晴天",
+    "description": "小满回到海边小站，手里攥着一张十年前的车票。站台上，有人在等她兑现那个夏天的约定。",
+    "category": "青春",
+    "sortOrder": 60,
+    "cover": "/demo/station.jpg",
+    "published": true,
+    "episodes": [
+      {
+        "title": "过期的车票",
+        "url": "/demo/station-1.mp4"
+      },
+      {
+        "title": "站台尽头",
+        "url": "/demo/station-2.mp4"
+      },
+      {
+        "title": "迟到的店长",
+        "url": "/demo/station-3.mp4"
+      }
+    ]
+  },
+  {
+    "title": "灯塔来信",
+    "description": "停用多年的灯塔每晚亮三次。守塔人的女儿循着光，找到一封没有署名的信。",
+    "category": "悬疑",
+    "sortOrder": 50,
+    "cover": "/demo/beacon.jpg",
+    "published": true,
+    "episodes": [
+      {
+        "title": "三次闪光",
+        "url": "/demo/beacon-1.mp4"
+      },
+      {
+        "title": "回答",
+        "url": "/demo/beacon-2.mp4"
+      }
+    ]
+  },
+  {
+    "title": "天台上的橘子",
+    "description": "一只叫橘子的流浪猫，每到日落就带来一张字条。两个素未谋面的邻居，开始了天台上的通信。",
+    "category": "都市",
+    "sortOrder": 40,
+    "cover": "/demo/rooftop.jpg",
+    "published": true,
+    "episodes": [
+      {
+        "title": "小小邮差",
+        "url": "/demo/rooftop-1.mp4"
+      },
+      {
+        "title": "日落以后",
+        "url": "/demo/rooftop-2.mp4"
+      }
+    ]
+  },
+  {
+    "title": "长安一叶秋",
+    "description": "驿卒接下最后一封急信。收信人住在山寺，落款却是他三年前失踪的师父。",
+    "category": "古风",
+    "sortOrder": 30,
+    "cover": "/demo/maple.jpg",
+    "published": true,
+    "episodes": [
+      {
+        "title": "急信",
+        "url": "/demo/maple-1.mp4"
+      },
+      {
+        "title": "归途",
+        "url": "/demo/maple-2.mp4"
+      }
+    ]
+  },
+  {
+    "title": "初雪便利店",
+    "description": "只在下雪天开门的便利店，货架上摆满了人们曾经遗失的东西。今晚，有人来取一场初雪。",
+    "category": "治愈",
+    "sortOrder": 20,
+    "cover": "/demo/snow.jpg",
+    "published": true,
+    "episodes": [
+      {
+        "title": "雪夜来客",
+        "url": "/demo/snow-1.mp4"
+      },
+      {
+        "title": "玻璃罐",
+        "url": "/demo/snow-2.mp4"
+      }
+    ]
+  },
+  {
+    "title": "星海回声",
+    "description": "深空观测站最后一天值班，天线收到一段来自十二光年外的留言。说话的人听起来很像她自己。",
+    "category": "科幻",
+    "sortOrder": 10,
+    "cover": "/demo/orbit.jpg",
+    "published": true,
+    "episodes": [
+      {
+        "title": "第七频道",
+        "url": "/demo/orbit-1.mp4"
+      },
+      {
+        "title": "你好，地球",
+        "url": "/demo/orbit-2.mp4"
+      }
+    ]
+  }
+]
