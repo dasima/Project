@@ -1,0 +1,46 @@
+<import src="../../templates/lot.wxml"/>
+<view class="wrap">
+  <view class="empty" wx:if="{{loading}}">正在加载资料…</view>
+  <template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+  <block wx:else>
+    <view class="profile">
+      <view class="row">
+        <button class="avatar" open-type="chooseAvatar" bindchooseavatar="avatar">
+          <image wx:if="{{avatar}}" src="{{avatar}}" binderror="avatarError" mode="aspectFill"/><text wx:else class="serif">{{initial}}</text>
+        </button>
+        <navigator class="grow" url="/pages/join/index?mode=edit">
+          <view class="nickname serif">{{user.nickname}} <text class="vip">{{user.vip?'VIP':''}}</text></view>
+          <view class="fine">{{user.verified?'已演示实名':'待实名'}}　·　{{user.signed?'已签约':'待签约'}}</view>
+        </navigator>
+        <navigator class="fine" url="/pages/join/index?mode=edit">编辑资料 ›</navigator>
+      </view>
+      <view class="row stats">
+        <navigator open-type="switchTab" url="/pages/watch/index"><text>{{favorites}}</text>我的关注</navigator>
+        <navigator url="/pages/records/index?tab=orders"><text>{{pending}}</text>待付订单</navigator>
+        <navigator url="/pages/records/index?tab=notifications"><text>{{messages}}</text>站内消息</navigator>
+      </view>
+    </view>
+    <view class="panel">
+      <view class="heading">买家中心</view>
+      <navigator class="row line" url="/pages/records/index?tab=orders">订单管理<text class="arrow">›</text></navigator>
+      <navigator class="row line" url="/pages/records/index?tab=deposits">我的保证金记录<text class="muted">{{deposits}} 笔　›</text></navigator>
+      <navigator class="row line" url="/pages/join/index">参拍登记与签约<text class="arrow">›</text></navigator>
+      <navigator class="row line" url="/pages/join/index?mode=edit">收货地址与联系方式<text class="arrow">›</text></navigator>
+    </view>
+    <view class="panel">
+      <view class="row"><text class="heading">卖家中心</text><navigator class="outline small" url="/pages/records/index?tab=submit">征集送拍</navigator></view>
+      <navigator class="row line" url="/pages/records/index?tab=consignments">我的送拍 · 拍卖进度<text class="arrow">›</text></navigator>
+      <navigator class="row line" url="/pages/records/index?tab=settled">拍后结算<text class="arrow">›</text></navigator>
+    </view>
+    <view class="panel">
+      <navigator class="row line" url="/pages/help/index">帮助中心<text class="arrow">›</text></navigator>
+      <navigator class="row line" url="/pages/help/index?topic=service">联系客服<text class="arrow">›</text></navigator>
+      <navigator class="row line" url="/pages/help/index?topic=follow">关注我们<text class="muted">公众号 / 视频号　›</text></navigator>
+      <button class="line row warn" bindtap="close">注销账号</button>
+    </view>
+  </block>
+  <picker mode="selector" range="{{roleNames}}" bindchange="change">
+    <view class="info row"><text>本地演示 · {{roleName || '选择身份'}}</text><text>切换身份 ›</text></view>
+  </picker>
+  <view class="hint">演示账户在同一服务上共享，仅填写虚构信息。头像仅在本机临时展示。</view>
+</view>

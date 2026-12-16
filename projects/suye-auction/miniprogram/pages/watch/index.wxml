@@ -1,0 +1,16 @@
+<import src="../../templates/lot.wxml"/>
+<view class="wrap">
+  <view class="kicker">MY COLLECTION</view><view class="title">关注与足迹</view>
+  <view class="spacer"></view>
+  <view wx:if="{{loading}}" class="empty">正在加载…</view>
+  <template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+  <block wx:else>
+    <view class="tabs"><text class="{{tab==='live'?'on':''}}" data-tab="live" bindtap="select">拍卖中</text><text class="{{tab==='ended'?'on':''}}" data-tab="ended" bindtap="select">已结拍</text><text class="{{tab==='history'?'on':''}}" data-tab="history" bindtap="select">浏览记录</text></view>
+    <template is="lots" data="{{items:items}}"/>
+    <view wx:if="{{!items.length}}" class="empty">
+      <view class="heading">{{tab==='history'?'暂无浏览记录':'这里还没有拍品'}}</view>
+      <view>在拍品详情中点「关注」，方便下次查看。</view>
+      <navigator class="outline" open-type="switchTab" url="/pages/home/index">逛逛专场</navigator>
+    </view>
+  </block>
+</view>

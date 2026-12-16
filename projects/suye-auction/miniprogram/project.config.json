@@ -1,0 +1,17 @@
+{
+  "appid": "touristappid",
+  "projectname": "suye-auction",
+  "description": "素叶拍卖 · 和田玉限时网络拍卖",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "coverView": true
+  },
+  "packOptions": {
+    "ignore": [{"type":"folder","value":"tests"},{"type":"file","value":"README.md"},{"type":"file","value":"package.json"}]
+  }
+}

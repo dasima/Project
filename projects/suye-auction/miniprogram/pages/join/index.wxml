@@ -1,0 +1,56 @@
+<import src="../../templates/lot.wxml"/>
+<view class="wrap">
+  <view wx:if="{{loading}}" class="empty">正在确认参拍资格…</view>
+  <template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+  <block wx:else>
+    <view class="steps" wx:if="{{!edit && step!=='ready'}}">
+      <text class="{{step==='profile'?'active':''}}">01　实名资料</text><text>—</text>
+      <text class="{{step==='sign'?'active':''}}">02　手签协议</text><text>—</text>
+      <text class="{{step==='deposit'?'active':''}}">03　保证金</text>
+    </view>
+    <block wx:if="{{step==='profile'}}">
+      <view class="row"><text class="heading">{{edit?'个人资料':'演示实名认证'}}</text><text bindtap="fill" class="gold fine">填入示例资料</text></view>
+      <view class="spacer"></view>
+      <view class="info">仅作本地流程演示，不核验身份。请使用虚构资料，不要填写真实姓名、手机号或收款账号。</view>
+      <view class="panel">
+        <view class="field"><text class="label">昵称</text><input data-key="nickname" value="{{form.nickname}}" bindinput="input" maxlength="30" placeholder="竞价对外仅显示匿名号牌"/></view>
+        <view class="field"><text class="label">姓名</text><input data-key="realName" disabled="{{form.verified}}" value="{{form.realName}}" bindinput="input" maxlength="30" placeholder="演示用姓名"/></view>
+        <view class="field"><text class="label">联系电话</text><input data-key="phone" value="{{form.phone}}" bindinput="input" type="number" maxlength="11" placeholder="11 位示例手机号"/></view>
+        <view class="field"><text class="label">电子邮箱</text><input data-key="email" value="{{form.email}}" bindinput="input" maxlength="90" placeholder="name@example.invalid"/></view>
+        <view class="field"><text class="label">收货地址</text><input data-key="address" value="{{form.address}}" bindinput="input" maxlength="150" placeholder="省市区、街道及门牌"/></view>
+        <view class="field" wx:if="{{seller}}"><text class="label">委托方收款账号（演示）</text><input data-key="payout" bindinput="input" value="{{form.payout}}" maxlength="60" placeholder="仅限虚构账号"/></view>
+        <button class="btn" loading="{{busy}}" disabled="{{busy}}" bindtap="save">{{edit?'保存资料':'完成演示实名并继续'}}</button>
+      </view>
+    </block>
+    <view wx:elif="{{step==='sign'}}" class="sheet" aria-role="dialog">
+      <view class="row"><text class="heading">素叶拍卖交易协议</text><text class="gold fine">版本 {{version}}</text></view>
+      <scroll-view class="terms" id="agreement" scroll-y="{{true}}" bindscrolltolower="read" lower-threshold="3">
+        <view id="terms">{{agreement}}</view>
+      </scroll-view>
+      <view class="row sign-title"><text class="{{read?'green':'warn'}}">{{read?'请手写测试签名，勿用真实签名':'请先将协议滑至底部'}}</text><button bindtap="clear" class="gold" disabled="{{busy}}">重写</button></view>
+      <canvas canvas-id="signature" class="signature {{read?'':'locked'}}" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="end" disable-scroll="{{true}}"/>
+      <button class="btn" bindtap="sign" disabled="{{!read || !hasInk || busy}}" loading="{{busy}}">同意协议并确认提交</button>
+    </view>
+    <block wx:elif="{{step==='deposit'}}">
+      <view class="heading">缴纳参拍保证金</view>
+      <view class="spacer"></view>
+      <view class="panel">
+        <view class="muted">{{session.title}}</view>
+        <view class="price sum">¥{{deposit}}</view>
+        <view class="hint">本场定额保证金，不抵扣拍品款。全场结束后，未中拍或已线上付清本场全部订单的买家可获原路退款。线下到账需经财务核实。</view>
+        <view class="divider"></view>
+        <view class="green">拍卖须知</view><view class="hint">{{session.notice}}</view>
+        <view class="spacer"></view>
+        <view class="green">免责声明</view><view class="hint">{{session.disclaimer}}</view>
+        <view class="divider"></view>
+        <checkbox-group bindchange="check"><label class="consent"><checkbox value="yes" checked="{{agreed}}" color="#143f35"/>我已阅读并同意本场《拍卖须知》与《免责声明》</label></checkbox-group>
+        <button class="btn" disabled="{{!agreed || busy}}" loading="{{busy}}" bindtap="deposit">模拟缴纳 ¥{{deposit}}</button>
+      </view>
+    </block>
+    <view wx:else class="panel done">
+      <view class="kicker">SUYE　AUCTION</view><view class="title">已具备参拍资格</view>
+      <view class="hint">{{form.vip?'您的 VIP 身份免缴本场保证金。':'本场保证金已冻结。'}}请在拍品详情核对最新价格后出价。</view>
+      <navigator class="btn" open-type="switchTab" url="/pages/home/index">返回专场</navigator>
+    </view>
+  </block>
+</view>

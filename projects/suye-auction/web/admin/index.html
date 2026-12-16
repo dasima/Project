@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#143f35">
+  <title>运营工作台 · 素叶拍卖</title>
+  <link rel="icon" type="image/svg+xml" href="/admin/leaf.svg">
+  <link rel="stylesheet" href="/admin/style.css">
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+  <button id="shade" aria-label="收起导航" data-action="menu"></button>
+  <aside>
+    <a href="#overview" class="brand">
+      <img src="/admin/leaf.svg" alt="" width="42" height="42">
+      <div><strong>素叶拍卖</strong><small>SUYE AUCTIONS</small></div>
+    </a>
+    <nav aria-label="运营功能" id="nav"></nav>
+    <div class="footnote"><span class="seal">素叶</span>本地演示环境</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn menu" data-action="menu" aria-label="打开导航"></button>
+      <div class="crumb" id="crumb">运营工作台</div>
+      <div class="flex grow-end">
+        <a class="preview" href="/" target="_blank" rel="noopener">买家端预览</a>
+        <a class="icon-btn" id="bell" href="#notifications" aria-label="消息提醒"></a>
+        <div class="account"><span>管</span><div>运营管理员<small>演示账号</small></div></div>
+      </div>
+    </header>
+    <div id="warning" class="warning" role="alert" hidden></div>
+    <main id="main"><div class="loading">正在读取拍卖数据…</div></main>
+  </div>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

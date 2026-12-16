@@ -1,0 +1,61 @@
+page{background:#f8f6ef;color:#24342e;font:28rpx/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--ink:#143f35;--gold:#906a36;--seal:#a7402e;--paper:#fffef9;--line:#e8e4d9;--quiet:#747c75}
+view,scroll-view,swiper,button,input,textarea{box-sizing:border-box}
+image{display:block;width:100%;background:#eae7dd}
+button,button.button-hover{display:flex;align-items:center;justify-content:center;background:transparent;color:inherit;border:0;padding:0;margin:0;width:auto;line-height:1.4;font-size:inherit;font-weight:500;border-radius:0}
+button::after{border:none}
+button[disabled]{color:#9a9e99!important;background:#e5e5de!important}
+button.button-hover{opacity:.7}
+input,textarea{width:100%;font-size:29rpx;line-height:1.5;color:#183f35}
+input{height:82rpx}
+textarea{height:190rpx;padding:16rpx 0}
+.serif,.title,.heading{font-family:"Songti SC","STSong","SimSun",serif}
+.wrap{padding:28rpx 30rpx calc(48rpx + env(safe-area-inset-bottom))}
+.title{font-size:46rpx;color:var(--ink);font-weight:600;line-height:1.35}
+.heading{font-size:36rpx;color:var(--ink);font-weight:600;line-height:1.4}
+.kicker{font:23rpx/1.5 Georgia,serif;color:var(--gold);letter-spacing:4rpx}
+.flex,.row{display:flex;align-items:center;gap:14rpx}
+.row{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.muted{color:var(--quiet);font-size:24rpx}
+.fine{font-size:23rpx}
+.gold{color:var(--gold)}
+.green{color:var(--ink)}
+.warn,.price{color:var(--seal)}
+.price{font-family:Georgia,"PingFang SC",serif;font-size:38rpx;font-variant-numeric:tabular-nums}
+.link{color:var(--ink);font-weight:500}
+.arrow{color:#989486;font-size:38rpx;line-height:1}
+.panel{background:var(--paper);border:1rpx solid #eeeae0;border-radius:16rpx;padding:30rpx;margin-bottom:24rpx}
+.divider{height:1rpx;margin:24rpx 0;background:var(--line)}
+.line{border-bottom:1rpx solid var(--line);padding:25rpx 0;min-height:92rpx;word-break:break-all}
+.line:last-child{border-bottom:0}
+.btn,.outline,.danger{display:flex;align-items:center;justify-content:center;text-align:center;min-height:90rpx;padding:18rpx 28rpx;border-radius:10rpx;font-size:29rpx;font-weight:500;letter-spacing:1rpx}
+.btn,.btn.button-hover{background:var(--ink);color:#fffefa}
+.outline,.outline.button-hover{color:var(--ink);border:1rpx solid #a2b4ab;background:transparent}
+.danger{color:var(--seal);border:1rpx solid #dfbdb4}
+.small{font-size:25rpx;min-height:66rpx;padding:12rpx 20rpx}
+.tag{font-size:22rpx;line-height:1.5;display:inline-block;color:var(--ink);background:#e6eee8;padding:4rpx 14rpx;border-radius:6rpx}
+.dim{background:#eeece5;color:#77756e}
+.money{font-family:Georgia,serif;font-variant-numeric:tabular-nums}
+.spacer{height:24rpx}
+.empty{text-align:center;color:#787d74;padding:70rpx 25rpx}
+.empty .heading{margin-bottom:16rpx}
+.empty .outline{margin:30rpx auto;width:320rpx}
+.info{color:#887047;background:#f1ecdf;padding:22rpx 26rpx;font-size:24rpx;border-radius:10rpx;line-height:1.7;margin-bottom:24rpx}
+.pill{white-space:nowrap}
+.tabs{display:flex;gap:28rpx;color:#7a8079;padding:18rpx 0;align-items:center}
+.tabs .on{color:var(--ink);font-weight:600;position:relative}
+.tabs .on:after{content:"";position:absolute;background:var(--gold);height:4rpx;border-radius:4rpx;bottom:-12rpx;left:25%;right:25%}
+.field{margin:20rpx 0 24rpx;border-bottom:1rpx solid var(--line)}
+.field .label{font-size:24rpx;color:var(--quiet)}
+.hint{font-size:25rpx;color:#7a7d75;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32rpx 20rpx;margin:24rpx 0}
+.tile .cover{position:relative;overflow:hidden;border-radius:12rpx}
+.tile image{height:330rpx}
+.tile .lot{font:22rpx/1.4 Georgia,serif;letter-spacing:2rpx;color:#7e6843;margin:14rpx 0 6rpx}
+.tile .state{position:absolute;top:14rpx;left:14rpx;color:white;background:rgba(17,58,46,.87);font-size:21rpx;padding:5rpx 15rpx;border-radius:4rpx}
+.tile .end{background:rgba(59,60,57,.77)}
+.tile .name{font-size:30rpx;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tile .spec{font-size:21rpx;color:#777c74;display:block;margin:7rpx 0 8rpx}
+.tile .price{font-size:35rpx}
+.tile .cost{display:flex;align-items:baseline;gap:12rpx;flex-wrap:wrap}
+.footer{text-align:center;color:#837960;font:22rpx/2 Georgia,"Songti SC",serif;letter-spacing:5rpx;margin:40rpx 0 0}

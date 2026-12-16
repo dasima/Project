@@ -1,0 +1,44 @@
+<import src="../../templates/lot.wxml"/>
+<view class="wrap">
+  <view class="empty" wx:if="{{loading}}">正在加载帮助…</view>
+  <template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+  <block wx:else>
+    <view class="kicker">SUYE AUCTION</view><view class="title">{{title}}</view>
+    <view class="spacer"></view>
+    <view class="panel" wx:if="{{!topic}}">
+      <navigator class="row line" wx:for="{{links}}" wx:key="id" url="/pages/help/index?topic={{item.id}}">{{item.label}}<text class="arrow">›</text></navigator>
+    </view>
+    <view class="panel" wx:elif="{{topic==='steps'}}">
+      <view class="hint">从当前公开价起逐阶加价。区间含下限，不含上限。首位竞买人按起拍价领先。</view>
+      <view class="row line" wx:for="{{bands}}" wx:key="from">
+        <text>¥{{item.from}} {{item.to?'至 ¥' + item.to:'及以上'}}</text><text class="gold">＋ ¥{{item.by}}</text>
+      </view>
+    </view>
+    <view class="panel" wx:elif="{{topic==='guide'}}">
+      <view class="heading">如何参加竞拍？</view>
+      <view class="body">首次出价需完成实名及联系信息登记、手签交易协议，并按专场规定缴纳保证金。VIP 可免缴。协议更新后需重新签署。</view>
+      <view class="heading">代理价会公开吗？</view>
+      <view class="body">代理上限仅本人和获授权的平台人员可查。系统按竞价阶梯应价，同价先到者领先。点击「取消代理价」会立即撤销尚未使用的额度，已公开出价仍有效。</view>
+      <view class="heading">何时结拍、退保？</view>
+      <view class="body">{{session.notice}}</view>
+      <navigator class="btn" url="/pages/join/index">办理参拍登记</navigator>
+    </view>
+    <view class="panel" wx:elif="{{topic==='service'}}">
+      <view class="heading">需要协助？</view>
+      <view class="body">咨询拍品请准备 LOT 号。咨询保证金及付款请准备交易编号。切勿提供验证码、密码或真实身份证件。</view>
+      <view class="info">本地演示未绑定微信客服，无法接入人工会话。可先查看参拍指南和须知。</view>
+      <navigator class="outline" url="/pages/help/index?topic=guide">查看参拍指南</navigator>
+      <view class="spacer"></view>
+      <button class="btn" open-type="contact" show-message-card="{{true}}">微信客服（需正式账号）</button>
+    </view>
+    <view class="panel" wx:elif="{{topic==='follow'}}">
+      <view class="row line" bindtap="official"><text>公众号</text><text class="muted">{{officialAccount || '待运营方配置'}}</text></view>
+      <view class="row line" bindtap="channels"><text>视频号</text><text class="muted">{{channelsId?'前往关注 ›':'待运营方配置'}}</text></view>
+      <view wx:if="{{officialAccount}}" class="hint">点击复制公众号名称，前往微信搜索关注。</view>
+    </view>
+    <view class="panel" wx:else>
+      <view class="gold fine">{{topic==='agreement'?'版本 ' + version:session.title}}</view>
+      <view class="body">{{text}}</view>
+    </view>
+  </block>
+</view>
