@@ -1,0 +1,21 @@
+<template name="lots">
+  <view class="grid">
+    <navigator class="tile" wx:for="{{items}}" wx:key="id" url="/pages/lot/index?id={{item.id}}">
+      <view class="cover">
+        <image mode="aspectFill" lazy-load="true" src="{{item.image}}"/>
+        <text class="state {{item.ended?'end':''}}">{{item.state}}</text>
+      </view>
+      <view class="lot">LOT {{item.no}}</view>
+      <view class="name serif">{{item.title}}</view>
+      <text class="spec">{{item.spec}} · {{item.weight}}</text>
+      <view class="cost"><text class="muted">{{item.priceLabel}}</text><text class="price">¥{{item.displayPrice}}</text></view>
+      <view class="muted fine">出价 {{item.bidCount}} 次　围观 {{item.views}}</view>
+    </navigator>
+  </view>
+</template>
+<template name="error">
+  <view class="empty">
+    <view class="heading">暂时无法加载</view>
+    <view>{{error}}</view><button class="outline" bindtap="refresh">重新加载</button>
+  </view>
+</template>

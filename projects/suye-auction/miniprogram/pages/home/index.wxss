@@ -1,0 +1,21 @@
+.hero,.hero-image{height:294rpx}
+.cover-shade{position:absolute;inset:0;top:0;bottom:0;right:0;left:0;background:linear-gradient(90deg,rgba(8,30,24,.78),rgba(14,44,33,.20) 80%);color:#fff8e8;padding:42rpx 36rpx}
+.brand{display:flex;align-items:center;letter-spacing:4rpx;font:21rpx Georgia,serif;color:#fbecd0}
+.seal{display:inline-flex;border:1rpx solid #e3a48d;background:#993c2a;color:#fff6e5;padding:6rpx 8rpx 6rpx 12rpx;font:25rpx "Songti SC",serif;margin-right:16rpx}
+.hero-text{font-size:39rpx;font-weight:600;letter-spacing:1rpx;margin:40rpx 0 12rpx;max-width:480rpx;line-height:1.4;text-shadow:0 2rpx 15rpx rgba(10,30,20,.45)}
+.hero-action{font-size:25rpx;letter-spacing:4rpx}
+.session{padding:30rpx;color:var(--ink);font-size:25rpx}
+.dot{height:12rpx;width:12rpx;border-radius:50%;background:#a58b59}
+.main{margin:18rpx 0}
+.main .heading{font-size:33rpx}
+.clock{font-size:31rpx;color:var(--seal);white-space:nowrap}
+.address{margin:8rpx 0}
+.stats view{font-size:23rpx;color:#858477;text-align:center}
+.stats text{display:block;font:34rpx/1.6 Georgia,serif;color:#233d32}
+.description{line-height:1.9;color:#646c63;margin:0 0 22rpx;white-space:pre-wrap}
+.join{margin-top:24rpx}
+.catalog{margin:40rpx 0 16rpx}
+.query{display:flex;align-items:center;gap:12rpx;padding:0 20rpx;border:1rpx solid var(--line);border-radius:36rpx;background:var(--paper);width:310rpx}
+.query text{font-size:36rpx;line-height:1;color:#777b70}
+.query input{height:65rpx;font-size:25rpx}
+.tabs{font-size:26rpx;padding:15rpx 0 25rpx;border-bottom:1rpx solid var(--line)}

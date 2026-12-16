@@ -1,0 +1,10 @@
+.profile{padding:44rpx 36rpx;background:linear-gradient(130deg,#214f42,#0e342d);color:#f8f3e3;border-radius:17rpx;margin-bottom:26rpx}
+.avatar,.avatar image{width:112rpx;height:112rpx;background:#e7debf;color:var(--ink);border-radius:50%;font-size:52rpx;margin-right:12rpx}
+.avatar image{margin:0}
+.nickname{font-size:42rpx;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip{font:italic 27rpx Georgia;color:#e0bc75}
+.stats{font-size:24rpx;margin:34rpx 0 0;padding:24rpx 12rpx 0;border-top:1rpx solid #ffffff33;text-align:center}
+.stats text{font:39rpx/1.6 Georgia,serif;display:block;color:#f3e5c6}
+.panel{padding:22rpx 30rpx}
+.panel .heading{margin:7rpx 0 12rpx}
+.panel button{justify-content:flex-start;width:100%}

@@ -1,0 +1,13 @@
+.steps{display:flex;justify-content:space-between;font-size:24rpx;color:#919389;margin:5rpx 0 36rpx}
+.steps .active{color:var(--ink);font-weight:bold}
+.sheet{padding:30rpx;background:var(--paper);border-radius:22rpx;box-shadow:0 12rpx 55rpx rgba(30,55,42,.09)}
+.terms{height:38vh;margin:22rpx 0;border-top:1rpx solid var(--line);border-bottom:1rpx solid var(--line)}
+#terms{font-size:26rpx;line-height:1.9;white-space:pre-wrap;color:#47564f;padding:20rpx 0}
+.sign-title{font-size:24rpx;margin:20rpx 0}
+.signature{width:100%;height:245rpx;border:1rpx solid #a9b9ad;border-radius:10rpx;background:white;margin-bottom:28rpx}
+.locked{opacity:.38}
+.consent{display:flex;align-items:flex-start;font-size:25rpx;margin:24rpx 0}
+.consent checkbox{transform:scale(.84);margin-right:8rpx}
+.sum{font-size:70rpx;margin:20rpx 0}
+.done{text-align:center;padding:64rpx 30rpx}
+.done .title,.done .hint{margin:30rpx auto}

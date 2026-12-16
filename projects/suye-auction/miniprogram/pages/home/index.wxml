@@ -1,0 +1,43 @@
+<import src="../../templates/lot.wxml"/>
+<view class="empty" wx:if="{{loading}}">正在翻阅图录…</view>
+<template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+<block wx:else>
+  <swiper class="hero" autoplay="{{true}}" interval="6200" circular="{{true}}" indicator-dots="{{true}}" indicator-color="rgba(255,255,255,.5)" indicator-active-color="#fff">
+    <swiper-item wx:for="{{slides}}" wx:key="src" bindtap="slideTap" data-id="{{item.id}}">
+      <image class="hero-image" mode="aspectFill" src="{{item.src}}"/>
+      <view class="cover-shade">
+        <view class="brand"><text class="seal">素叶</text> SUYE　AUCTION</view>
+        <view class="serif hero-text">{{item.label}}</view>
+        <view class="hero-action">{{item.id?'赏鉴拍品':'进入专场'}}　→</view>
+      </view>
+    </swiper-item>
+  </swiper>
+  <view class="wrap">
+    <view class="panel session" id="session">
+      <view class="row"><view class="flex"><text class="dot"></text>{{stage}}　·　{{total}} 件拍品</view><text class="fine" wx:if="{{liveCount}}">下一件结拍</text></view>
+      <view class="row main"><text class="heading grow">{{session.title}}</text><text wx:if="{{liveCount}}" class="money clock">{{left}}</text></view>
+      <view class="muted">开拍　{{start}}　｜　末件 {{end}}</view>
+      <view class="row address" bindtap="map"><text class="grow muted">预展　{{session.address}}</text><text class="gold fine pill">导航 ↗</text></view>
+      <view class="divider"></view>
+      <view class="row stats">
+        <view><text>¥{{deposit}}</text>保证金</view><view><text>{{session.commission}}%</text>佣金</view>
+        <view><text>{{session.views}}</text>围观</view><view><text>{{bids}}</text>出价</view>
+      </view>
+      <view class="spacer"></view>
+      <view wx:if="{{showSession}}" class="description">{{session.description}}</view>
+      <view class="row fine">
+        <text class="green" bindtap="toggleSession">专场介绍 {{showSession?'−':'＋'}}</text>
+        <navigator url="/pages/help/index?topic=notice">拍卖须知 ›</navigator>
+        <navigator url="/pages/help/index?topic=disclaimer">免责声明 ›</navigator>
+      </view>
+      <navigator class="outline small join" url="/pages/join/index">办理参拍登记 · 缴纳保证金</navigator>
+    </view>
+    <view class="row catalog"><view class="heading">拍品图录</view><view class="query"><text>⌕</text><input placeholder="名称或 LOT 号" bindinput="search" value="{{query}}"/></view></view>
+    <view class="row tabs">
+      <view class="{{sortKey===item.key?'on':''}}" wx:for="{{filters}}" wx:key="key" bindtap="sort" data-key="{{item.key}}">{{item.name}} {{sortKey===item.key?(direction===1?'↑':'↓'):'↕'}}</view>
+    </view>
+    <template is="lots" data="{{items:lots}}"/>
+    <view class="empty" wx:if="{{!lots.length}}">没有符合条件的拍品</view>
+    <view class="footer">素叶拍卖　·　演示专场</view>
+  </view>
+</block>

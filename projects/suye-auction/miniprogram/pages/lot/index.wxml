@@ -1,0 +1,72 @@
+<import src="../../templates/lot.wxml"/>
+<view class="empty" wx:if="{{loading}}">正在同步拍品…</view>
+<template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+<block wx:else>
+  <view class="media">
+    <swiper class="gallery" circular="{{true}}" bindchange="slide">
+      <swiper-item wx:for="{{images}}" wx:key="*this"><image mode="aspectFill" src="{{item}}" data-src="{{item}}" bindtap="preview"/></swiper-item>
+    </swiper>
+    <text class="counter">{{index+1}} / {{images.length}}</text>
+    <button class="favorite" bindtap="follow">{{mine.following?'♥ 已关注':'♡ 关注'}}</button>
+  </view>
+  <view class="row timer {{urgent?'urgent':''}}">
+    <view><text>{{lot.state}}</text> <text class="fine" wx:if="{{lot.extended}}">· 已延时 30 秒</text></view>
+    <view wx:if="{{lot.status==='live'}}" class="flex"><text class="fine">距结拍</text><text class="money remaining">{{left}}</text></view>
+    <view wx:else class="fine">{{lot.endText}}</view>
+  </view>
+  <view class="wrap {{lot.status==='live'?'with-bid':''}}">
+    <view class="info" wx:if="{{offline}}" bindtap="refresh">{{offline}} · 点此重试，暂时停止出价</view>
+    <view class="row"><text class="kicker">LOT {{lot.no}}</text><text class="muted">{{lot.views}} 人围观</text></view>
+    <view class="title">{{lot.title}}</view>
+    <view class="row headline">
+      <view><text class="muted">{{lot.priceLabel}}　</text><text class="price">¥{{lot.displayPrice}}</text></view>
+      <text wx:if="{{lot.leader}}" class="tag">{{mine.leading?'您':lot.leader}}{{lot.status==='sold'?' 中拍':lot.status==='live'?' 领先':' 曾领先'}}</text>
+    </view>
+    <view class="panel details">
+      <view class="row"><text>尺寸 / 重量</text><text>{{lot.spec}} · {{lot.weight}}</text></view>
+      <view class="row"><text>结拍时间</text><text>{{lot.endText}}</text></view>
+      <view class="row"><text>起拍价 / 当前步幅</text><navigator url="/pages/help/index?topic=steps">¥{{lot.startPrice}} / ¥{{lot.step}}　阶梯 ›</navigator></view>
+      <view class="row"><text>保证金 / 佣金</text><text>¥{{session.deposit}} / {{session.commission}}%</text></view>
+      <view class="row"><text>运费</text><text>¥{{lot.shipping}}</text></view>
+    </view>
+    <view class="panel">
+      <view class="row"><text class="heading">竞拍记录</text><text class="muted">共 {{bids.length}} 条</text></view>
+      <view class="line row" wx:for="{{records}}" wx:key="id">
+        <view class="grow">{{item.plate}} <text wx:if="{{!index && lot.status==='live'}}" class="tag">领先</text></view>
+        <text class="muted">{{item.time}}</text><text class="money green">¥{{item.displayPrice}}</text>
+      </view>
+      <view wx:if="{{!bids.length}}" class="hint">暂无出价记录</view>
+      <button wx:if="{{bids.length > 4}}" class="outline small" bindtap="toggleBids">{{all?'收起记录':'查看全部记录'}}</button>
+    </view>
+    <view class="heading">拍品赏鉴</view>
+    <view class="description">{{lot.description}}</view>
+    <video wx:if="{{video}}" src="{{video}}" poster="{{images[0]}}" object-fit="contain" controls="{{true}}"/>
+    <image class="detailpic" wx:for="{{images}}" wx:key="*this" mode="widthFix" lazy-load="{{true}}" src="{{item}}" bindtap="preview" data-src="{{item}}"/>
+    <view class="panel">
+      <view class="heading">{{session.title}}</view>
+      <view class="description">{{session.description}}</view>
+      <view class="row green"><navigator url="/pages/help/index?topic=notice">拍卖须知 ›</navigator><navigator url="/pages/help/index?topic=disclaimer">免责声明 ›</navigator><navigator url="/pages/help/index">帮助中心 ›</navigator></view>
+    </view>
+    <view class="footer">素叶拍卖　·　演示拍品</view>
+  </view>
+  <view class="float {{lot.status==='live'?'':'rest'}}"><button bindtap="poster">海报</button><navigator url="/pages/help/index?topic=service">客服</navigator></view>
+  <view class="dock" wx:if="{{lot.status==='live'}}">
+    <view class="row">
+      <view class="tabs"><text bindtap="choose" data-type="live" class="{{type==='live'?'on':''}}">实时出价</text><text bindtap="choose" data-type="proxy" class="{{type==='proxy'?'on':''}}">代理出价</text></view>
+      <text class="fine muted">{{type==='proxy'?'仅本人及平台可见':'最低 ¥' + lot.nextPrice}}</text>
+    </view>
+    <view wx:if="{{mine.leading && mine.limit > lot.price}}" class="row proxy">
+      <text>我的代理上限 ¥{{limitText}}</text><button bindtap="cancel" class="warn" disabled="{{busy}}">取消代理价</button>
+    </view>
+    <view class="hint fine" wx:if="{{type==='proxy' && !mine.limit}}">输入代理上限，系统按阶梯应价，可撤销未用额度。</view>
+    <view class="row action">
+      <view class="counter-box grow">
+        <button aria-label="降低一个阶梯" bindtap="adjust" data-dir="down">−</button>
+        <input aria-label="出价金额" type="number" maxlength="10" bindinput="input" value="{{amount}}" disabled="{{busy}}"/>
+        <button aria-label="增加一个阶梯" bindtap="adjust" data-dir="up">＋</button>
+      </view>
+      <button class="btn" loading="{{busy}}" disabled="{{busy || stopped || offline}}" bindtap="bid">{{type==='proxy'?'设置上限':'立即出价'}}</button>
+    </view>
+  </view>
+  <canvas canvas-id="poster" class="poster-canvas"/>
+</block>

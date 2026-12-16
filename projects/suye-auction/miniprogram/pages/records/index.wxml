@@ -1,0 +1,46 @@
+<import src="../../templates/lot.wxml"/>
+<view class="wrap">
+  <view class="empty" wx:if="{{loading}}">正在加载记录…</view>
+  <template wx:elif="{{error}}" is="error" data="{{error:error}}"/>
+  <block wx:else>
+    <view class="row"><text class="title">{{title}}</text><text class="muted" wx:if="{{tab!=='submit'}}">{{list.length}} 条记录</text></view>
+    <view class="spacer"></view>
+    <view class="info" wx:if="{{tab==='orders'}}">请在单件结拍后 72 小时内付款。若需线下汇款，请先与平台核实对公账户。</view>
+    <view class="info" wx:if="{{tab==='deposits'}}">仅展示每场保证金状态。全场结束后按履约情况原路退款，不可用于消费。</view>
+    <view class="info" wx:if="{{tab==='settled'}}">已结算表示平台已完成核算。实际到账请核对银行流水，本地演示不会划款。</view>
+    <view class="info" wx:if="{{tab==='notifications'}}">此处接收演示提醒。正式微信订阅消息仍需平台配置和用户授权。</view>
+    <view class="panel" wx:if="{{tab==='submit'}}">
+      <view class="hint">登记您的玉器，提交后可在「我的送拍」追踪审核进度。请使用虚构资料。</view>
+      <view class="field"><text class="label">拍品名称</text><input data-key="title" bindinput="input" maxlength="100" value="{{form.title}}" placeholder="例如 白玉莲花佩"/></view>
+      <view class="field"><text class="label">玉器说明</text><textarea maxlength="1200" data-key="description" bindinput="input" value="{{form.description}}" placeholder="请说明来源、尺寸、重量和品相"/></view>
+      <view class="field"><text class="label">联系手机</text><input data-key="phone" type="number" maxlength="11" bindinput="input" value="{{form.phone}}" placeholder="11 位示例手机号"/></view>
+      <button class="btn" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">提交送拍</button>
+    </view>
+    <block wx:else>
+      <view class="empty" wx:if="{{!list.length}}">暂无相关记录</view>
+      <view class="panel" wx:for="{{list}}" wx:key="id">
+        <view class="row"><text class="green grow">{{item.title || item.message || ('专场 ' + item.sessionId)}}</text><text class="tag pill" wx:if="{{item.state}}">{{item.state}}</text></view>
+        <view class="price" wx:if="{{tab==='orders' || tab==='deposits'}}">¥{{item.total}}</view>
+        <view class="description" wx:if="{{item.description}}">{{item.description}}</view>
+        <view class="muted">记录时间　{{item.time}}</view>
+        <view class="muted" wx:if="{{tab!=='notifications'}}">编号　{{item.id}}</view>
+        <view class="statement" wx:if="{{item.statement}}">
+          <view class="row"><text class="serif green">拍后核算单</text><text class="tag dim">仅核算 · 未打款</text></view>
+          <view class="row"><text>成交总额</text><text class="money">{{item.statement.hammer}}</text></view>
+          <view class="row"><text>佣金金额</text><text class="money">{{item.statement.commission}}</text></view>
+          <view class="row"><text>其他费用</text><text class="money">{{item.statement.expenses}}</text></view>
+          <view class="row net"><text>应结金额</text><text class="money">{{item.statement.net}}</text></view>
+          <view class="muted">核算单号　<text user-select="{{true}}">{{item.statement.reference}}</text></view>
+          <view class="muted">核算时间　{{item.statement.time}}</view>
+          <view class="muted note">备注　{{item.statement.note}}</view>
+        </view>
+        <block wx:if="{{tab==='orders' && item.status==='pending'}}">
+          <view class="warn fine">付款截止　{{item.due}}</view><view class="spacer"></view>
+          <button class="btn small" disabled="{{busy}}" bindtap="pay" data-id="{{item.id}}">模拟支付 ¥{{item.total}}</button>
+        </block>
+      </view>
+      <navigator wx:if="{{tab==='consignments' || tab==='settled'}}" class="btn" url="/pages/records/index?tab=submit">登记送拍</navigator>
+      <navigator wx:if="{{tab==='deposits'}}" class="outline" url="/pages/join/index">本场参拍登记</navigator>
+    </block>
+  </block>
+</view>

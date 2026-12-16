@@ -1,0 +1,9 @@
+.panel{word-break:break-all}
+.panel .price{margin:16rpx 0;font-size:48rpx}
+.description{margin:16rpx 0;font-size:26rpx;white-space:pre-wrap;color:#74796e}
+.statement{margin-top:28rpx;padding:20rpx 24rpx;background:#f5f4ed;border-radius:12rpx;font-size:26rpx}
+.statement .row{margin:12rpx 0}
+.statement .serif{font-size:31rpx;font-weight:600}
+.statement .net{border-top:1rpx solid #ddd9c9;padding-top:14rpx;color:var(--ink);font-weight:600}
+.net .money{font-size:39rpx}
+.statement .note{white-space:pre-wrap}

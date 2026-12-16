@@ -1,0 +1,10 @@
+data/
+*.sqlite*
+*.log
+.env
+.env.*
+!.env.example
+/output/*.zip
+node_modules/
+project.private.config.json
+.DS_Store
