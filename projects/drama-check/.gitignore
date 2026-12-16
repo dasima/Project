@@ -1,0 +1,10 @@
+# Local builds and application data
+/*.exe
+/*.zip
+/drama-check
+/runtime/
+/library.json
+/.library-*.tmp
+/剧库备份-*.json
+/*.csv
+/*.tsv

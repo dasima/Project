@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="desktop" content="offline">
+  <meta name="referrer" content="same-origin">
+  <title>剧查查 · 短剧版权预查</title>
+  <link rel="icon" href="logo.svg">
+  <!-- app-style -->
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <button class="brand" data-go="search" aria-label="剧查查首页"><img src="logo.svg" alt="">剧查查</button>
+    <nav aria-label="主导航">
+      <button data-go="search">版权预查</button>
+      <button data-go="library">我的剧库</button>
+      <button data-go="history">查询历史</button>
+    </nav>
+    <div class="tools">
+      <button data-action="help" class="quiet" aria-label="使用说明"><i data-icon="help"></i><span>使用说明</span></button>
+      <button data-action="new" class="primary"><i data-icon="plus"></i>录入反馈</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section id="search" hidden>
+    <div class="hero">
+      <div class="intro">
+        <div class="strap"><i data-icon="shield"></i>微信小程序提审助手</div>
+        <h1>短剧版权预查</h1>
+        <p>输入剧名或剧情简介，查找有版权保护记录的短剧。</p>
+      </div>
+      <img class="camera" src="hero.svg" alt="">
+    </div>
+    <form id="queryForm" class="surface">
+      <div class="tabs">
+        <div class="modes" aria-label="查询方式">
+          <button type="button" data-mode="title"><i data-icon="film"></i>查剧名</button>
+          <button type="button" data-mode="synopsis"><i data-icon="text"></i>查相似剧情</button>
+          <button type="button" data-mode="batch"><i data-icon="layers"></i>批量查询</button>
+        </div>
+        <button type="button" data-go="library" class="counter"><i data-icon="database"></i>本机剧库 <b id="count">0</b> 条</button>
+      </div>
+      <div id="queryArea"></div>
+      <div class="row footnote">
+        <span><i data-icon="info"></i>仅比对本机记录，未命中不代表未开启版权保护。</span>
+        <button type="button" class="link" data-action="demo"><i data-icon="spark"></i>试试示例</button>
+      </div>
+    </form>
+    <div id="below"></div>
+  </section>
+  <section id="library" hidden></section>
+  <section id="history" hidden></section>
+  <section id="loading" class="empty">正在打开本机剧库…</section>
+</main>
+<footer class="wrap"><span><i data-icon="lock"></i><span id="storage"></span></span><a href="https://mp.weixin.qq.com/" target="_blank" rel="noopener noreferrer">前往微信公众平台 <i data-icon="external"></i></a></footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<!-- app-script -->
+</body>
+</html>

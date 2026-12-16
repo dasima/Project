@@ -1,0 +1,11 @@
+{
+  "name": "drama-check",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.cjs",
+    "start": "node build.cjs && go run ."
+  }
+}

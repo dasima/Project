@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="desktop" content="offline">
+  <meta name="referrer" content="same-origin">
+  <title>剧查查 · 短剧版权预查</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2YWM4MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwNzM1YiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0idXJsKCNhKSIvPgo8cGF0aCBkPSJNOCAxNy41aDI0VjI4YTMgMyAwIDAgMS0zIDNIMTFhMyAzIDAgMCAxLTMtM3pNNyAxMmEyIDIgMCAwIDEgMS42NS0yLjMzbDE5LjctMy40NWEyIDIgMCAwIDEgMi4zMyAxLjYybC41IDIuOTUtMjMuNyA0LjE4eiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJtMTMgOS40IDMuNSA0bTUtNS41IDMuMiA0TTE3LjYgMjFsNiAzLjMtNiAzLjN6IiBzdHJva2U9IiMwOTkzNzQiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSIjMDk5Mzc0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
+  <style>
+:root{font:15px/1.65 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#192d2a;background:#f5f8f8;--green:#008464;--ink:#122f29;--muted:#687b78;--line:#e1eae8;--shadow:0 3px 8px #123e3303,0 7px 22px #10342b04}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+body{min-height:100vh}
+button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}button,a,.row,.bar,.actions,.tools,.tabs,.modes,.titleline,.pager,.pagehead,.filters,.modalfoot,.tag,.pill,.strap,.tile,footer,footer>span,.footnote>span{display:flex;align-items:center}
+button,a{cursor:pointer;justify-content:center;gap:7px;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s,border-color .15s}
+button{border:0;padding:0;background:transparent}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.file:focus-within{outline:3px solid #54d7ab85;outline-offset:3px}
+svg{flex:none;vertical-align:middle}
+[hidden]{display:none!important}
+.wrap{width:min(1096px,90%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{height:75px;gap:68px}
+.brand{gap:11px;color:var(--ink);font-size:23px;font-weight:800;letter-spacing:1px}
+.brand img{width:37px;height:37px}
+nav{display:flex;align-self:stretch;gap:40px}
+nav button{position:relative;color:#51625f;font-size:15px;font-weight:500}
+nav [aria-current=true],.modes [aria-pressed=true]{color:var(--green);font-weight:700}
+nav [aria-current=true]:after,.modes [aria-pressed=true]:after{content:'';position:absolute;bottom:0;background:var(--green);height:3px;border-radius:2px 2px 0 0;left:0;right:0}
+.tools{margin-left:auto;gap:26px}
+.primary,.outline,.danger{border:1px solid transparent;border-radius:9px;min-height:40px;font-size:14px;font-weight:600;padding:7px 17px}
+.primary{background:var(--green);color:white;box-shadow:0 2px 3px #076a4c0e}
+.primary:hover:not(:disabled){background:#006f54}
+.outline{background:white;border-color:#d9e5e1;color:#364c46}.outline:hover{border-color:#9fcfc2;background:#f8fffc}
+.danger{color:#b63729;margin-right:auto}.danger:hover{background:#fff2ee}
+.quiet,.link,a{font-size:14px;color:#546a65}
+.quiet:hover,nav button:hover,.counter:hover,.modes button:hover{color:var(--green)}
+.link,a{color:var(--green);font-weight:500}
+.link:hover,a:hover{color:#005844}
+main.wrap{padding-top:36px}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px 22px 0 0;min-height:200px;display:flex;align-items:center;padding:31px 42px 35px;background:linear-gradient(110deg,#e2f6ed,#dcf5ef 70%,#d2f1e8)}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 100%,#fff9ce85,transparent 46%),radial-gradient(ellipse at 39% -45%,#f8fff4c9,transparent 60%)}
+.intro{position:relative;z-index:1}
+.strap{font-size:13px;gap:6px;color:#087659;font-weight:600;letter-spacing:.5px}
+h1,h2,h3{color:var(--ink);line-height:1.35}
+h1{font-size:31px;font-weight:750}h2{font-size:20px;letter-spacing:.25px}h3{font-size:17px}
+.hero h1{font-size:38px;letter-spacing:1px;margin:9px 0 10px;font-weight:750;color:#123c34}
+.hero p{color:#476761;font-size:15px}
+.camera{position:absolute;right:0;width:min(47%,496px);height:auto;top:50%;transform:translateY(-50%)}
+.surface{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+#queryForm{border-top:0;border-radius:0 0 22px 22px;padding:0 38px 25px;box-shadow:0 8px 26px #183f3608,0 2px 4px #183f3603}
+.tabs,.row,.pagehead,footer{justify-content:space-between;gap:16px}
+.tabs{border-bottom:1px solid #edf1f0;margin-bottom:23px}
+.modes{gap:34px}
+.modes button{height:66px;position:relative;font-weight:500;font-size:16px;color:#52625f;gap:8px}
+.modes button .icon{width:19px;height:19px}
+.modes [aria-pressed=true]:after{bottom:-1px}
+.counter{color:var(--muted);font-size:13px;gap:5px}
+.counter .icon{width:16px;margin-right:1px}
+.counter b{font-size:14px;font-weight:650;color:#425c56}
+input,textarea,select{padding:10px 13px;border:1px solid #d8e3e0;background:white;border-radius:9px;min-width:0;width:100%;line-height:1.6;font-size:14px}
+textarea{resize:vertical;vertical-align:top}
+input::placeholder,textarea::placeholder{color:#8a9996;font-weight:400}
+.query{display:flex;gap:13px}
+.query input,.query textarea{padding:15px 19px;font-size:16px;border-color:#c8d9d4;border-radius:11px;min-height:58px;background:#fdfefe}
+.query textarea{height:128px}
+.query input:focus,.query textarea:focus{border-color:#079876;outline:0;box-shadow:0 0 0 3px #00846412}
+.submit{width:157px;flex:none;font-size:16px;gap:10px;border-radius:11px;min-height:58px;align-self:flex-end}
+.submit .icon{width:21px;height:21px;stroke-width:2}
+.footnote{margin-top:18px;color:#71837f;font-size:13px}
+.footnote>span,footer>span{gap:7px}
+.footnote .icon,footer .icon,a .icon,.link .icon{width:16px;height:16px}
+.footnote .link{font-size:13px}
+.subhead{margin:34px 1px 16px}
+.subhead .link,.subhead .quiet{font-size:13px}
+.subhead .actions{gap:20px}
+.startcards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.start{padding:25px 22px;min-height:112px;gap:15px;justify-content:flex-start;text-align:left;white-space:normal}
+.start:hover{border-color:#94cbbd;box-shadow:0 5px 19px #1245360b}
+.start>span:nth-child(2){flex:1}
+.start strong{font-size:16px;color:#233532}
+.start small{display:block;margin-top:4px;color:#71817e;font-size:13px;line-height:1.6}
+.start>.icon{margin-left:auto;width:16px;color:#859995}
+.tile{background:#e0f5eb;color:#01845e;border-radius:14px;width:48px;height:48px;justify-content:center;flex:none}
+.tile svg{width:24px;height:24px}
+.import .tile{background:#e8f1ff;color:#437cc6}
+.wechat .tile{background:#fdf2da;color:#bd7e1b}
+footer.wrap{margin:38px auto 0;border-top:1px solid var(--line);padding:20px 0 30px;color:#738581;font-size:13px}
+footer a{font-size:13px;color:#637974}
+.pagehead{padding:10px 1px 25px;flex-wrap:wrap}.pagehead p{color:var(--muted);margin-top:8px;font-size:14px}
+.actions,.filters,.modalfoot,.pager{gap:12px;flex-wrap:wrap}
+.filters{padding:17px 22px;gap:20px;margin-bottom:16px}
+.filters input{flex:1;min-width:200px}
+.filters select{width:151px}
+.empty{padding:70px 20px;text-align:center;color:var(--muted)}
+.empty .link{display:inline-flex}
+#queryResults{scroll-margin-top:18px}
+.entry,.historyrow,.batchrow{display:flex;width:100%;gap:24px;align-items:center;justify-content:flex-start;padding:21px 27px;text-align:left}
+.entry+.entry,.historyrow+.historyrow,.batchrow+.batchrow,.entry+.explain,.explain+.entry{border-top:1px solid var(--line)}
+.entryText,.historyrow strong,.batchrow strong{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.historyrow,.batchrow{font-size:14px;color:#596e69}
+.historyrow:hover,.batchrow:hover{background:#f7fbfa}
+.historyrow strong,.batchrow strong{color:#223833;font-size:15px}
+.entryText strong{font-size:17px}
+.titleline,.tags{gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.pill,.tag,.tags span{display:inline-flex;gap:6px;white-space:nowrap;font-size:13px;font-weight:500;border-radius:6px;padding:3px 9px;background:#edf4f5;color:#45615b}
+.pill:before{content:'';background:currentColor;width:6px;height:6px;border-radius:50%}
+.protected{color:#ad491b;background:#fff0e5}
+.unprotected{color:#276397;background:#eaf4ff}
+.tag,.tags span{font-size:12px;background:#eaf7f2;color:#087c60}
+.tag.clue{background:#fef1d8;color:#8e5c0c}
+.tags span{margin:5px 3px}
+.entry p,.entry .meta,.tags,.source{font-size:14px;color:#516662;margin-top:6px}
+.entry .meta,.tags{font-size:13px;color:#748580}
+.source,.error,dd{white-space:pre-line;overflow-wrap:anywhere}
+.explain{font-size:14px;color:#536763;padding:23px 27px}
+.explain h3{margin-bottom:6px}.explain h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:14px}
+.explain .actions{margin-top:18px}.demoline,.notice{background:#fff5e1;color:#90601e;padding:12px 18px;border-radius:9px;margin-bottom:15px;font-size:14px}
+.pager{justify-content:center;margin:22px 0;font-size:14px}
+dialog{color:inherit;padding:0;border:none;border-radius:19px;width:min(580px,94vw);max-height:90dvh;box-shadow:0 25px 100px #1a3b373c}
+dialog::backdrop{background:#09231e5c;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.modalhead,.modalfoot{padding:21px 26px;position:sticky;background:white;z-index:2}
+.modalhead{border-bottom:1px solid var(--line);top:0}
+.modalhead .quiet{width:29px;height:29px;border-radius:8px}.modalhead .quiet:hover{background:#f1f7f4}
+.modalbody{padding:21px 26px;overflow-wrap:anywhere}
+.modalbody p{font-size:14px;line-height:1.8;color:#50615e;margin:9px 0 18px}
+.modalbody a{display:inline-flex}
+.modalbody>p:last-of-type{margin-bottom:0}
+.modalbody .hint{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
+.modalbody .error{color:#a43722;background:#fff3f0;padding:10px;border-radius:8px}
+.modalfoot{bottom:0;justify-content:flex-end;border-top:1px solid var(--line);padding:16px 26px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.wide{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600}
+label input,label select,label textarea{margin-top:6px;font-weight:400}
+.file{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;background:#f4fbf8;padding:27px 14px;margin:18px 0;border-radius:12px;border:1px dashed #80b8a7;cursor:pointer;color:var(--green)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file+label,#access{margin-bottom:14px}
+.previewrow{padding:12px 0;border-top:1px solid var(--line)}
+.previewrow p{margin:2px 0;font-size:13px}
+dl{display:grid;grid-template-columns:110px 1fr;gap:12px 10px;margin:20px 0;font-size:14px}dt{color:var(--muted)}
+#toast{position:fixed;z-index:5;left:50%;bottom:35px;transform:translateX(-50%);max-width:90%;padding:12px 22px;border-radius:11px;background:#132e2aeF;color:white;font-size:14px;box-shadow:0 8px 30px #13352c26}
+@media(max-width:1030px){
+  .wrap{width:93%}.bar{gap:40px}nav{gap:24px}.tools{gap:18px}.start{padding:20px 16px;gap:11px}.startcards{gap:12px}.tile{width:41px;height:41px}.start>.icon{display:none}.hero{min-height:182px}.camera{width:44%}
+}
+@media(max-width:795px){
+  .tools .quiet span{display:none}.bar{gap:27px}nav{gap:18px}nav button{font-size:14px}.brand{font-size:20px}.brand img{width:33px;height:33px}.hero h1{font-size:32px}.hero{padding:25px 27px;min-height:173px}.hero p{font-size:14px;max-width:330px}.hero .camera{width:45%}
+  #queryForm{padding:0 25px 23px}.modes{gap:22px}.modes button{font-size:15px}.startcards{grid-template-columns:1fr}.start{min-height:0;padding:16px 20px}.start>.icon{display:block}.start small{margin:0}.filters{gap:12px}
+}
+@media(max-width:680px){
+  .wrap{width:92%}.bar{height:auto;flex-wrap:wrap;gap:0;padding-top:13px}.tools{gap:19px}.tools .primary{min-height:35px;padding:5px 12px;font-size:13px}nav{order:3;flex-basis:100%;justify-content:space-around;gap:10px;height:49px;margin-top:4px}
+  main.wrap{padding-top:18px}.hero{min-height:155px;padding:19px 20px;border-radius:16px 16px 0 0}.hero .camera{width:48%;right:-4%;top:43%}.hero h1{font-size:27px;margin:5px 0 7px;letter-spacing:0}.strap{font-size:11px;gap:4px}.strap svg{width:15px}.hero p{max-width:57%;font-size:12px}
+  #queryForm{padding:0 17px 18px;border-radius:0 0 16px 16px}.counter{display:none}.modes{gap:0;width:100%;justify-content:space-between}.modes button{font-size:14px;height:55px;gap:4px}.modes button .icon{width:16px}.tabs{margin-bottom:16px}
+  .query{gap:8px;flex-wrap:wrap}.query input,.query textarea{padding:11px 12px;font-size:14px;min-height:48px}.submit{width:100%;min-height:46px;font-size:15px}.submit svg{width:18px}.footnote{margin-top:12px;align-items:flex-start;gap:9px;font-size:12px}.footnote .link{font-size:12px;gap:4px}.footnote>span{align-items:flex-start;gap:4px}.footnote>span .icon{margin-top:2px}
+  h2{font-size:18px}h1{font-size:26px}.subhead{margin:23px 0 13px;gap:8px;flex-wrap:wrap}.subhead .actions{gap:12px}
+  .entry,.historyrow,.batchrow{flex-wrap:wrap;gap:10px;padding:16px 18px}.entryText,.historyrow strong,.batchrow strong{flex-basis:100%}.entry .link{margin-left:auto}
+  .filters{padding:14px}.filters input{flex-basis:100%}.filters select{width:120px}.filters .quiet{font-size:13px}
+  .explain{padding:18px}.modalhead,.modalbody,.modalfoot{padding:15px 17px}dl{grid-template-columns:82px 1fr}
+  footer.wrap{margin-top:24px;font-size:12px;flex-wrap:wrap;gap:7px}footer a{font-size:12px}
+}
+@media(max-width:380px){.modes button .icon,.hero .camera{display:none}.hero p{max-width:100%}.hero{min-height:135px}.formgrid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <button class="brand" data-go="search" aria-label="剧查查首页"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2YWM4MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwNzM1YiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0idXJsKCNhKSIvPgo8cGF0aCBkPSJNOCAxNy41aDI0VjI4YTMgMyAwIDAgMS0zIDNIMTFhMyAzIDAgMCAxLTMtM3pNNyAxMmEyIDIgMCAwIDEgMS42NS0yLjMzbDE5LjctMy40NWEyIDIgMCAwIDEgMi4zMyAxLjYybC41IDIuOTUtMjMuNyA0LjE4eiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJtMTMgOS40IDMuNSA0bTUtNS41IDMuMiA0TTE3LjYgMjFsNiAzLjMtNiAzLjN6IiBzdHJva2U9IiMwOTkzNzQiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSIjMDk5Mzc0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" alt="">剧查查</button>
+    <nav aria-label="主导航">
+      <button data-go="search">版权预查</button>
+      <button data-go="library">我的剧库</button>
+      <button data-go="history">查询历史</button>
+    </nav>
+    <div class="tools">
+      <button data-action="help" class="quiet" aria-label="使用说明"><i data-icon="help"></i><span>使用说明</span></button>
+      <button data-action="new" class="primary"><i data-icon="plus"></i>录入反馈</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section id="search" hidden>
+    <div class="hero">
+      <div class="intro">
+        <div class="strap"><i data-icon="shield"></i>微信小程序提审助手</div>
+        <h1>短剧版权预查</h1>
+        <p>输入剧名或剧情简介，查找有版权保护记录的短剧。</p>
+      </div>
+      <img class="camera" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgNDYwIDE5NSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGMtZmFkZSI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjIxIiBzdG9wLWNvbG9yPSJ3aGl0ZSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bWFzayBpZD0iaGMtbGVmdCI+PHJlY3Qgd2lkdGg9IjI0NSIgaGVpZ2h0PSIxOTUiIGZpbGw9InVybCgjaGMtZmFkZSkiLz48L21hc2s+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhjLXRhcGUiIHgxPSIwIiB4Mj0iMSIgeTE9IjAiIHkyPSIuMTIiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjNGJiNTk2IiBzdG9wLW9wYWNpdHk9Ii4yIi8+PHN0b3Agb2Zmc2V0PSIuMjEiIHN0b3AtY29sb3I9IiMzNmI4OTYiLz48c3RvcCBvZmZzZXQ9Ii41MSIgc3RvcC1jb2xvcj0iIzEwNjc1YiIvPjxzdG9wIG9mZnNldD0iLjg1IiBzdG9wLWNvbG9yPSIjNDNiMjk1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTI3YjY3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYy10YWlsIiB4MT0iMCIgeDI9IjEiIHkxPSIuOSIgeTI9IjAiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjMTA1MzRiIi8+PHN0b3Agb2Zmc2V0PSIuMzIiIHN0b3AtY29sb3I9IiMxODhmNzIiLz48c3RvcCBvZmZzZXQ9Ii42OCIgc3RvcC1jb2xvcj0iIzViYzhhNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzOTY4NCIgc3RvcC1vcGFjaXR5PSIuMzUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhjLWVuYW1lbCIgeDE9Ii4xNyIgeDI9Ii44IiB5MT0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjNDljNzliIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiMxNWEzN2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjg0NjgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImhjLWluayIgeDE9IjAiIHkxPSIwIiB4Mj0iLjMyIiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxMTc5NjUiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMTA1MzRiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGM0MDNjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYy1taW50IiB4MT0iLjA2IiB5MT0iMCIgeDI9Ii43IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmZkZTYiLz48c3RvcCBvZmZzZXQ9Ii4zMSIgc3RvcC1jb2xvcj0iI2Q2ZjdkOSIvPjxzdG9wIG9mZnNldD0iLjcyIiBzdG9wLWNvbG9yPSIjOGZlOGJmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjBjOGE2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYy1tZXRhbCIgeDE9Ii4xMiIgeDI9Ii44NiIgeTE9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZmVmMiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZmFmNmQ5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTZlMGJkIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYy1lZGdlIiB4MT0iMCIgeDI9IjAiIHkxPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM3MmQ4YWUiLz48c3RvcCBvZmZzZXQ9Ii4yNSIgc3RvcC1jb2xvcj0iIzFiYTc4NCIvPjxzdG9wIG9mZnNldD0iLjczIiBzdG9wLWNvbG9yPSIjMGM2NTU3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGU0NzQyIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYy1ob3VzaW5nIiB4MT0iMCIgeDI9Ii4wNSIgeTE9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzIzOTE3NiIvPjxzdG9wIG9mZnNldD0iLjIxIiBzdG9wLWNvbG9yPSIjMTQ2MzU1Ii8+PHN0b3Agb2Zmc2V0PSIuNTciIHN0b3AtY29sb3I9IiMwZTQ3NDMiLz48c3RvcCBvZmZzZXQ9Ii44NCIgc3RvcC1jb2xvcj0iIzEwMmYzMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE0Njk1YyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGMtZ29sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iLjUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjBhOCIvPjxzdG9wIG9mZnNldD0iLjYyIiBzdG9wLWNvbG9yPSIjZmZjYTYzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjhhNDNjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJoYy1nbGFzcyIgY3g9Ii42NSIgY3k9Ii42OCIgcj0iLjc1Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzU3ZGRiOCIvPjxzdG9wIG9mZnNldD0iLjM2IiBzdG9wLWNvbG9yPSIjMGU4MzZmIi8+PHN0b3Agb2Zmc2V0PSIuNzIiIHN0b3AtY29sb3I9IiMxMTNmNDEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMDJkMzIiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhjLXNoYWRlIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzE0OTY3OSIgc3RvcC1vcGFjaXR5PSIuMjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNDk2NzkiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxwYXRoIGlkPSJoYy1zcGFyayIgZD0iTTAtMTFDMS44LTMuMiAyLjgtMi4yIDkgMCAyLjggMS44IDEuOCAzLjMgMCAxMS0xLjcgMy4zLTIuOCAxLjgtOSAwLTIuOC0yLjItMS43LTMuMiAwLTExWiIvPgogICAgPGcgaWQ9ImhjLXNjcmV3Ij4KICAgICAgPGNpcmNsZSByPSIyLjEiIGZpbGw9IiNjMmVmZDQiIHN0cm9rZT0iIzEwNTM0YiIgc3Ryb2tlLXdpZHRoPSIuODUiLz4KICAgICAgPHBhdGggZD0ibS0uNzIuNzIgMS40NC0xLjQ0IiBzdHJva2U9IiMxMDUzNGIiIHN0cm9rZS13aWR0aD0iLjciLz4KICAgIDwvZz4KICAgIDxnIGlkPSJoYy1ob2xlIj4KICAgICAgPGNpcmNsZSBjeT0iLTE4LjciIHI9IjcuMjUiIGZpbGw9IiNmZmZjZWIiLz4KICAgICAgPGNpcmNsZSBjeT0iLTE5LjUiIHI9IjYuOTUiIGZpbGw9IiMwZTQ5NDMiIHN0cm9rZT0iIzEwNGM0NCIgc3Ryb2tlLXdpZHRoPSIuODUiLz4KICAgICAgPHBhdGggZD0iTS02LjMtMTdhNi45IDYuOSAwIDAgMSAxMC40LTcuOGMtNC45LS44LTguMiAyLjMtMTAuNCA3LjhaIiBmaWxsPSIjMDgyZjMwIi8+CiAgICAgIDxwYXRoIGQ9Ik0tNC4zLTE0LjdBNi4zIDYuMyAwIDAgMCA2LTE4LjEiIHN0cm9rZT0iIzMzOGQ3NCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDwvZz4KICAgIDxnIGlkPSJoYy1yZWVsIj4KICAgICAgPHBhdGggZD0iTTAtMzIuN2g2LjZhMzIuNyAzMi43IDAgMSAxIDAgNjUuNEgwWiIgZmlsbD0idXJsKCNoYy1lZGdlKSIgc3Ryb2tlPSIjMGY1MjQ5IiBzdHJva2Utd2lkdGg9IjEuNSIvPgogICAgICA8cGF0aCBkPSJNMTQtMzAuNmEzMS40IDMxLjQgMCAwIDEgMjAuNiAxNi4yIiBzdHJva2U9IiNhM2VkYzgiIHN0cm9rZS13aWR0aD0iMS4zIi8+CiAgICAgIDxjaXJjbGUgcj0iMzIuNyIgZmlsbD0idXJsKCNoYy1taW50KSIgc3Ryb2tlPSIjMTA1MzRiIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogICAgICA8Y2lyY2xlIHI9IjMwLjQiIHN0cm9rZT0iI2ZhZjZkOSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICAgICAgPGNpcmNsZSByPSIyOC40IiBmaWxsPSJ1cmwoI2hjLW1ldGFsKSIgc3Ryb2tlPSIjMmY5MTc2IiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgPHBhdGggZD0iTS0yNy4xLTIuMmEyNy4zIDI3LjMgMCAwIDEgNDQuOC0xOC41IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgIDxwYXRoIGQ9Ik0tMjQuNSAxMi40QTI3LjQgMjcuNCAwIDAgMCAyNiA4LjkiIHN0cm9rZT0iIzZhYzZhMSIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjaGMtaG9sZSIgdHJhbnNmb3JtPSJyb3RhdGUoMTApIi8+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI2hjLWhvbGUiIHRyYW5zZm9ybT0icm90YXRlKDgyKSIvPgogICAgICA8dXNlIHhsaW5rOmhyZWY9IiNoYy1ob2xlIiB0cmFuc2Zvcm09InJvdGF0ZSgxNTQpIi8+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI2hjLWhvbGUiIHRyYW5zZm9ybT0icm90YXRlKDIyNikiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjaGMtaG9sZSIgdHJhbnNmb3JtPSJyb3RhdGUoMjk4KSIvPgogICAgICA8Y2lyY2xlIHI9IjgiIGZpbGw9IiM4ZWRlYjciIHN0cm9rZT0iIzFjNzE1ZSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDxjaXJjbGUgcj0iNS40IiBmaWxsPSJ1cmwoI2hjLWluaykiIHN0cm9rZT0iIzEwNTM0YiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDxjaXJjbGUgcj0iMi44IiBmaWxsPSJ1cmwoI2hjLWdvbGQpIiBzdHJva2U9IiMwNzNlM2IiIHN0cm9rZS13aWR0aD0iLjciLz4KICAgICAgPHBhdGggZD0iTS0xLjItLjZRLS43LTEuNi4zLTEuNSIgc3Ryb2tlPSIjZmZmY2UxIiBzdHJva2Utd2lkdGg9Ii44Ii8+CiAgICA8L2c+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIyNjUiIGN5PSIxNzciIHJ4PSIxMDQiIHJ5PSI5IiBmaWxsPSJ1cmwoI2hjLXNoYWRlKSIvPgogIDxnIGZpbGw9IiNmZmJlNTUiPgogICAgPHVzZSB4bGluazpocmVmPSIjaGMtc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0MiA0Nykgcm90YXRlKDgpIHNjYWxlKC45MSkiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2hjLXNwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNjQgNDEpIHJvdGF0ZSgxMikgc2NhbGUoMS4xNSkiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2hjLXNwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDUgODUpIHJvdGF0ZSgtOCkgc2NhbGUoLjY2KSIvPgogICAgPGNpcmNsZSBjeD0iODQiIGN5PSI2MCIgcj0iMi44Ii8+PGNpcmNsZSBjeD0iMTMyIiBjeT0iMTUzIiByPSIyIi8+CiAgPC9nPgogIDxnIGZpbGw9IiMzMmIxOGMiPgogICAgPGNpcmNsZSBjeD0iMzgyIiBjeT0iNjMiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjE2OCIgY3k9IjM2IiByPSIyLjEiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2hjLXNwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5OCAxMzcpIHNjYWxlKC42NikiLz4KICA8L2c+CiAgPGcgb3BhY2l0eT0iMC44MSIgbWFzaz0idXJsKCNoYy1sZWZ0KSI+CiAgICA8cGF0aCBkPSJNMCA5N0M5IDEwMi44IDE4IDEwOC41IDI3IDExMUMzNi4zIDExMy42IDQ1LjcgMTExLjYgNTUgMTA4QzYzLjMgMTA0LjggNzEuNyA5OC41IDgwIDkyQzg4LjcgODUuMiA5Ny4zIDc4LjIgMTA2IDc0QzExNC43IDY5LjggMTIzLjMgNjkuNiAxMzIgNzFDMTQwLjMgNzIuMyAxNDguNyA3NS45IDE1NyA4MkMxNjUuMyA4OC4xIDE3My43IDk1LjggMTgyIDEwNEMxOTEuNyAxMTMuNSAyMDEuMyAxMjEuMiAyMTEgMTI1QzIyMSAxMjguOSAyMzEgMTI5LjUgMjQxIDEyN0wyNDEgMTU5QzIzMSAxNjEuNSAyMjEgMTYwLjkgMjExIDE1N0MyMDEuMyAxNTMuMiAxOTEuNyAxNDUuNSAxODIgMTM2QzE3My43IDEyNy44IDE2NS4zIDEyMC4xIDE1NyAxMTRDMTQ4LjcgMTA3LjkgMTQwLjMgMTA0LjMgMTMyIDEwM0MxMjMuMyAxMDEuNiAxMTQuNyAxMDEuOCAxMDYgMTA2Qzk3LjMgMTEwLjIgODguNyAxMTcuMiA4MCAxMjRDNzEuNyAxMzAuNSA2My4zIDEzNi44IDU1IDE0MEM0NS43IDE0My42IDM2LjMgMTQ1LjYgMjcgMTQzQzE4IDE0MC41IDkgMTM0LjggMCAxMjlaIiBmaWxsPSJ1cmwoI2hjLXRhcGUpIiBzdHJva2U9IiMxNDc2NjAiIHN0cm9rZS13aWR0aD0iLjciIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogICAgPHBhdGggZD0iTTAgMTAwLjJDOSAxMDYgMTggMTExLjcgMjcgMTE0LjJDMzYuMyAxMTYuOCA0NS43IDExNC44IDU1IDExMS4yQzYzLjMgMTA4IDcxLjcgMTAxLjcgODAgOTUuMkM4OC43IDg4LjQgOTcuMyA4MS40IDEwNiA3Ny4yQzExNC43IDczIDEyMy4zIDcyLjggMTMyIDc0LjJDMTQwLjMgNzUuNSAxNDguNyA3OS4xIDE1NyA4NS4yQzE2NS4zIDkxLjMgMTczLjcgOTkgMTgyIDEwNy4yQzE5MS43IDExNi43IDIwMS4zIDEyNC40IDIxMSAxMjguMkMyMjEgMTMyLjEgMjMxIDEzMi43IDI0MSAxMzAuMk0wIDEyNS44QzkgMTMxLjYgMTggMTM3LjMgMjcgMTM5LjhDMzYuMyAxNDIuNCA0NS43IDE0MC40IDU1IDEzNi44QzYzLjMgMTMzLjYgNzEuNyAxMjcuMyA4MCAxMjAuOEM4OC43IDExNCA5Ny4zIDEwNyAxMDYgMTAyLjhDMTE0LjcgOTguNiAxMjMuMyA5OC40IDEzMiA5OS44QzE0MC4zIDEwMS4xIDE0OC43IDEwNC43IDE1NyAxMTAuOEMxNjUuMyAxMTYuOSAxNzMuNyAxMjQuNiAxODIgMTMyLjhDMTkxLjcgMTQyLjMgMjAxLjMgMTUwIDIxMSAxNTMuOEMyMjEgMTU3LjcgMjMxIDE1OC4zIDI0MSAxNTUuOCIgc3Ryb2tlPSIjZTlmZmYxIiBzdHJva2Utd2lkdGg9IjIuNjUiIHN0cm9rZS1kYXNoYXJyYXk9IjMuNCAzLjYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CiAgICA8cGF0aCBkPSJNMS41IDEwNC41QzkuNSAxMDkuNiAxNy41IDExNC41IDI1LjUgMTE3LjFMMjUuNSAxMzYuMUMxNy41IDEzMy41IDkuNSAxMjguNiAxLjUgMTIzLjVaIiBmaWxsPSIjYmNmNWQ5IiBmaWxsLW9wYWNpdHk9IjAuNjQiIHN0cm9rZT0iI2I1ZThjYyIgc3Ryb2tlLXdpZHRoPSIuNjgiLz4KICAgIDxwYXRoIGQ9Ik0yOC41IDExNy45QzM2LjggMTE5LjggNDUuMiAxMTguMiA1My41IDExNS4xTDUzLjUgMTM0LjFDNDUuMiAxMzcuMiAzNi44IDEzOC44IDI4LjUgMTM2LjlaIiBmaWxsPSIjYmNmNWQ5IiBmaWxsLW9wYWNpdHk9IjAuNTIiIHN0cm9rZT0iI2I1ZThjYyIgc3Ryb2tlLXdpZHRoPSIuNjgiLz4KICAgIDxwYXRoIGQ9Ik01Ni41IDExMy45QzYzLjggMTEwLjcgNzEuMiAxMDUuNCA3OC41IDk5LjdMNzguNSAxMTguN0M3MS4yIDEyNC40IDYzLjggMTI5LjcgNTYuNSAxMzIuOVoiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC43IiBzdHJva2U9IiNiNWU4Y2MiIHN0cm9rZS13aWR0aD0iLjY4Ii8+CiAgICA8cGF0aCBkPSJNODEuNSA5Ny4zQzg5LjIgOTEuMyA5Ni44IDg1LjIgMTA0LjUgODEuMkwxMDQuNSAxMDAuMkM5Ni44IDEwNC4yIDg5LjIgMTEwLjMgODEuNSAxMTYuM1oiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC41NiIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTEwNy41IDc5LjhDMTE1LjIgNzYuNSAxMjIuOCA3Ni4yIDEzMC41IDc3LjNMMTMwLjUgOTYuM0MxMjIuOCA5NS4yIDExNS4yIDk1LjUgMTA3LjUgOTguOFoiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC42NCIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTEzMy41IDc3LjhDMTQwLjggNzkuMiAxNDguMiA4Mi4zIDE1NS41IDg3LjRMMTU1LjUgMTA2LjRDMTQ4LjIgMTAxLjMgMTQwLjggOTguMiAxMzMuNSA5Ni44WiIgZmlsbD0iI2JjZjVkOSIgZmlsbC1vcGFjaXR5PSIwLjUyIiBzdHJva2U9IiNiNWU4Y2MiIHN0cm9rZS13aWR0aD0iLjY4Ii8+CiAgICA8cGF0aCBkPSJNMTU4LjUgODkuNkMxNjUuOCA5NS4xIDE3My4yIDEwMS45IDE4MC41IDEwOUwxODAuNSAxMjhDMTczLjIgMTIwLjkgMTY1LjggMTE0LjEgMTU4LjUgMTA4LjZaIiBmaWxsPSIjYmNmNWQ5IiBmaWxsLW9wYWNpdHk9IjAuNyIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTE4My41IDExMkMxOTIuMiAxMjAuMyAyMDAuOCAxMjcuMSAyMDkuNSAxMzAuOUwyMDkuNSAxNDkuOUMyMDAuOCAxNDYuMSAxOTIuMiAxMzkuMyAxODMuNSAxMzFaIiBmaWxsPSIjYmNmNWQ5IiBmaWxsLW9wYWNpdHk9IjAuNTYiIHN0cm9rZT0iI2I1ZThjYyIgc3Ryb2tlLXdpZHRoPSIuNjgiLz4KICAgIDxwYXRoIGQ9Ik0yMTIuNSAxMzIuMUMyMjEuNSAxMzUuMyAyMzAuNSAxMzUuOCAyMzkuNSAxMzMuOUwyMzkuNSAxNTIuOUMyMzAuNSAxNTQuOCAyMjEuNSAxNTQuMyAyMTIuNSAxNTEuMVoiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC42NCIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTAgOTcuNkM5IDEwMy40IDE4IDEwOS4xIDI3IDExMS42QzM2LjMgMTE0LjIgNDUuNyAxMTIuMiA1NSAxMDguNkM2My4zIDEwNS40IDcxLjcgOTkuMSA4MCA5Mi42Qzg4LjcgODUuOCA5Ny4zIDc4LjggMTA2IDc0LjZDMTE0LjcgNzAuNCAxMjMuMyA3MC4yIDEzMiA3MS42QzE0MC4zIDcyLjkgMTQ4LjcgNzYuNSAxNTcgODIuNkMxNjUuMyA4OC43IDE3My43IDk2LjQgMTgyIDEwNC42QzE5MS43IDExNC4xIDIwMS4zIDEyMS44IDIxMSAxMjUuNkMyMjEgMTI5LjUgMjMxIDEzMC4xIDI0MSAxMjcuNiIgc3Ryb2tlPSIjYTBlZmM4IiBzdHJva2Utd2lkdGg9Ii42IiBvcGFjaXR5PSIuNiIvPgogIDwvZz4KICA8ZyBvcGFjaXR5PSIwLjg2Ij4KICAgIDxwYXRoIGQ9Ik0yNzAgMTA5QzI3OS43IDExMi40IDI4OS4zIDExNS43IDI5OSAxMjBDMzA4IDEyNC4xIDMxNyAxMjcuOSAzMjYgMTMxQzMzNiAxMzQuNCAzNDYgMTM3LjQgMzU2IDEzN0MzNjUuNyAxMzYuNiAzNzUuMyAxMzUgMzg1IDEyOUMzOTQgMTIzLjQgNDAzIDExNS45IDQxMiAxMDdDNDIwIDk5LjEgNDI4IDkwLjEgNDM2IDgzQzQ0NC43IDc1LjMgNDUzLjMgNjguMiA0NjIgNjZMNDYyIDk5QzQ1My4zIDEwMS4yIDQ0NC43IDEwOC4zIDQzNiAxMTZDNDI4IDEyMy4xIDQyMCAxMzIuMSA0MTIgMTQwQzQwMyAxNDguOSAzOTQgMTU2LjQgMzg1IDE2MkMzNzUuMyAxNjggMzY1LjcgMTY5LjYgMzU2IDE3MEMzNDYgMTcwLjQgMzM2IDE2Ny40IDMyNiAxNjRDMzE3IDE2MC45IDMwOCAxNTcuMSAyOTkgMTUzQzI4OS4zIDE0OC43IDI3OS43IDE0NS40IDI3MCAxNDJaIiBmaWxsPSJ1cmwoI2hjLXRhaWwpIiBzdHJva2U9IiMxNDc2NjAiIHN0cm9rZS13aWR0aD0iLjciIHN0cm9rZS1vcGFjaXR5PSIuNSIvPgogICAgPHBhdGggZD0iTTI3MCAxMTIuMkMyNzkuNyAxMTUuNiAyODkuMyAxMTguOSAyOTkgMTIzLjJDMzA4IDEyNy4zIDMxNyAxMzEuMSAzMjYgMTM0LjJDMzM2IDEzNy42IDM0NiAxNDAuNiAzNTYgMTQwLjJDMzY1LjcgMTM5LjggMzc1LjMgMTM4LjIgMzg1IDEzMi4yQzM5NCAxMjYuNiA0MDMgMTE5LjEgNDEyIDExMC4yQzQyMCAxMDIuMyA0MjggOTMuMyA0MzYgODYuMkM0NDQuNyA3OC41IDQ1My4zIDcxLjQgNDYyIDY5LjJNMjcwIDEzOC44QzI3OS43IDE0Mi4yIDI4OS4zIDE0NS41IDI5OSAxNDkuOEMzMDggMTUzLjkgMzE3IDE1Ny43IDMyNiAxNjAuOEMzMzYgMTY0LjIgMzQ2IDE2Ny4yIDM1NiAxNjYuOEMzNjUuNyAxNjYuNCAzNzUuMyAxNjQuOCAzODUgMTU4LjhDMzk0IDE1My4yIDQwMyAxNDUuNyA0MTIgMTM2LjhDNDIwIDEyOC45IDQyOCAxMTkuOSA0MzYgMTEyLjhDNDQ0LjcgMTA1LjEgNDUzLjMgOTggNDYyIDk1LjgiIHN0cm9rZT0iI2U5ZmZmMSIgc3Ryb2tlLXdpZHRoPSIyLjY1IiBzdHJva2UtZGFzaGFycmF5PSIzLjQgMy42IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgogICAgPHBhdGggZD0iTTI3MS41IDExNkMyODAuMiAxMTkgMjg4LjggMTIyIDI5Ny41IDEyNS44TDI5Ny41IDE0NS44QzI4OC44IDE0MiAyODAuMiAxMzkgMjcxLjUgMTM2WiIgZmlsbD0iI2JjZjVkOSIgZmlsbC1vcGFjaXR5PSIwLjY0IiBzdHJva2U9IiNiNWU4Y2MiIHN0cm9rZS13aWR0aD0iLjY4Ii8+CiAgICA8cGF0aCBkPSJNMzAwLjUgMTI3LjJDMzA4LjUgMTMwLjggMzE2LjUgMTM0LjIgMzI0LjUgMTM3TDMyNC41IDE1N0MzMTYuNSAxNTQuMiAzMDguNSAxNTAuOCAzMDAuNSAxNDcuMloiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC41MiIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTMyNy41IDEzOEMzMzYuNSAxNDEgMzQ1LjUgMTQzLjYgMzU0LjUgMTQzLjVMMzU0LjUgMTYzLjVDMzQ1LjUgMTYzLjYgMzM2LjUgMTYxIDMyNy41IDE1OFoiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC43IiBzdHJva2U9IiNiNWU4Y2MiIHN0cm9rZS13aWR0aD0iLjY4Ii8+CiAgICA8cGF0aCBkPSJNMzU3LjUgMTQzLjRDMzY2LjIgMTQzIDM3NC44IDE0MS40IDM4My41IDEzNi40TDM4My41IDE1Ni40QzM3NC44IDE2MS40IDM2Ni4yIDE2MyAzNTcuNSAxNjMuNFoiIGZpbGw9IiNiY2Y1ZDkiIGZpbGwtb3BhY2l0eT0iMC41NiIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTM4Ni41IDEzNC42QzM5NC41IDEyOS40IDQwMi41IDEyMi44IDQxMC41IDExNUw0MTAuNSAxMzVDNDAyLjUgMTQyLjggMzk0LjUgMTQ5LjQgMzg2LjUgMTU0LjZaIiBmaWxsPSIjYmNmNWQ5IiBmaWxsLW9wYWNpdHk9IjAuNjQiIHN0cm9rZT0iI2I1ZThjYyIgc3Ryb2tlLXdpZHRoPSIuNjgiLz4KICAgIDxwYXRoIGQ9Ik00MTMuNSAxMTJDNDIwLjUgMTA1IDQyNy41IDk3LjMgNDM0LjUgOTAuOUw0MzQuNSAxMTAuOUM0MjcuNSAxMTcuMyA0MjAuNSAxMjUgNDEzLjUgMTMyWiIgZmlsbD0iI2JjZjVkOSIgZmlsbC1vcGFjaXR5PSIwLjUyIiBzdHJva2U9IiNiNWU4Y2MiIHN0cm9rZS13aWR0aD0iLjY4Ii8+CiAgICA8cGF0aCBkPSJNNDM3LjUgODguMkM0NDUuMiA4MS40IDQ1Mi44IDc1LjMgNDYwLjUgNzIuOUw0NjAuNSA5Mi45QzQ1Mi44IDk1LjMgNDQ1LjIgMTAxLjQgNDM3LjUgMTA4LjJaIiBmaWxsPSIjYmNmNWQ5IiBmaWxsLW9wYWNpdHk9IjAuNyIgc3Ryb2tlPSIjYjVlOGNjIiBzdHJva2Utd2lkdGg9Ii42OCIvPgogICAgPHBhdGggZD0iTTI3MCAxMDkuNkMyNzkuNyAxMTMgMjg5LjMgMTE2LjMgMjk5IDEyMC42QzMwOCAxMjQuNyAzMTcgMTI4LjUgMzI2IDEzMS42QzMzNiAxMzUgMzQ2IDEzOCAzNTYgMTM3LjZDMzY1LjcgMTM3LjIgMzc1LjMgMTM1LjYgMzg1IDEyOS42QzM5NCAxMjQgNDAzIDExNi41IDQxMiAxMDcuNkM0MjAgOTkuNyA0MjggOTAuNyA0MzYgODMuNkM0NDQuNyA3NS45IDQ1My4zIDY4LjggNDYyIDY2LjYiIHN0cm9rZT0iI2EwZWZjOCIgc3Ryb2tlLXdpZHRoPSIuNiIgb3BhY2l0eT0iLjYiLz4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTkgMjYwIDk4KSIgc3Ryb2tlPSIjMTA1MzRiIiBzdHJva2Utd2lkdGg9IjEuNSI+CiAgICA8cGF0aCBkPSJNMjE4IDY0aDc4bDE0IDIzSDIwMloiIGZpbGw9InVybCgjaGMtaW5rKSIvPgogICAgPHBhdGggZD0iTTIwNSA4N2MwLTkgOS0xNCAxNS0xNGg2OWM5IDAgMTQgNSAxNCAxMiIgZmlsbD0idXJsKCNoYy1lZGdlKSIvPgogICAgPHBhdGggZD0iTTIyMyAxNDRoNjN2MTNsLTYgNWgtNDZsLTExLTdaIiBmaWxsPSJ1cmwoI2hjLWhvdXNpbmcpIi8+CiAgICA8cmVjdCB4PSIyMzIiIHk9IjE1NSIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjEyIiByeD0iMyIgZmlsbD0idXJsKCNoYy1lZGdlKSIvPgogICAgPHJlY3QgeD0iMjI0IiB5PSIxNjMiIHdpZHRoPSI2MiIgaGVpZ2h0PSI3LjgiIHJ4PSIzLjEiIGZpbGw9InVybCgjaGMtaW5rKSIvPgogICAgPHBhdGggZD0iTTIyOCAxNjVoNTAiIHN0cm9rZT0iIzYyYzRhMyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxwYXRoIGQ9Ik0yNDEgMTU3djRtNS00djRtNS00djRtNS00djRtNS00djRtNS00djQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8cGF0aCBkPSJNMTY1IDk1aDMwdjE4aC0zMHoiIGZpbGw9InVybCgjaGMtaG91c2luZykiLz4KICAgIDxyZWN0IHg9IjE3MCIgeT0iOTQiIHdpZHRoPSI3IiBoZWlnaHQ9IjIwIiByeD0iMiIgZmlsbD0idXJsKCNoYy1taW50KSIvPgogICAgPHJlY3QgeD0iMTU1IiB5PSI5MSIgd2lkdGg9IjE1IiBoZWlnaHQ9IjI2IiByeD0iNC41IiBmaWxsPSJ1cmwoI2hjLWluaykiLz4KICAgIDxyZWN0IHg9IjE1MiIgeT0iOTAuNSIgd2lkdGg9IjgiIGhlaWdodD0iMjciIHJ4PSIzLjUiIGZpbGw9InVybCgjaGMtZWRnZSkiLz4KICAgIDxwYXRoIGQ9Ik0xNTUgOTR2OW03LTloNG0xMyA0aDgiIHN0cm9rZT0iIzgzZDliNSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICAgIDxwYXRoIGQ9Ik0xOTIgNzkuNWwxNy0zLjZoOTVjOSAwIDE1LjUgNi4xIDE1LjUgMTQuMnY0NGMwIDkuMS0zLjcgMTMuMi0xMS41IDE1bC0xNSAzLjZIMTk0WiIgZmlsbD0idXJsKCNoYy1pbmspIi8+CiAgICA8cGF0aCBkPSJNMTk4IDc5LjRsMTMtMy4xaDk0YzUuMyAwIDEwLjEgMy42IDEyLjUgOC4ybC0xNiAzLjRaIiBmaWxsPSIjNjJkM2E3IiBzdHJva2U9Im5vbmUiLz4KICAgIDxyZWN0IHg9IjE4NiIgeT0iNzkiIHdpZHRoPSIxMjAuNSIgaGVpZ2h0PSI3NCIgcng9IjEyIiBmaWxsPSJ1cmwoI2hjLWVuYW1lbCkiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICA8cGF0aCBkPSJNMTg4LjUgOTR2LTMuMmMwLTUuMiA0LjQtOS4zIDkuOC05LjNoOTUuM2M0LjggMCA3LjkgMiA5LjcgNS45IiBzdHJva2U9IiM4YWU3YmUiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgICA8cGF0aCBkPSJNMTg5LjQgMTQyLjNjLjggNSA0IDcuOCA5LjggNy44aDk1YzUuOCAwIDkuNy00LjEgOS43LTkuNXYtMjkiIHN0cm9rZT0iIzBiNzI1ZCIgc3Ryb2tlLXdpZHRoPSIyLjYiLz4KICAgIDxyZWN0IHg9IjE5My41IiB5PSI4Ni41IiB3aWR0aD0iMTA1LjUiIGhlaWdodD0iNTkiIHJ4PSI3IiBmaWxsPSIjMTI3ODVmIiBzdHJva2U9IiM2OWNiYTYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPHJlY3QgeD0iMTk0LjUiIHk9Ijg3LjIiIHdpZHRoPSIxMDMuNSIgaGVpZ2h0PSI1Ny4yIiByeD0iNi41IiBmaWxsPSJ1cmwoI2hjLWVuYW1lbCkiIHN0cm9rZT0iIzBlNjI1MSIgc3Ryb2tlLXdpZHRoPSIxLjE1Ii8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNoYy1zY3JldyIgeD0iMjAxIiB5PSI5NCIvPjx1c2UgeGxpbms6aHJlZj0iI2hjLXNjcmV3IiB4PSIyOTEiIHk9Ijk0Ii8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNoYy1zY3JldyIgeD0iMjAxIiB5PSIxMzgiLz48dXNlIHhsaW5rOmhyZWY9IiNoYy1zY3JldyIgeD0iMjkxIiB5PSIxMzgiLz4KICAgIDxyZWN0IHg9IjIwNCIgeT0iMTAyIiB3aWR0aD0iMzEuNSIgaGVpZ2h0PSIyNy41IiByeD0iNCIgZmlsbD0iIzE0ODg2YyIgc3Ryb2tlPSIjMTU3MzVkIiBzdHJva2Utd2lkdGg9Ii45Ii8+CiAgICA8cGF0aCBkPSJNMjEwIDEwOC41aDE5bS0xOSA1aDE5bS0xOSA1aDE5bS0xOSA1aDE5IiBzdHJva2U9IiM1ZGNiOWYiIHN0cm9rZS13aWR0aD0iMi4zIi8+CiAgICA8cGF0aCBkPSJNMjEwIDEwNy42aDE5bS0xOSA1aDE5bS0xOSA1aDE5bS0xOSA1aDE5IiBzdHJva2U9IiMxMDRkNDQiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPGNpcmNsZSBjeD0iMjY0IiBjeT0iMTE3IiByPSIxOC43IiBmaWxsPSIjMGU2YjU3IiBzdHJva2U9IiM3MmQ4YWUiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPGNpcmNsZSBjeD0iMjY0IiBjeT0iMTE1LjgiIHI9IjE2LjgiIGZpbGw9InVybCgjaGMtaW5rKSIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9IjI2NCIgY3k9IjExNS44IiByPSIxNC43IiBzdHJva2U9IiM4ZWRhYmMiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtZGFzaGFycmF5PSIuNSAzLjM1Ii8+CiAgICA8Y2lyY2xlIGN4PSIyNjQiIGN5PSIxMTUuOCIgcj0iMTEuMjUiIGZpbGw9InVybCgjaGMtbWV0YWwpIiBzdHJva2U9IiMwZDQ3NDAiLz4KICAgIDxjaXJjbGUgY3g9IjI2NCIgY3k9IjExNS44IiByPSI4LjYiIGZpbGw9InVybCgjaGMtbWludCkiIHN0cm9rZT0iIzgwYzNhMiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8cGF0aCBkPSJtMjY0IDExNS44IDYtNiIgc3Ryb2tlPSIjMTQ2NjU3IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgPGNpcmNsZSBjeD0iMjY0IiBjeT0iMTE1LjgiIHI9IjMuMiIgZmlsbD0idXJsKCNoYy1nb2xkKSIgc3Ryb2tlLXdpZHRoPSIuOTUiLz4KICAgIDxyZWN0IHg9IjE4NCIgeT0iMTIwIiB3aWR0aD0iNi41IiBoZWlnaHQ9IjE1LjUiIHJ4PSIyIiBmaWxsPSJ1cmwoI2hjLW1ldGFsKSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2hjLXJlZWwiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxOSA1Mykgc2NhbGUoLjk0KSIvPgogICAgPHVzZSB4bGluazpocmVmPSIjaGMtcmVlbCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjg4IDQ4KSBzY2FsZSgxLjA3NSkiLz4KICAgIDxwYXRoIGQ9Ik0zMDIgMTAwYzAtNCAyLjgtNy4zIDYtNy4zaDE1LjV2NDNIMzA4Yy0zLjggMC02LTMuOC02LTguMVoiIGZpbGw9InVybCgjaGMtaG91c2luZykiLz4KICAgIDxwYXRoIGQ9Ik0zMTAgOTNjLTUuNCA2LjctNS40IDM1LjctLjEgNDIuNWg4LjVjLTUuNS03LjctNS40LTM2LjQgMC00Mi41WiIgZmlsbD0idXJsKCNoYy1taW50KSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8cGF0aCBkPSJNMzIzIDk0LjVjLTcgMy42LTcgMzYuNCAwIDM5LjFsMzkgMTEuNFY4My41WiIgZmlsbD0idXJsKCNoYy1ob3VzaW5nKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KICAgIDxwYXRoIGQ9Ik0zMjIuNyA5OS43Yy40LTEuNSAxLjItMi42IDIuMi0zLjNsMzAuMy04LjYtMi43IDYuNFoiIGZpbGw9IiM0Y2I2OWEiIHN0cm9rZT0ibm9uZSIvPgogICAgPHBhdGggZD0iTTMyMS44IDEyOC40bDMyLjUgOC40IiBzdHJva2U9IiMxMTc1NjEiIHN0cm9rZS13aWR0aD0iMS43Ii8+CiAgICA8cGF0aCBkPSJNMzIzIDk0LjVjLTcgMy42LTcgMzYuNCAwIDM5LjFsNy4zIDIuMWMtNy01LjktNy0zNy4zLjEtNDMuNFoiIGZpbGw9InVybCgjaGMtZ29sZCkiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNMzI0LjkgOTdjLTEuNCAxLjctMi41IDUuMi0yLjggNy41IiBzdHJva2U9IiNmZmZiZDciIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgICA8cGF0aCBkPSJNMzQyIDkwYy04LjUgNi41LTguMiA0My42IDAgNDguNW00LjItNDkuOWMtOC43IDYuMy04LjMgNDUuMyAwIDUxLjEiIHN0cm9rZT0iIzBiM2IzOSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KICAgIDxwYXRoIGQ9Ik0zNTMgODRjLTE0IDQtMTQgNTYgMCA2MGwxMiAyVjgyWiIgZmlsbD0idXJsKCNoYy1lZGdlKSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICAgIDxwYXRoIGQ9Ik0zNTQgODZjLTQuMSAyLjEtNi44IDkuMS03LjUgMTQuNSIgc3Ryb2tlPSIjOWJlZmMwIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogICAgPGVsbGlwc2UgY3g9IjM2NCIgY3k9IjExNCIgcng9IjE2LjMiIHJ5PSIzMiIgZmlsbD0idXJsKCNoYy1taW50KSIgc3Ryb2tlLXdpZHRoPSIxLjciLz4KICAgIDxlbGxpcHNlIGN4PSIzNjQuNyIgY3k9IjExNCIgcng9IjEzLjQiIHJ5PSIyOC4yIiBmaWxsPSIjMTAzZDNjIiBzdHJva2Utd2lkdGg9Ii45NSIvPgogICAgPGVsbGlwc2UgY3g9IjM2NS44IiBjeT0iMTE0IiByeD0iMTAuOSIgcnk9IjI0LjgiIGZpbGw9InVybCgjaGMtZ2xhc3MpIiBzdHJva2U9IiMyODg1NzEiIHN0cm9rZS13aWR0aD0iLjk1Ii8+CiAgICA8cGF0aCBkPSJNMzU4LjIgMTA4LjNjLjUtNi4yIDIuOC0xMy4yIDYtMTQuNyAxLjgtLjkgMy40IDEuMSAyIDQuOC0xLjggNS4xLTQuNSA5LjUtNi42IDExLjEtLjkuNi0xLjUuNC0xLjQtMS4yWiIgZmlsbD0iI2MwZjNkNiIgb3BhY2l0eT0iLjkyIiBzdHJva2U9Im5vbmUiLz4KICAgIDxlbGxpcHNlIGN4PSIzNjkuMyIgY3k9IjEwMi44IiByeD0iMS43IiByeT0iMy40IiBmaWxsPSIjZmFmNmQ5IiBzdHJva2U9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik0zNjYgMTM0YzMuNi0xLjcgNS44LTYuMSA3LjEtMTQuNCIgc3Ryb2tlPSIjOTBlZGM3IiBzdHJva2Utd2lkdGg9IjEuMyIvPgogIDwvZz4KPC9zdmc+Cg==" alt="">
+    </div>
+    <form id="queryForm" class="surface">
+      <div class="tabs">
+        <div class="modes" aria-label="查询方式">
+          <button type="button" data-mode="title"><i data-icon="film"></i>查剧名</button>
+          <button type="button" data-mode="synopsis"><i data-icon="text"></i>查相似剧情</button>
+          <button type="button" data-mode="batch"><i data-icon="layers"></i>批量查询</button>
+        </div>
+        <button type="button" data-go="library" class="counter"><i data-icon="database"></i>本机剧库 <b id="count">0</b> 条</button>
+      </div>
+      <div id="queryArea"></div>
+      <div class="row footnote">
+        <span><i data-icon="info"></i>仅比对本机记录，未命中不代表未开启版权保护。</span>
+        <button type="button" class="link" data-action="demo"><i data-icon="spark"></i>试试示例</button>
+      </div>
+    </form>
+    <div id="below"></div>
+  </section>
+  <section id="library" hidden></section>
+  <section id="history" hidden></section>
+  <section id="loading" class="empty">正在打开本机剧库…</section>
+</main>
+<footer class="wrap"><span><i data-icon="lock"></i><span id="storage"></span></span><a href="https://mp.weixin.qq.com/" target="_blank" rel="noopener noreferrer">前往微信公众平台 <i data-icon="external"></i></a></footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+(function (root) {
+  'use strict';
+
+  const columns = {
+    title: ['剧名', '片名', '剧目', '剧目名称', '短剧名称', '短剧名', '作品名称', '名称'],
+    aliases: ['别名', '曾用名', '其他剧名', '又名'],
+    synopsis: ['简介', '剧情简介', '剧情梗概', '内容简介', '故事简介', '剧情'],
+    status: ['版权保护状态', '保护状态', '状态', '版权状态', '版权保护', '是否开启版权保护', '是否开启'],
+    source: ['核验依据', '依据', '来源', '核实依据', '提审提示', '平台提示', '原话', '证据来源'],
+    checkedAt: ['核验日期', '核实日期', '核验时间', '日期', '查询日期', '提审日期', '确认日期', '记录日期'],
+    owner: ['权利方', '出品方', '版权方', '权利人', '权利方/出品方', '权利方或出品方'],
+    note: ['备注', '说明']
+  };
+  const keys = Object.keys(columns);
+  const headers = new Map([['id', 'id'], ['记录编号', 'id']]);
+  for (const key of keys) {
+    for (const name of [key, ...columns[key]]) headers.set(name.toLowerCase(), key);
+  }
+  const labels = { protected: '已开启', unprotected: '未开启', unknown: '待核实' };
+  const statuses = new Map([
+    ['已开启版权保护', 'protected'], ['已保护', 'protected'], ['开启', 'protected'], ['是', 'protected'],
+    ['未开启版权保护', 'unprotected'], ['未保护', 'unprotected'], ['否', 'unprotected'],
+    ['', 'unknown'], ['未知', 'unknown'], ['未核实', 'unknown'], ['待核验', 'unknown'], ['未查到', 'unknown']
+  ]);
+  for (const [key, label] of Object.entries(labels)) {
+    statuses.set(key, key);
+    statuses.set(label, key);
+  }
+
+  function field(value, name) {
+    if (value == null) return '';
+    if (typeof value !== 'string') throw new Error(name + '应填写文本');
+    return value.replace(/\r\n?/g, '\n').trim();
+  }
+
+  const separator = /[、，,；;|｜\n]/;
+  function aliases(value) {
+    if (!Array.isArray(value)) {
+      const input = field(value, '别名');
+      // CSV uses a JSON array only when an alias itself contains separators.
+      if (/^\[\s*"/.test(input)) {
+        try { value = JSON.parse(input); }
+        catch { throw new Error('别名数组格式不正确'); }
+      } else value = input.split(separator);
+    }
+    return [...new Set(value.map(item => field(item, '别名')).filter(Boolean))];
+  }
+
+  function dateField(value) {
+    const text = field(value, '核验日期');
+    if (!text) return '';
+    const parts = /^(\d{4})([-/])(\d{1,2})\2(\d{1,2})$/.exec(text);
+    if (!parts) throw new Error('核验日期请按 YYYY-MM-DD 填写');
+    const iso = parts[1] + '-' + parts[3].padStart(2, '0') + '-' + parts[4].padStart(2, '0');
+    const date = new Date(iso + 'T00:00:00Z');
+    if (parts[1] === '0000' || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) {
+      throw new Error('核验日期无效');
+    }
+    const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    if (iso > today) throw new Error('核验日期不能晚于今天（北京时间）');
+    return iso;
+  }
+
+  function newId() {
+    if (root.crypto?.randomUUID) return root.crypto.randomUUID();
+    return 'drama-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+
+  function normalize(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('每条记录应为一个对象');
+    const title = field(raw.title, '剧名');
+    if (!title) throw new Error('请填写剧名');
+    const status = statuses.get(field(raw.status, '版权保护状态').toLowerCase());
+    if (!status) throw new Error('版权保护状态请填写已开启、未开启或待核实');
+    const source = field(raw.source, '核验依据');
+    const checkedAt = dateField(raw.checkedAt);
+    if (status !== 'unknown' && (!source || !checkedAt)) {
+      throw new Error('标记已开启或未开启时，请同时填写核验依据和核验日期');
+    }
+    const id = field(raw.id, '记录编号') || newId();
+    if (!/^[a-zA-Z0-9_.:-]+$/.test(id)) throw new Error('记录编号包含无效字符');
+    return {
+      id, title, aliases: aliases(raw.aliases), synopsis: field(raw.synopsis, '简介'),
+      status, source, checkedAt, owner: field(raw.owner, '权利方'), note: field(raw.note, '备注')
+    };
+  }
+
+  // A leading apostrophe prevents spreadsheet programs from evaluating imported text.
+  // Double any real leading apostrophe so a round trip preserves it.
+  const formula = /^[\s\u0000-\u001f\u200b]*[=+@\-＝＋＠－]/;
+  function encodeCell(value) {
+    if (value.startsWith("'") || formula.test(value)) value = "'" + value;
+    if (/["\t,\r\n]/.test(value)) return '"' + value.replace(/"/g, '""') + '"';
+    return value;
+  }
+  function decodeCell(value) {
+    return value.startsWith("'") && (value[1] === "'" || formula.test(value.slice(1))) ? value.slice(1) : value;
+  }
+
+  function template() {
+    return '\ufeff' + keys.map(key => columns[key][0]).join(',') + '\r\n';
+  }
+
+  function toCSV(records) {
+    return template() + records.map(raw => {
+      const entry = normalize(raw);
+      entry.status = labels[entry.status];
+      entry.aliases = entry.aliases.some(name => separator.test(name) || /^\[\s*"/.test(name))
+        ? JSON.stringify(entry.aliases) : entry.aliases.join('、');
+      return keys.map(key => encodeCell(entry[key])).join(',') + '\r\n';
+    }).join('');
+  }
+
+  function detectDelimiter(text) {
+    let quoted = false;
+    for (const c of text.trimStart()) {
+      if (c === '"') quoted = !quoted;
+      if (!quoted && c === '\t') return '\t';
+      if (!quoted && c === '\n') break;
+    }
+    return ',';
+  }
+
+  // Preserve the first physical line number of each logical CSV row for error messages.
+  function* readRows(text) {
+    const delimiter = detectDelimiter(text);
+    let line = 1, start = 1, cells = [], cell = '', quoted = false, closed = false, error = '';
+    for (let i = 0; i <= text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === undefined) {
+          yield { start, error: '双引号未闭合' };
+          return;
+        }
+        if (c === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; }
+          else { quoted = false; closed = true; }
+        } else {
+          if (c === '\n') line++;
+          cell += c;
+        }
+      } else if (c === delimiter || c === '\n' || c === undefined) {
+        cells.push(decodeCell(cell));
+        cell = '';
+        closed = false;
+        if (c !== delimiter) {
+          if (error || cells.some(v => v.trim())) yield { start, cells, error };
+          start = ++line;
+          cells = [];
+          error = '';
+        }
+      } else if (closed) {
+        if (c.trim()) error = '单元格结束引号后有多余字符';
+      } else if (c === '"' && !cell) quoted = true;
+      else cell += c;
+    }
+  }
+
+  function parse(input) {
+    const records = [], errors = [];
+    const text = String(input ?? '').replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+    function accept(raw, location) {
+      try { records.push(normalize(raw)); }
+      catch (error) { errors.push(location + '，' + error.message); }
+    }
+    if (!text.trim()) return { records, errors: ['请先填写或导入剧目记录'] };
+    if (/^\s*(?:\{|\[\s*(?:\{|\]|"|null|true|false|-?\d+(?=\s*[,\]])))/.test(text)) {
+      let parsed;
+      try { parsed = JSON.parse(text); }
+      catch (error) {
+        const line = error.message.match(/line (\d+)/)?.[1];
+        return { records, errors: [(line ? '第 ' + line + ' 行，' : '') + 'JSON 格式不正确，请检查备份文件'] };
+      }
+      const items = Array.isArray(parsed) ? parsed : parsed?.records;
+      if (!Array.isArray(items)) return { records, errors: ['JSON 备份应为数组或包含 records 数组的对象'] };
+      items.forEach((item, index) => accept(item, '第 ' + (index + 1) + ' 条记录'));
+      return { records, errors };
+    }
+
+    let layout;
+    for (const { start, cells, error } of readRows(text)) {
+      const location = '第 ' + start + ' 行';
+      if (error) {
+        errors.push(location + '，' + error);
+        if (!layout) break;
+        continue;
+      }
+      if (!layout) {
+        const fields = cells.map(name => headers.get(name.trim().toLowerCase()));
+        // A pasted evidence cell can itself be a header word such as “提审提示”.
+        const fullRow = cells.length === keys.length && !fields.includes('title') &&
+          statuses.has(cells[3].trim().toLowerCase());
+        if (fields.some(Boolean) && !fullRow) {
+          const known = fields.filter(Boolean);
+          if (!fields.includes('title')) errors.push(location + '，表头缺少剧名列');
+          else if (new Set(known).size !== known.length) errors.push(location + '，表头包含重复列');
+          else if (fields.includes(undefined)) errors.push(location + '，表头包含无法识别的列，请参考导入模板');
+          if (errors.length) break;
+          layout = fields;
+          continue;
+        }
+        if (cells.length !== 1 && cells.length !== keys.length) {
+          errors.push(location + '，请带表头导入，或粘贴单列剧名或模板顺序的八列数据');
+          break;
+        }
+        layout = keys.slice(0, cells.length);
+      }
+      if (cells.length !== layout.length) {
+        errors.push(location + '，应有 ' + layout.length + ' 列，实际有 ' + cells.length + ' 列');
+        continue;
+      }
+      accept(Object.fromEntries(layout.map((key, i) => [key, cells[i]])), location);
+    }
+    return { records, errors };
+  }
+
+  function fingerprint(entry) {
+    // Distinct sources, editions and conflicting decisions must all remain searchable.
+    return JSON.stringify(keys.map(key => key === 'aliases' ? [...entry.aliases].sort() : entry[key]));
+  }
+
+  function merge(existing, incoming) {
+    const records = existing.map(normalize);
+    const seen = new Set(records.map(fingerprint));
+    const ids = new Set(records.map(entry => entry.id));
+    let skipped = 0;
+    for (const raw of incoming) {
+      const entry = normalize(raw);
+      const key = fingerprint(entry);
+      if (seen.has(key)) { skipped++; continue; }
+      while (ids.has(entry.id)) entry.id = newId();
+      records.push(entry);
+      seen.add(key);
+      ids.add(entry.id);
+    }
+    return { records, added: incoming.length - skipped, skipped };
+  }
+
+  const api = { normalize, parse, toCSV, merge, template };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.DramaRecords = api;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+
+  const compact = value => String(value ?? '').normalize('NFKC')
+    .toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+  // Optimal string alignment counts an adjacent swap as one typo.
+  function typoDistance(a, b) {
+    let prev2;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(row[j - 1] + 1, prev[j] + 1,
+          prev[j - 1] + Number(a[i - 1] !== b[j - 1]));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          row[j] = Math.min(row[j], prev2[j - 2] + 1);
+        }
+      }
+      prev2 = prev;
+      prev = row;
+    }
+    return prev[b.length];
+  }
+
+  function titleMatch(query, record) {
+    const names = [record.title, ...(Array.isArray(record.aliases) ? record.aliases : [])];
+    let best;
+    for (const [index, original] of names.entries()) {
+      const name = compact(original);
+      if (!name) continue;
+      const highlights = [String(original)];
+      if (name === query) return { score: index ? 99 : 100, kind: index ? 'alias' : 'exact', highlights };
+      const a = Array.from(query);
+      const b = Array.from(name);
+      const min = Math.min(a.length, b.length);
+      const max = Math.max(a.length, b.length);
+      if (min < 2) continue;
+      let score, kind;
+      if (name.includes(query) || query.includes(name)) {
+        score = Math.round(60 + 36 * min / max);
+        kind = 'partial';
+      } else {
+        // A single different character in very short titles is weak evidence.
+        const allowed = Math.min(3, Math.max(1, Math.floor(max * 0.28)));
+        if (min < 3 || max > 128 || max - min > allowed) continue;
+        const distance = typoDistance(a, b);
+        if (distance > allowed) continue;
+        score = Math.round(91 * (1 - distance / max));
+        kind = 'similar';
+      }
+      if (!best || score > best.score) best = { score, kind, highlights };
+    }
+    return best;
+  }
+
+  // Only synopsis matching uses these related expressions. The returned evidence
+  // always quotes words in the record, including for an alternative expression.
+  const themes = [
+    /重生|重活一世|重来一世|重活一次|再活一世|重回前世/,
+    /复仇|报仇|雪恨|报复仇人|讨回公道/,
+    /重逢|再次相遇|再度相遇|久别重遇|再相逢|再次邂逅/,
+    /复合|重归于好|破镜重圆|重修旧好/,
+    /闪婚|闪电结婚|闪电领证|火速结婚/,
+    /协议结婚|契约婚姻|合约婚姻|协议婚姻|契约结婚|合约结婚|假结婚|假扮夫妻/,
+    /替嫁|代嫁|替姐出嫁|代姐出嫁|替妹妹出嫁/,
+    /豪门|豪族|富豪之家|豪门世家|名门望族/,
+    /总裁|霸总|集团总裁|集团掌门人|集团掌舵人/,
+    /千金|富家小姐|豪门小姐|富家女/,
+    /抱错|被调包|被掉包|错换人生|互换身份/,
+    /隐瞒身份|隐藏身份|隐姓埋名|隐瞒了身份|隐瞒真实身份/,
+    /失忆|失去记忆|丧失记忆|失去了记忆|记忆丧失/,
+    /穿越|穿书|穿进书中|穿进小说|穿到古代|穿回古代/,
+    /青梅竹马|两小无猜|儿时玩伴|童年玩伴/,
+    /背叛|出卖|背弃/, /陷害|诬陷|栽赃|蒙冤/, /查明真相|查出真相|揭开真相|调查真相|追查真相/,
+    /车祸|交通事故|车祸事故/, /双胞胎|双生子|双生姐妹|孪生/,
+    /回乡|返乡|回到家乡|回到故乡|回到老家|重返故乡|回到山村|回村|返村|归乡/,
+    /创业|创办公司|开办公司|自主创业|白手起家/, /继承|接手|接管/,
+    /老店|祖传店铺|百年老铺|祖传老铺|老字号/, /破产|家道中落|倾家荡产/,
+    /逆袭|翻身|逆风翻盘|逆转人生/, /辞职|离职|辞去工作|辞掉工作/,
+    /寻亲|寻找亲人|寻找生父|寻找生母|找寻亲人|寻找亲生父母/,
+    /带娃|带着孩子|独自抚养|独自养育|独自带大|独自拉扯/,
+    /离婚|解除婚姻|结束婚姻|离异/, /身世之谜|身世秘密|身世真相|真实身世/
+  ];
+  const filler = /(?:这部短剧|本剧|故事讲述|讲述了|男女主角|男主角|女主角|男主人公|女主人公|主人公|女主|男主|一个|一位|一名|一场|因为|为了|最终|后来|于是|开始|自己|他们|她们|两人|二人|故事|意外地|没想到|过程中|之后|之中|的|了|与|和|在|而|又|并|却|被|他|她|是|从|将|把|后|着|也|到|为|让|都|就|才)|[^\p{L}\p{N}]+/gu;
+
+  function describe(text) {
+    const raw = String(text ?? '').normalize('NFKC').toLowerCase();
+    const parts = raw.split(filler).map(s => Array.from(s)).filter(s => s.length > 1);
+    const pairs = new Set();
+    for (const part of parts) {
+      for (let i = 1; i < part.length; i++) pairs.add(part[i - 1] + part[i]);
+    }
+    const terms = new Map();
+    themes.forEach((pattern, i) => {
+      const found = pattern.exec(raw);
+      if (found) terms.set(i, found[0]);
+    });
+    return { plain: compact(raw), pairs, terms, parts };
+  }
+
+  function synopsisMatch(query, record) {
+    if (!record.synopsis) return;
+    const doc = describe(record.synopsis);
+    if (doc.plain === query.plain) {
+      return { score: 100, kind: 'synopsis', highlights: [Array.from(String(record.synopsis).trim()).slice(0, 18).join('')] };
+    }
+    const common = [...doc.terms].filter(([key]) => query.terms.has(key)).map(([, word]) => word);
+    const pairs = [...doc.pairs].filter(pair => query.pairs.has(pair));
+    const fragments = [];
+    for (const part of doc.parts) {
+      let start = 0;
+      for (let end = 1; end <= part.length; end++) {
+        if (end < part.length && query.pairs.has(part[end - 1] + part[end])) continue;
+        if (end - start > 1) fragments.push(part.slice(start, end).join(''));
+        start = end;
+      }
+    }
+    fragments.sort((a, b) => b.length - a.length);
+    const longest = fragments[0]?.length ?? 0;
+    if (common.length < 2 && pairs.length < 3 && !(common.length && pairs.length >= 2)) return;
+    // Reward overlapping phrases and motifs, while allowing an excerpt of a longer plot.
+    const weight = item => item.pairs.size + 4 * item.terms.size;
+    const overlap = pairs.length + 4 * common.length;
+    const left = weight(query), right = weight(doc);
+    const coverage = overlap / Math.min(left, right);
+    const dice = 2 * overlap / (left + right);
+    if (dice < 0.12 && coverage < 0.35 && longest < 6 && common.length < 2) return;
+    const score = Math.min(98, Math.round(100 * (0.65 * dice + 0.35 * coverage)));
+    if (score < 12) return;
+    const highlights = [];
+    for (const word of [...common, ...fragments]) {
+      if (!highlights.some(old => old.includes(word))) highlights.push(Array.from(word).slice(0, 18).join(''));
+      if (highlights.length === 5) break;
+    }
+    return { score, kind: 'synopsis', highlights };
+  }
+
+  function search(records, query, mode = 'title') {
+    if (!Array.isArray(records) || !['title', 'synopsis'].includes(mode)) return [];
+    const byTitle = mode === 'title';
+    const input = byTitle ? compact(query) : describe(query);
+    if (byTitle ? !input : Array.from(input.plain).length < 4) return [];
+    const match = byTitle ? titleMatch : synopsisMatch;
+    const results = [];
+    for (const record of records) {
+      if (!record || typeof record !== 'object') continue;
+      const hit = match(input, record);
+      if (hit) results.push({ record, ...hit });
+    }
+    return results.sort((a, b) => b.score - a.score);
+  }
+
+  const api = { search };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.DramaMatch = api;
+})(typeof window === 'undefined' ? null : window);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const records = node ? require('./records.js') : window.DramaRecords;
+  const {search} = node ? require('./matcher.js') : window.DramaMatch;
+  const compact = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const exact = hit => ['exact','alias'].includes(hit.kind);
+  const hasCopyrightClue = record => /版权|著作权/.test(record.source || '');
+  function run(library, input, mode) {
+    const query = input.trim();
+    if (!compact(query)) throw Error(mode === 'synopsis' ? '请先输入剧情简介' : '请先输入剧名');
+    if (mode === 'synopsis' && [...compact(query)].length < 4) throw Error('请再补充一些剧情，至少输入 4 个有效字。');
+    if (mode === 'batch') {
+      const titles = [...new Set(query.split(/\r?\n/).map(t=>t.trim()).filter(Boolean))];
+      if (titles.length > 100) throw Error('一次最多查询 100 个不同的剧名，请分批查询。');
+      if (titles.some(t => !compact(t) || t.length>160)) throw Error('每行填写一个剧名，不能只有符号或超过 160 个字符。');
+      const rows = titles.map(title => {
+        const hits = search(library, title, 'title');
+        return {title, hits, summary:summary(hits, 'title')};
+      });
+      return {mode,query,rows,count:rows.filter(r=>r.hits.some(exact)).length};
+    }
+    const hits = search(library, query, mode);
+    return {mode,query,hits,summary:summary(hits, mode),count:hits.length};
+  }
+  function summary(hits, mode) {
+    const names = hits.filter(exact);
+    const unresolved = '待核实';
+    if (!hits.length) return {label:unresolved,description:'本机剧库没有匹配记录。请向版权方核实，或在小程序后台确认。'};
+    if (mode === 'synopsis') return {label:'相似剧情',description:'相似度只衡量文字和情节线索。请核对出品方、角色和具体集数，不能据此认定是同一部剧。'};
+    if (!names.length) return {label:'仅有近似剧名',description:'没有完全一致的剧名或别名。下方记录只供比对，目标剧目的保护状态待核实。'};
+    const states = new Set(names.map(hit=>hit.record.status));
+    if (states.has('protected') && states.has('unprotected')) return {label:'同名记录有冲突',description:'同名或别名记录里同时出现已开启和未开启，请逐条核对版本、主体及核验日期。'};
+    const label = states.has('protected') ? '查到“已开启”记录' : states.has('unprotected') ? '查到“未开启”记录' :
+      names.some(h=>hasCopyrightClue(h.record)) ? '有版权相关提示，待核实' : unresolved;
+    return {label,description:`匹配到 ${names.length} 条同名或别名记录。请核对是否为同一版本，历史记录无法证明当前保护或授权状态。`};
+  }
+  function parseImport(text) {
+    const input = text.replace(/^\ufeff/, '').trimStart();
+    if (/^\{/.test(input)) {
+      let json;
+      try { json = JSON.parse(input); } catch { return records.parse(text); }
+      if ('errcode' in json && Number(json.errcode) !== 0) return {records:[],errors:['微信接口返回错误，请确认权限和导出内容。']};
+      const list = json.drama_info_list ?? (json.drama_info ? [json.drama_info] : null);
+      if (Array.isArray(list)) {
+        return records.parse(JSON.stringify(list.map(d=>({
+          title:d?.name,synopsis:d?.description||'',owner:d?.producer||'',status:'unknown',
+          source:'微信小程序已提审剧目' + (d?.drama_id ? `（剧目 ID ${d.drama_id}）` : ''),
+          note:'仅导入基本信息，需核实版权保护状态。'
+        }))));
+      }
+    }
+    return records.parse(text);
+  }
+  const api = {run,parseImport,exact,hasCopyrightClue};
+  if (node) module.exports = api;
+  else window.DramaFlow = api;
+})();
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const key = $('meta[name=desktop]').content;
+  const desktop = key !== 'offline' && location.origin === 'http://127.0.0.1:18672';
+  const fileStore = 'juchacha.local.v1';
+  const D = window.DramaRecords, F = window.DramaFlow;
+  const esc = val => String(val??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icons = {
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.3.7-1.5 1-1.5 2.1M12 17h.01"/>',
+    film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4"/>',
+    shield:'<path d="M12 2 3.8 5.5v6c0 4.6 4 8.7 8.2 10.5 4.2-1.8 8.2-5.9 8.2-10.5v-6zM8.5 12l2.3 2.3 4.9-5"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    text:'<path d="M5 3h10l4 4v14H5zM9 8h2m-2 4h6m-6 4h6"/>',
+    layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+    database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+    spark:'<path d="M10 4c.6 5.7 2.3 7.4 8 8-5.7.6-7.4 2.3-8 8-.6-5.7-2.3-7.4-8-8 5.7-.6 7.4-2.3 8-8ZM19 2v6m-3-3h6m-3 11v4m-2-2h4"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
+    external:'<path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>',
+    search:'<circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 4.3 4.3"/>',
+    x:'<path d="m6 6 12 12M6 18 18 6"/>',
+    arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    right:'<path d="m9 5 7 7-7 7"/>',
+    edit:'<path d="m4 16-1 5 5-1L21 7l-4-4L4 16zM14 6l4 4"/>',
+    incoming:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+    upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/>',
+    repeat:'<path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/>',
+    time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    bin:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
+  };
+  const icon = name => `<svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+  document.querySelectorAll('i[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
+  const btn = (label,action,style='outline',symbol='',attrs='') => `<button type="button" class="${style}" data-action="${action}" ${attrs}>${symbol?icon(symbol):''}${label}</button>`;
+  const sample = [
+    {title:'海风寄来一封信',aliases:['海岛来信'],synopsis:'摄影师林夏辞职回乡，接手外婆留下的海岛照相馆，修复老照片时发现一封失落的信。',owner:'虚构海湾工作室',status:'protected',source:'模拟提审提示「该剧目已开启版权保护」',checkedAt:'2026-01-10'},
+    {title:'外婆的老相馆',aliases:[],synopsis:'女主离职后回到家乡，继承外婆的老店，整理旧相机时意外发现自己的身世之谜。',owner:'虚构晴川工作室',status:'unknown',source:'示例中尚未取得确认',checkedAt:''},
+    {title:'山城第七站',aliases:[],synopsis:'一名公交司机寻找走散的双胞胎弟弟。',status:'unknown',source:'',checkedAt:''}
+  ];
+  const demos = {title:'海岛来信',synopsis:'摄影师辞职回乡，继承了外婆留在海岛上的照相馆，修复旧照片时找到了旧信。',batch:'海风寄来一封信\n山城第七站\n峡谷的花火'};
+  const modes = {title:'剧名',synopsis:'剧情简介',batch:'批量剧名'};
+  const statusLabels = {protected:'已开启保护',unprotected:'未开启保护',unknown:'待核实'};
+  const today = () => new Date(Date.now()+28800000).toISOString().slice(0,10);
+  let state = {records:[],history:[],revision:0}, page='search', mode='title', result=null, demo=false;
+  let filter='',term='',libPage=1,queryPage=1,editing=null, pending=[],toastTimer,ready=false, saving=false;
+  const drafts = {title:'',synopsis:'',batch:''};
+  function toast(message) {
+    clearTimeout(toastTimer);
+    const box = $('#toast');
+    box.textContent=message; box.hidden=false;
+    toastTimer=setTimeout(()=>box.hidden=true,3500);
+  }
+  function report(err) {
+    const box = $('#dialog[open] .error');
+    if (box) {box.textContent=err.message;box.hidden=false;box.scrollIntoView({block:'nearest'});}
+    else toast(err.message);
+  }
+  async function api(path, method='GET', body) {
+    let response;
+    try {
+      response=await fetch('/api/'+path, {method,headers:{'X-Drama-Key':key,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+    } catch { throw Error('本机服务已断开，请重新打开剧查查。'); }
+    if (response.status===409) throw Error('其他窗口已更新剧库，请刷新后重试。');
+    if (response.status===403) throw Error('本机服务已重新启动，请刷新页面。');
+    if (response.status===204) return {};
+    let data;
+    try {data=await response.json();} catch {throw Error('无法读取本机服务返回的数据，请重新打开程序。');}
+    if (!response.ok) throw Error(data.error || '操作失败，请重试。');
+    return data;
+  }
+  function readLocal(){
+    try { return JSON.parse(localStorage.getItem(fileStore)||'null') || {records:[],history:[],revision:0}; }
+    catch { throw Error('无法读取浏览器中的剧库，请检查存储权限或使用桌面版。'); }
+  }
+  async function save(changes) {
+    if (!ready || saving) throw Error('请稍等，剧库正在读写。');
+    saving=true;
+    try {
+      const next={...state,...changes};
+      if (desktop) next.revision=(await api('state','PUT',next)).revision;
+      else {
+        if (readLocal().revision!==state.revision) throw Error('其他窗口已更新剧库，请刷新后重试。');
+        next.revision++;
+        try { localStorage.setItem(fileStore,JSON.stringify(next)); }
+        catch {throw Error('保存失败，浏览器存储空间不足或已禁用。请先导出备份。');}
+      }
+      state=next;
+    } finally {saving=false;}
+  }
+  function download(name,content,type='text/csv') {
+    const url=URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+    const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  const dateLine = v=>new Date(v).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  function go(next) {
+    page=next;
+    for(const section of document.querySelectorAll('main>section')) section.hidden=section.id!==next;
+    for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current',String(b.dataset.go===page));
+    if(page==='search') {drawInput(); below();}
+    if(page==='library') library();
+    if(page==='history') historyList();
+  }
+  function drawInput() {
+    for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+    const title=mode==='title';
+    const ph=mode==='synopsis'?'粘贴剧情简介，尽量写清人物关系、关键情节和故事转折。':'每行输入一个剧名，一次最多查询 100 个剧名。';
+    $('#queryArea').innerHTML=`<div class="query ${title?'':'long'}">${title?
+      `<input type="search" id="query" aria-label="剧名" maxlength="160" placeholder="输入剧名、别名或部分关键词" autocomplete="off">`:
+      `<textarea id="query" aria-label="${modes[mode]}" maxlength="${mode==='synopsis'?5000:16100}" placeholder="${ph}"></textarea>`}
+      <button type="submit" class="primary submit">${icon('search')}${title?'一键查询':mode==='batch'?'批量查询':'查找相似剧'}</button></div>`;
+    $('#query').value=demo?demos[mode]:drafts[mode];
+    $('#query').addEventListener('input',e=>{
+      drafts[mode]=e.target.value;
+      if(result){result=null;demo=false;below();}
+    });
+    $('#query').addEventListener('keydown',e=>{
+      if (e.key==='Enter' && (e.ctrlKey || e.metaKey)) {e.preventDefault();$('#queryForm').requestSubmit();}
+    });
+  }
+  async function query(isDemo=false) {
+    const input=isDemo?demos[mode]:$('#query').value;
+    const found=F.run(isDemo?sample:state.records,input,mode);
+    demo=isDemo;result=found;queryPage=1;
+    if(isDemo) $('#query').value=input;
+    below();
+    const area=$('#queryResults');
+    if (area.getBoundingClientRect().top>innerHeight*.65) area.scrollIntoView({block:'start',behavior:'smooth'});
+    if(!demo) {
+      drafts[mode]=input;
+      const {query,mode:used,count}=found;
+      const history=[{query,mode:used,count,time:Date.now()},...state.history.filter(x=>x.mode!==used || x.query!==query)].slice(0,50);
+      await save({history});
+    }
+  }
+  const cards = () => `<div class="startcards">${[
+    ['new','edit','录入提审反馈','保存剧名、简介与后台提示'],
+    ['import','upload','批量导入剧库','粘贴表格或导入 CSV、JSON'],
+    ['wechat','repeat','读取微信记录','获取本账号已提审剧目及审核备注']
+  ].map(([action,symbol,title,sub])=>`<button class="surface start ${action}" data-action="${action}"><span class="tile">${icon(symbol)}</span><span><strong>${title}</strong><small>${sub}</small></span>${icon('right')}</button>`).join('')}</div>`;
+  const subhead=(h,buttons='')=>`<div class="row subhead"><h2>${h}</h2><div class="actions">${buttons}</div></div>`;
+  function below(){
+    $('#count').textContent=state.records.length;
+    const out=$('#below');
+    if(result) {out.innerHTML=results(); return;}
+    out.innerHTML=state.records.length ? subhead('最近录入',btn('批量导入','import','link','upload')+`<button class="link" data-go="library">查看剧库 ${icon('right')}</button>`)+
+      `<div class="surface">${state.records.slice(-4).reverse().map(r=>line(r)).join('')}</div>` :
+      subhead('建立我的剧库',btn('下载导入模板','template','link','incoming'))+cards();
+  }
+  const pill=r=>`<span class="pill ${r.status}">${statusLabels[r.status]}</span>`;
+  const clip=(str,n=120)=>esc(str.length>n?str.slice(0,n)+'…':str);
+  function line(r,hit=null){
+    const reasons={exact:'剧名一致',alias:'别名一致',partial:'部分匹配',similar:'近似剧名',synopsis:`剧情相似度 ${hit?.score}%`};
+    return `<article class="entry"><div class="entryText">
+      <div class="titleline"><strong>${esc(r.title)}</strong>${hit?`<span class="tag">${reasons[hit.kind]}</span>`:''}${demo?'<span class="tag">虚构示例</span>':''}${r.status==='unknown' && F.hasCopyrightClue(r)?'<span class="tag clue">依据提及版权</span>':''}</div>
+      <div class="meta">${esc(r.owner||'未填出品方')}${r.aliases.length?' · 别名 '+esc(r.aliases.join('、')):''}${r.checkedAt?' · '+r.checkedAt+' 核验':''}</div>
+      ${hit?.kind==='synopsis'?`<p>${clip(r.synopsis,200)}</p><div class="tags">匹配线索 ${hit.highlights.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}
+      ${hit||r.source?`<p class="source">${r.source?clip(r.source,180):'暂无核验依据'}</p>`:''}</div>
+      ${pill(r)}${demo?'':btn('详情','detail','link','',`data-id="${esc(r.id)}"`)}</article>`;
+  }
+  function pager(total,current,type) {
+    const last=Math.max(1,Math.ceil(total/12));
+    return last===1?'':`<div class="pager">${btn('上一页',type,'outline','',`data-page="${current-1}" ${current===1?'disabled':''}`)}<span>${current} / ${last}</span>${btn('下一页',type,'outline','',`data-page="${current+1}" ${current===last?'disabled':''}`)}</div>`;
+  }
+  function results(){
+    const {hits,rows,summary,count}=result;
+    const start=(queryPage-1)*12;
+    const heading=demo?'示例结果':'查询结果';
+    const demoNote=demo?'<div class="demoline">演示模式 · 以下为虚构剧目和模拟反馈，不写入剧库或查询历史。</div>':'';
+    const tools=(rows&&!demo?btn('导出核对清单','batchExport','link','incoming'):'')+btn(demo?'退出示例':'收起结果','reset','quiet','x');
+    let list='';
+    if(rows){
+      list=`<div class="explain">共 ${rows.length} 个剧名，${count} 个命中同名或别名。点击剧名查看核验依据。</div>
+        <div class="surface">${rows.slice(start,start+12).map((r,i)=>`<button class="batchrow" data-action="batchrow" data-idx="${i+start}">
+          <strong>${esc(r.title)}</strong><span>${r.hits.length} 条候选</span><span>${r.summary.label}</span>${icon('right')}</button>`).join('')}</div>${pager(rows.length,queryPage,'qPage')}`;
+    } else {
+      list=`<div class="surface">
+        <div class="explain"><h3>${summary.label}${count?`<small>共 ${count} 条候选记录</small>`:''}</h3>${esc(summary.description)}
+        ${!state.records.length&&!demo?'<p>本机剧库还是空的。可先导入以往的提审反馈。</p>':''}
+        ${!demo&&!hits.length?`<div class="actions">${btn('录入这条线索','fromQuery','outline','plus')}${btn('导入记录','import','link','upload')}</div>`:''}</div>
+        ${hits.slice(start,start+12).map(h=>line(h.record,h)).join('')}</div>${pager(count,queryPage,'qPage')}`;
+    }
+    return `<div id="queryResults">${subhead(heading,tools)}${demoNote}${list}</div>`;
+  }
+  function library() {
+    $('#library').innerHTML=`<div class="pagehead"><div><h1>我的剧库</h1><p>共 ${state.records.length} 条本机记录，同名剧的不同核验依据会分别保留。</p></div>
+    <div class="actions">${btn('读取微信记录','wechat','outline','repeat')}${btn('导入记录','import','primary','upload')}</div></div>
+    <div class="surface filters"><input type="search" aria-label="筛选剧库" placeholder="搜索剧名、别名、出品方或反馈原文" id="filterText">
+      <select id="statusFilter" aria-label="筛选保护状态"><option value="">全部状态</option><option value="clue">依据提及版权</option>${Object.entries(statusLabels).map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select>
+      ${btn('导出表格','csv','quiet','incoming')}${btn('备份剧库','backup','quiet','database')}</div>
+    <div id="libResults"></div>`;
+    $('#filterText').value=term; $('#statusFilter').value=filter;
+    $('#filterText').oninput=e=>{term=e.target.value;libPage=1;listLibrary();};
+    $('#statusFilter').onchange=e=>{filter=e.target.value;libPage=1;listLibrary();};
+    listLibrary();
+  }
+  function filtered(){
+    const needle=term.trim().toLowerCase();
+    return state.records.filter(r=>(!filter||(filter==='clue'?F.hasCopyrightClue(r):r.status===filter))&&(!needle||[r.title,...r.aliases,r.owner,r.source,r.note,r.synopsis].some(t=>t.toLowerCase().includes(needle)))).reverse();
+  }
+  function listLibrary(){
+    const rows=filtered();
+    libPage=Math.min(libPage,Math.max(1,Math.ceil(rows.length/12)));
+    $('#libResults').innerHTML=rows.length?`<div class="surface">${rows.slice((libPage-1)*12,libPage*12).map(r=>line(r)).join('')}</div>${pager(rows.length,libPage,'libPage')}`:
+      state.records.length?`<div class="empty surface">没有符合筛选条件的记录。${btn('重置筛选','clearFilter','link')}</div>`:
+      subhead('添加第一条记录',btn('下载导入模板','template','link','incoming'))+cards();
+  }
+  function historyList(){
+    $('#history').innerHTML=`<div class="pagehead"><div><h1>查询历史</h1><p>只保留最近 50 次查询。再次查询时使用当前剧库。</p></div>
+      ${state.history.length?btn('清空历史','clearHistory','outline','bin'):''}</div>
+      <div class="surface">${state.history.length?state.history.map((r,i)=>`<button class="historyrow" data-action="again" data-idx="${i}">
+        <span class="tag">${modes[r.mode]}</span><strong>${clip(r.query,70)}</strong><span>${r.count} ${r.mode==='batch'?'个同名或别名':'条候选'}</span><time>${dateLine(r.time)}</time>${icon('right')}</button>`).join(''):
+        `<div class="empty">暂无查询历史。<button class="link" data-go="search">去预查 ${icon('arrow')}</button></div>`}</div>`;
+  }
+
+  const dlg=$('#dialog');
+  function modal(title,body,actions=''){
+    $('#modal').innerHTML=`<div class="row modalhead"><h2 id="dialogTitle">${esc(title)}</h2>${btn('','close','quiet','x','aria-label="关闭"')}</div>
+      <div class="modalbody">${body}<p class="error" role="alert" hidden></p></div>${actions?`<div class="modalfoot">${actions}</div>`:''}`;
+    if(!dlg.open) dlg.showModal();
+    dlg.scrollTop=0;
+  }
+  dlg.addEventListener('close',()=>{ $('#modal').replaceChildren();pending=[];editing=null; });
+  const cancel=()=>btn('取消','close','outline');
+  function editForm(record={},adding=false) {
+    editing=adding?null:record.id;
+    const field=(name,label,placeholder='')=>`<label>${label}<input type="text" name="${name}" placeholder="${esc(placeholder)}" value="${esc(record[name]||'')}"></label>`;
+    const multiline=(name,label,placeholder,rows=2)=>`<label>${label}<textarea name="${name}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(record[name]||'')}</textarea></label>`;
+    modal(editing?'编辑核验记录':'录入提审反馈',`<form id="edit" class="formgrid">
+      ${field('title','剧名 *','填写对应剧目全名')}${field('owner','权利方 / 出品方','用于区分不同版本')}
+      <label class="wide">别名<input name="aliases" value="${esc((record.aliases||[]).join('、'))}" placeholder="多个别名用顿号分隔"></label>
+      <div class="wide">${multiline('synopsis','剧情简介','填写后即可按相似剧情查找')}</div>
+      <label>版权保护状态<select name="status">${['unknown','protected','unprotected'].map(s=>`<option value="${s}" ${record.status===s?'selected':''}>${statusLabels[s]}</option>`).join('')}</select></label>
+      <label>核验日期<input name="checkedAt" type="date" max="${today()}" value="${esc(record.checkedAt??today())}"></label>
+      <div class="wide">${multiline('source','核验依据','粘贴微信后台完整提示或填写权利方确认的依据',3)}</div>
+      <p class="hint wide">已开启和未开启都需提供依据和日期。仅有审核通过、申请保护或未查到记录时，请选“待核实”。</p>
+      <div class="wide">${field('note','备注','可填写版本、集数或剧目 ID')}</div>
+    </form>`,cancel()+`<button type="submit" form="edit" class="primary">保存记录</button>`);
+    $('#edit').onsubmit=async e=>{
+      e.preventDefault();
+      try {
+        const raw=Object.fromEntries(new FormData(e.currentTarget));
+        if(editing) raw.id=editing;
+        if(record.aliases && raw.aliases===record.aliases.join('、')) raw.aliases=record.aliases;
+        const r=D.normalize(raw);
+        const merged=D.merge(state.records.filter(item=>item.id!==editing),[r]);
+        if(!merged.added) throw Error('剧库已有完全相同的记录。');
+        await save({records:merged.records});
+        changed('已保存核验记录');
+      } catch(err){report(err);}
+    };
+    $('#edit [name=title]').focus();
+  }
+  function changed(message,toLibrary=false) {
+    if(dlg.open) dlg.close();
+    if(toLibrary) {page='library';filter=term='';libPage=1;}
+    if (result&&!demo) {result=F.run(state.records,result.query,result.mode);queryPage=1;}
+    go(page);toast(message);
+  }
+  function detail(r) {
+    const fields=[['出品方 / 权利方',r.owner],['别名',r.aliases.join('、')],['剧情简介',r.synopsis],['核验依据',r.source],['核验日期',r.checkedAt],['备注',r.note]];
+    modal('核验记录',`<div class="titleline"><h3>${esc(r.title)}</h3>${pill(r)}</div><dl>${fields.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v||'未填写')}</dd>`).join('')}</dl><p class="hint">此状态来自本机记录，实际情况请以最新的微信后台提示和授权文件为准。</p>`,
+      btn('删除','remove','danger','bin',`data-id="${esc(r.id)}"`)+btn('编辑记录','edit','primary','edit',`data-id="${esc(r.id)}"`));
+  }
+  function importForm(){
+    modal('批量导入剧库',`<div class="row"><h3>从文件或表格导入</h3>${btn('下载模板','template','link','incoming')}</div>
+      <label class="file">${icon('upload')}<strong id="filename">选择 CSV、TSV 或 JSON 文件</strong><input type="file" id="file" accept=".csv,.tsv,.txt,.json"></label>
+      <label>也可以直接粘贴表格<textarea id="paste" rows="5" placeholder="剧名&#9;版权保护状态&#9;核验依据&#9;核验日期"></textarea></label>
+      <p class="hint">可只粘贴一列剧名，每行一个，状态默认为待核实。多列表格请带表头。已开启和未开启必须附核验依据及日期。支持微信的剧目列表 JSON。</p>`,cancel()+btn('预览导入','preview','primary','arrow'));
+    $('#file').onchange=()=>{const f=$('#file').files[0]; if(f){$('#filename').textContent=f.name;$('#paste').value='';}};
+    $('#paste').oninput=()=>{$('#file').value='';$('#filename').textContent='选择 CSV、TSV 或 JSON 文件';};
+  }
+  async function readImport() {
+    const file=$('#file').files[0];
+    let value=$('#paste').value;
+    if (file) {
+      if(file.size>32*1024*1024) throw Error('文件超过 32 MB，请分批导入。');
+      const data=await file.arrayBuffer();
+      try {value=new TextDecoder('utf-8',{fatal:true}).decode(data);}
+      catch {value=new TextDecoder('gb18030',{fatal:true}).decode(data);}
+    }
+    const parsed=F.parseImport(value);
+    if(parsed.errors.length) throw Error(parsed.errors.slice(0,5).join('\n')+(parsed.errors.length>5?`\n共 ${parsed.errors.length} 个问题，请修正后重试。`:''));
+    preview(parsed.records);
+  }
+  function preview(incoming){
+    if (!incoming.length) throw Error('没有可导入的记录。');
+    pending=incoming;
+    const {added,skipped}=D.merge(state.records,pending);
+    const remarks=incoming.filter(F.hasCopyrightClue);
+    const sorted=remarks.concat(incoming.filter(r=>!F.hasCopyrightClue(r)));
+    modal('确认导入',`<h3>将新增 ${added} 条，跳过 ${skipped} 条重复记录</h3>
+      <p>以下预览前 ${Math.min(5,pending.length)} 条，优先显示依据中含“版权”或“著作权”的记录。不同的核验依据会分别保留。</p>
+      ${sorted.slice(0,5).map(r=>`<div class="previewrow"><div class="row"><b>${esc(r.title)}</b>${pill(r)}</div><p>${clip(r.source,120)||'暂无核验依据'}</p></div>`).join('')}`,
+      cancel()+btn('确认导入','confirmImport','primary','',added?'':'disabled'));
+  }
+  function wechat(){
+    modal('读取微信记录',`<h3>只读取你有权管理的小程序</h3><p>获取本账号已提交的剧名、简介和制作方。审核失败或驳回时，尝试读取剧集审核备注。提交前出现的提示可能没有留存。</p>
+      <p class="notice">所有同步记录先标为“待核实”。请查看反馈原文，核实对应的剧目版本后再更新状态。</p>
+      ${desktop?`<label>小程序临时调用凭证<input type="password" id="access" autocomplete="off" maxlength="2048" placeholder="access_token 或 authorizer_access_token"></label>
+      <p class="hint">由已授权的技术人员在本机填写。仅发送到微信官方接口，不保存凭证。请勿输入微信密码、AppSecret 或将凭证发到聊天中。</p>`:
+      '<p>直接读取需要打开 Windows 版「剧查查.exe」。离线版可导入微信剧目列表 JSON 或已整理的表格。</p>'}
+      <a target="_blank" rel="noopener noreferrer" href="https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/industry/mini-drama/mini_drama.html">查看微信官方接口范围 ${icon('external')}</a>`,
+      cancel()+(desktop?btn('读取并预览','sync','primary','repeat'):btn('导入记录','import','primary','upload')));
+  }
+  async function sync(button) {
+    const field=$('#access'), token=field.value.trim();
+    if(!token) throw Error('请填写临时调用凭证。');
+    field.value='';button.disabled=true;button.textContent='读取中…';
+    try {
+      const reply=await api('wechat','POST',{token});
+      if (field.isConnected && dlg.open) preview(reply.records.map(D.normalize));
+    } catch(error){if(field.isConnected && dlg.open)throw error;}
+    finally{button.disabled=false;button.textContent='读取并预览';}
+  }
+  function help() {
+    modal('使用说明',`<h3>能查到哪些剧？</h3>
+      <p>查询只覆盖本机已有记录。微信公开的短剧接口可查询本账号已提交的剧目和授权关系，未找到按剧名或简介查询其他主体保护开关的公开接口。</p>
+      <h3>第一次使用</h3><p>先录入历史提审反馈，或导入带表头的表格。桌面版还可读取本账号的已提审剧目。微信审核通过、保护申请和版权授权是不同信息，不能直接当成保护开关。</p>
+      <h3>怎么看结果？</h3><p>先核对剧名和别名，再看出品方、版本、核验依据和日期。剧情匹配依据文字片段和部分相近用词，相似度只用于排序。未命中、未开启均不代表已取得使用授权。</p>
+      <h3>保存与备份</h3><p>${desktop?'剧库和历史以文件形式保存在当前 Windows 用户的本地应用数据目录 JuChaCha 中。':'此离线版保存在当前浏览器中，与桌面版分开存储。更换路径、浏览器或清理数据可能导致记录不可见。'} 在“我的剧库”里备份 JSON，下次使用“导入记录”恢复。备份不含查询历史。</p>
+      <a target="_blank" rel="noopener noreferrer" href="https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/industry/mini-drama/mini_drama.html">微信短剧媒资管理文档 ${icon('external')}</a>`,btn('知道了','close','primary'));
+  }
+  function exportBatch(){
+    function cell(v){
+      let s=String(v);
+      if(/^[\s\u0000-\u001f\u200b]*[=+\-@＝＋－＠]/.test(s)) s="'"+s;
+      return '"'+s.replace(/"/g,'""')+'"';
+    }
+    const lines=[['查询剧名','预查结果','同名及别名记录数','近似记录数','同名或别名依据（需核对版本和日期）']];
+    for(const r of result.rows){
+      const exact=r.hits.filter(F.exact);
+      lines.push([r.title,r.summary.label,exact.length,r.hits.length-exact.length,exact.map(h=>[h.record.title,h.record.owner,statusLabels[h.record.status],h.record.checkedAt,h.record.source].filter(Boolean).join(' · ')).join('\n')]);
+    }
+    download(`批量预查-${today()}.csv`,'\ufeff'+lines.map(row=>row.map(cell).join(',')).join('\r\n'));
+  }
+
+  async function handle(button) {
+    const {go:next,action,mode:nextMode,id,idx,page:n}=button.dataset;
+    if(!ready && action!=='help' && action!=='close') return;
+    const row=state.records.find(r=>r.id===id);
+    if(next){
+      if(demo) {demo=false;result=null;}
+      if(next==='library'){filter=term='';libPage=1;}
+      go(next);window.scrollTo(0,0);return;
+    }
+    if(nextMode){
+      mode=nextMode;demo=false;result=null;drawInput();below();$('#query').focus();return;
+    }
+    switch(action){
+      case 'help': help();break;
+      case 'new': editForm({},true);break;
+      case 'fromQuery': editForm({[mode]:result.query},true);break;
+      case 'detail': detail(row);break;
+      case 'edit': editForm(row);break;
+      case 'remove':
+        modal('删除核验记录',`<p>确定删除《${esc(row.title)}》的这条记录吗？其他同名记录会保留。</p>`,cancel()+btn('确认删除','confirmDelete','danger','bin',`data-id="${esc(id)}"`));break;
+      case 'confirmDelete':
+        await save({records:state.records.filter(r=>r.id!==id)});changed('已删除该条记录');break;
+      case 'demo': await query(true);break;
+      case 'reset': result=null;demo=false;drawInput();below();$('#query').focus();break;
+      case 'close': dlg.close();break;
+      case 'wechat': wechat();break;
+      case 'sync': await sync(button);break;
+      case 'import': importForm();break;
+      case 'preview': await readImport();break;
+      case 'confirmImport': {
+        const merged=D.merge(state.records,pending);
+        await save({records:merged.records});changed(`成功导入 ${merged.added} 条记录`,true);break;
+      }
+      case 'template': download('剧查查-导入模板.csv',D.template());break;
+      case 'csv': {
+        const rows=filtered();
+        if(!rows.length) throw Error('当前没有可导出的记录。');
+        download(`剧库-${today()}.csv`,D.toCSV(rows));break;
+      }
+      case 'backup':
+        if(!state.records.length)throw Error('剧库为空，暂无可备份的记录。');
+        download(`剧库备份-${today()}.json`,JSON.stringify({records:state.records},null,2),'application/json');break;
+      case 'batchExport': exportBatch();break;
+      case 'batchrow':{
+        const item=result.rows[Number(idx)];
+        modal(item.title,`${demo?'<div class="demoline">演示模式 · 虚构数据</div>':''}<h3>${item.summary.label}</h3><p>${esc(item.summary.description)}</p>${item.hits.slice(0,25).map(h=>line(h.record,h)).join('')}${item.hits.length>25?'<p>仅显示前 25 条，更多结果可按剧名查询。</p>':''}`,
+          demo?btn('关闭','close'):btn('单独查此剧','oneTitle','primary','search',`data-idx="${idx}"`));break;
+      }
+      case 'oneTitle': dlg.close();drafts.title=result.rows[Number(idx)].title;mode='title';drawInput();await query();break;
+      case 'qPage':queryPage=Number(n);below();$('#queryResults').scrollIntoView();break;
+      case 'libPage':libPage=Number(n);listLibrary();window.scrollTo(0,0);break;
+      case 'clearFilter':term=filter='';libPage=1;library();break;
+      case 'again':{
+        const old=state.history[Number(idx)];
+        mode=old.mode;drafts[mode]=old.query;go('search');window.scrollTo(0,0);await query();break;
+      }
+      case 'clearHistory':modal('清空查询历史','<p>确定清空本机所有查询历史吗？剧库中的记录会保留。</p>',cancel()+btn('确认清空','confirmClear','danger','bin'));break;
+      case 'confirmClear':await save({history:[]});changed('已清空历史');break;
+    }
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if (b && (b.dataset.go||b.dataset.action||b.dataset.mode)) handle(b).catch(report);
+  });
+  $('#queryForm').onsubmit=e=>{e.preventDefault();query(demo && $('#query').value===demos[mode]).catch(report);};
+  async function init(){
+    $('#storage').textContent=desktop?'剧库和查询历史保存在本机':'离线版 · 记录保存在当前浏览器';
+    try {
+      const data=desktop?await api('state'):readLocal();
+      data.records=data.records.map(D.normalize);
+      if(!Array.isArray(data.history)||!Number.isSafeInteger(data.revision)) throw Error('剧库文件不完整。');
+      state=data;ready=true;go('search');
+      if(desktop)setInterval(()=>api('ping').catch(()=>{}),60000);
+    }catch(error){$('#loading').textContent=error.message;}
+  }
+  init();
+})();
+
+</script>
+</body>
+</html>
