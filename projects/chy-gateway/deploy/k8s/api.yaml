@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chy-api
+  labels: {app.kubernetes.io/name: chy-api, app.kubernetes.io/part-of: chy}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: chy-api}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: chy-api, app.kubernetes.io/part-of: chy}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "9090"
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app.kubernetes.io/name: chy-api}
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app.kubernetes.io/name: chy-api}
+      containers:
+        - name: chy
+          image: chy-gateway:local
+          args: [api]
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: metrics, containerPort: 9090}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "2", memory: 2Gi}
+          envFrom:
+            - secretRef: {name: chy-db-api}
+            - secretRef: {name: chy-redis}
+            - secretRef: {name: chy-auth}
+            - secretRef: {name: chy-providers}
+          env:
+            - {name: CHY_DEV, value: "false"}
+            - {name: CHY_CONFIG, value: /etc/chy/accounts.json}
+          volumeMounts:
+            - {name: settings, mountPath: /etc/chy, readOnly: true}
+      volumes:
+        - name: settings
+          configMap: {name: chy-accounts}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chy-api
+  labels: {app.kubernetes.io/name: chy-api, app.kubernetes.io/part-of: chy}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: chy-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+    - {name: metrics, port: 9090, targetPort: metrics}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: chy-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: chy-api}

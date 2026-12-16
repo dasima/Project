@@ -1,0 +1,182 @@
+{
+  "accounts": [
+    {
+      "name": "local-mock",
+      "provider": "mock",
+      "secret_ref": "mock",
+      "enabled": true,
+      "contract_ref": "local-only",
+      "allowed_regions": [
+        "DEMO"
+      ],
+      "resale_allowed": true,
+      "valid_until": "2099-01-01T00:00:00Z",
+      "routes": [
+        {
+          "model_id": "chy-mock",
+          "upstream_model": "mock",
+          "priority": 100,
+          "buy_input_per_million_micro": 0,
+          "buy_output_per_million_micro": 0
+        },
+        {
+          "model_id": "gpt-6.3-astra",
+          "upstream_model": "demo.gpt-6.3-astra",
+          "priority": 100,
+          "buy_input_per_million_micro": 18000000,
+          "buy_output_per_million_micro": 72000000
+        },
+        {
+          "model_id": "gpt-6.2-astra",
+          "upstream_model": "demo.gpt-6.2-astra",
+          "priority": 100,
+          "buy_input_per_million_micro": 10000000,
+          "buy_output_per_million_micro": 40000000
+        },
+        {
+          "model_id": "gpt-6.2-sol",
+          "upstream_model": "demo.gpt-6.2-sol",
+          "priority": 100,
+          "buy_input_per_million_micro": 6000000,
+          "buy_output_per_million_micro": 24000000
+        },
+        {
+          "model_id": "claude-opus-5-5",
+          "upstream_model": "demo.claude-opus-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": 25000000,
+          "buy_output_per_million_micro": 100000000
+        },
+        {
+          "model_id": "claude-sonnet-5-5",
+          "upstream_model": "demo.claude-sonnet-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": 12000000,
+          "buy_output_per_million_micro": 48000000
+        },
+        {
+          "model_id": "claude-haiku-5-5",
+          "upstream_model": "demo.claude-haiku-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": 4000000,
+          "buy_output_per_million_micro": 16000000
+        },
+        {
+          "model_id": "deepseek-flash",
+          "upstream_model": "demo.deepseek-flash",
+          "priority": 100,
+          "buy_input_per_million_micro": 1000000,
+          "buy_output_per_million_micro": 2000000
+        },
+        {
+          "model_id": "deepseek-v4-pro",
+          "upstream_model": "demo.deepseek-v4-pro",
+          "priority": 100,
+          "buy_input_per_million_micro": 2000000,
+          "buy_output_per_million_micro": 6000000
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "model_id": "chy-mock",
+      "model_group": "demo",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": 10000000,
+      "output_per_million_micro": 30000000
+    },
+    {
+      "model_id": "gpt-6.3-astra",
+      "model_group": "gpt",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 24000000,
+      "output_per_million_micro": 96000000
+    },
+    {
+      "model_id": "gpt-6.2-astra",
+      "model_group": "gpt",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 15000000,
+      "output_per_million_micro": 60000000
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "model_group": "gpt",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 9000000,
+      "output_per_million_micro": 36000000
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "model_group": "claude",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 36000000,
+      "output_per_million_micro": 144000000
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "model_group": "claude",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 18000000,
+      "output_per_million_micro": 72000000
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "model_group": "claude",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 6000000,
+      "output_per_million_micro": 24000000
+    },
+    {
+      "model_id": "deepseek-flash",
+      "model_group": "deepseek",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 1500000,
+      "output_per_million_micro": 3000000
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "model_group": "deepseek",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 3000000,
+      "output_per_million_micro": 9000000
+    }
+  ],
+  "group_limits": [
+    {
+      "provider": "mock",
+      "model_group": "demo",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    },
+    {
+      "provider": "mock",
+      "model_group": "gpt",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    },
+    {
+      "provider": "mock",
+      "model_group": "claude",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    },
+    {
+      "provider": "mock",
+      "model_group": "deepseek",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    }
+  ],
+  "grants": []
+}

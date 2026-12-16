@@ -15,6 +15,7 @@
 - [机动车安全服务出单工作台](projects/insurance-issuer/README.md) — 基于 Python 和 SQLite 的 Windows 单机出单工具，支持实时预览、草稿保存、出单记录查询，以及按模板导出 Excel 和打印为 A4 PDF。
 - [AI 无人直播系统](projects/ai-live-go/README.md) — 基于 Go 的直播播报工作台，包含 Web 管理后台和安卓客户端工程，支持客户与渠道开户、算力分配、播报统计、大模型生成话术和语音合成。
 - [俄罗斯独立站](projects/russia-store/README.md) — 基于 WooCommerce 的商城对接插件，支持旧站支付和物流、马帮 ERP 库存与订单同步，以及独立切换支付和物流渠道。
+- [chy 多模型聊天与 API 网关](projects/chy-gateway/README.md) — 基于 Go、PostgreSQL 和 Redis 的多模型聊天与开发者 API 平台，支持在同一会话中切换 GPT、Claude 和 DeepSeek，按用量计费，并提供 Prometheus 监控和 Kubernetes 部署配置。
 
 集运系统的启动入口：
 

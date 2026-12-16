@@ -1,0 +1,43 @@
+rule_files: [rules.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'chy_outbox_events{status="dead",instance="a"}'
+        values: '2+0x20'
+      - series: 'chy_outbox_events{status="dead",instance="b"}'
+        values: '2+0x20'
+      - series: 'chy_outbox_oldest_seconds{instance="a"}'
+        values: '130+0x20'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: ChySettlementDead
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: ChySettlementDead
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: '存在无法自动结算的死信，请核查资金流水'}
+      - eval_time: 3m
+        alertname: ChySettlementBacklog
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: '最老的未完成结算任务已超过 2 分钟'}
+    promql_expr_test:
+      - expr: 'max(chy_outbox_events{status="dead"})'
+        eval_time: 1m
+        exp_samples: [{labels: '{}', value: 2}]
+  - interval: 15s
+    input_series:
+      - series: 'chy_http_requests_total{route="/v1/models",method="GET",status="500"}'
+        values: '0+2x50'
+      - series: 'chy_http_requests_total{route="/v1/models",method="GET",status="200"}'
+        values: '0+18x50'
+      - series: 'chy_http_requests_total{route="/v1/balance",method="GET",status="503"}'
+        values: '0+1x50'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ChyHTTPErrorRatio
+        exp_alerts:
+          - exp_labels: {severity: warning, route: /v1/models, method: GET}
+            exp_annotations: {summary: 'GET /v1/models 的 5xx 比例超过 5%'}

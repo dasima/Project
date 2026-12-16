@@ -1,0 +1,140 @@
+# Development only. All credentials and credits below are disposable fixtures.
+name: chy-local
+
+x-runtime: &runtime
+  image: ${CHY_LOCAL_IMAGE:-chy-gateway:local}
+  pull_policy: never
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  stop_grace_period: 230s
+
+x-db: &db
+  CHY_DEV: "true"
+  CHY_DATABASE_URL: "postgres://chy:local_postgres_only@postgres:5432/chy?sslmode=disable"
+
+x-auth: &auth
+  CHY_HMAC_KEY: local-only-not-for-production-32bytes
+
+x-owner: &owner
+  CHY_TENANT_ID: 10000000-0000-4000-8000-000000000001
+  CHY_SUBJECT: "local|owner"
+
+x-settings: &settings
+  - ./config/accounts.local.json:/etc/chy/accounts.json:ro
+
+x-initialized: &initialized
+  seed:
+    condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: chy
+      POSTGRES_PASSWORD: local_postgres_only
+      POSTGRES_DB: chy
+    volumes: [chy-postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1, -U, chy, -d, chy]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *runtime
+    build: .
+    command: [migrate]
+    environment: *db
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  sync:
+    <<: *runtime
+    command: [sync]
+    environment:
+      <<: *db
+      CHY_CONFIG: /etc/chy/accounts.json
+    volumes: *settings
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  seed:
+    <<: *runtime
+    command: [seed]
+    environment:
+      <<: [*db, *auth, *owner]
+      CHY_PROJECT_KEY: chy_local_only_demo_key
+    depends_on:
+      sync:
+        condition: service_completed_successfully
+
+  api:
+    <<: *runtime
+    command: [api]
+    environment:
+      <<: [*db, *auth]
+      CHY_CONFIG: /etc/chy/accounts.json
+      CHY_REDIS_URL: redis://redis:6379/0
+    volumes: *settings
+    depends_on:
+      <<: *initialized
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CHY_API_PORT:-8080}:8080"
+      - "127.0.0.1:${CHY_API_METRICS_PORT:-19090}:9090"
+
+  admin:
+    <<: *runtime
+    command: [admin]
+    environment:
+      <<: [*db, *auth, *owner]
+      CHY_ADMIN_TOKEN: local-admin-token
+    depends_on: *initialized
+    ports:
+      - "127.0.0.1:${CHY_ADMIN_PORT:-8081}:8080"
+      - "127.0.0.1:${CHY_ADMIN_METRICS_PORT:-19091}:9090"
+
+  finance:
+    <<: *runtime
+    command: [finance]
+    environment:
+      <<: *db
+      CHY_FINANCE_TOKEN: local-finance-token
+    depends_on: *initialized
+    ports:
+      - "127.0.0.1:${CHY_FINANCE_PORT:-8082}:8080"
+      - "127.0.0.1:${CHY_FINANCE_METRICS_PORT:-19092}:9090"
+
+  worker:
+    <<: *runtime
+    command: [worker]
+    environment: *db
+    depends_on: *initialized
+    ports:
+      - "127.0.0.1:${CHY_WORKER_METRICS_PORT:-19093}:9090"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./monitoring:/etc/prometheus:ro
+      - chy-prometheus:/prometheus
+    ports:
+      - "127.0.0.1:${CHY_PROMETHEUS_PORT:-9090}:9090"
+    depends_on: [api, admin, finance, worker]
+
+volumes:
+  chy-postgres:
+  chy-prometheus:

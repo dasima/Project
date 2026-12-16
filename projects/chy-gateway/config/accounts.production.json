@@ -1,0 +1,209 @@
+{
+  "accounts": [
+    {
+      "name": "deepseek-main",
+      "provider": "deepseek",
+      "secret_ref": "CHY_PROVIDER_DEEPSEEK_KEY",
+      "enabled": false,
+      "contract_ref": "",
+      "allowed_regions": [],
+      "resale_allowed": false,
+      "valid_until": null,
+      "routes": [
+        {
+          "model_id": "chy-deepseek",
+          "upstream_model": "deepseek-flash",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "deepseek-flash",
+          "upstream_model": "deepseek-flash",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "deepseek-v4-pro",
+          "upstream_model": "deepseek-v4-pro",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        }
+      ]
+    },
+    {
+      "name": "openai-main",
+      "provider": "openai",
+      "secret_ref": "CHY_PROVIDER_OPENAI_KEY",
+      "enabled": false,
+      "contract_ref": "",
+      "allowed_regions": [],
+      "resale_allowed": false,
+      "valid_until": null,
+      "routes": [
+        {
+          "model_id": "chy-gpt",
+          "upstream_model": "gpt-6.3-astra",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "gpt-6.3-astra",
+          "upstream_model": "gpt-6.3-astra",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "gpt-6.2-astra",
+          "upstream_model": "gpt-6.2-astra",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "gpt-6.2-sol",
+          "upstream_model": "gpt-6.2-sol",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        }
+      ]
+    },
+    {
+      "name": "anthropic-main",
+      "provider": "anthropic",
+      "secret_ref": "CHY_PROVIDER_ANTHROPIC_KEY",
+      "enabled": false,
+      "contract_ref": "",
+      "allowed_regions": [],
+      "resale_allowed": false,
+      "valid_until": null,
+      "routes": [
+        {
+          "model_id": "chy-claude",
+          "upstream_model": "claude-sonnet-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "claude-sonnet-5-5",
+          "upstream_model": "claude-sonnet-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "claude-opus-5-5",
+          "upstream_model": "claude-opus-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        },
+        {
+          "model_id": "claude-haiku-5-5",
+          "upstream_model": "claude-haiku-5-5",
+          "priority": 100,
+          "buy_input_per_million_micro": null,
+          "buy_output_per_million_micro": null
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "model_id": "chy-deepseek",
+      "model_group": "deepseek",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "chy-gpt",
+      "model_group": "gpt",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "chy-claude",
+      "model_group": "claude",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "deepseek-flash",
+      "model_group": "deepseek",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "model_group": "deepseek-v4-pro",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "gpt-6.3-astra",
+      "model_group": "gpt",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "gpt-6.2-astra",
+      "model_group": "gpt-6.2-astra",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "model_group": "gpt-6.2-sol",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "model_group": "claude",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "model_group": "claude-opus-5-5",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "model_group": "claude-haiku-5-5",
+      "context_limit": 8192,
+      "max_output_tokens": 2048,
+      "input_per_million_micro": null,
+      "output_per_million_micro": null
+    }
+  ],
+  "group_limits": [],
+  "grants": []
+}

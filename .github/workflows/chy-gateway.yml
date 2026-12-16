@@ -1,0 +1,173 @@
+name: chy gateway
+on:
+  push:
+    branches: [main, master]
+    paths: ['projects/chy-gateway/**', '.github/workflows/chy-gateway.yml']
+  pull_request:
+    paths: ['projects/chy-gateway/**', '.github/workflows/chy-gateway.yml']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Publish the tested image and roll out to production'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: projects/chy-gateway
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: chy_test
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: chy_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U chy_test -d chy_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/chy-gateway/go.mod
+          cache-dependency-path: projects/chy-gateway/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: 'v1.34.3'
+      - name: Verify Go modules, vet and run tests
+        env:
+          CHY_TEST_DATABASE_URL: postgres://chy_test:local_ci_only@127.0.0.1:5432/chy_test?sslmode=disable
+          CHY_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+        run: |
+          go mod verify
+          go vet ./...
+          go test -count=1 -race -p 1 ./...
+      - name: Verify model discovery, business checks and local UI
+        run: |
+          python3 -B -m unittest discover -s ops -p 'test_*.py'
+          python3 -B ops/discover_models.py > /dev/null
+          python3 -B ops/build_preview.py "$RUNNER_TEMP/chy-console.html"
+          node --check console/app.js
+          node --check console/verify.js
+          node --check console/chat.js
+          node --check console/chat-markdown.js
+          node --check console/chat-transport.js
+          node --check ops/test_chat_ui.cjs
+          node --test ops/test_chat_transport.cjs ops/test_chat_markdown.cjs
+      - name: Validate release and Kubernetes resources
+        run: |
+          bash -n deploy/release.sh
+          bash deploy/test-release.sh
+          go install github.com/yannh/kubeconform/cmd/kubeconform@v0.6.7
+          bash deploy/release.sh check | "$(go env GOPATH)/bin/kubeconform" -strict -summary -kubernetes-version 1.31.0
+      - name: Validate Prometheus configuration and test alerts
+        run: |
+          promtool_chy() {
+            docker run --rm --network none --entrypoint /bin/promtool \
+              --mount "type=bind,src=$PWD/monitoring,dst=/etc/prometheus,readonly" \
+              --workdir /etc/prometheus prom/prometheus:v3.5.0 "$@"
+          }
+          promtool_chy check config prometheus.yml
+          promtool_chy test rules rules-test.yml
+      - name: Build runtime image
+        run: docker build --tag "chy-gateway:${GITHUB_SHA}" .
+      - name: Run the complete local mock stack
+        env:
+          CHY_LOCAL_IMAGE: chy-gateway:${{ github.sha }}
+        run: |
+          docker compose config --quiet
+          trap 'docker compose -p chy-ci down --volumes' EXIT
+          docker compose -p chy-ci up --no-build -d
+          python3 ops/smoke.py
+          python3 -B ops/verify_business.py --model gpt-6.3-astra --model claude-sonnet-5-5 --model deepseek-v4-pro --samples 2 --output "$RUNNER_TEMP/chy-check.json" > /dev/null
+          COMPOSE_PROJECT_NAME=chy-ci python3 -B ops/check_demo_ledger.py "$RUNNER_TEMP/chy-check.json"
+          python3 -B ops/drill.py --project chy-ci
+
+  publish:
+    needs: verify
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      repository: ${{ steps.image.outputs.repository }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: image
+        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}/chy-gateway" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./projects/chy-gateway
+          push: true
+          tags: ${{ steps.image.outputs.repository }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Record immutable image
+        env:
+          IMAGE: ${{ steps.image.outputs.repository }}@${{ steps.build.outputs.digest }}
+        run: printf 'Image `%s`\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: publish
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    environment: production
+    concurrency:
+      group: chy-gateway-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: 'v1.34.3'
+      - name: Deploy by digest
+        env:
+          IMAGE: ${{ needs.publish.outputs.repository }}@${{ needs.publish.outputs.digest }}
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+          CHY_KUBE_CONTEXT: ${{ vars.CHY_KUBE_CONTEXT }}
+        run: |
+          umask 077
+          export KUBECONFIG
+          KUBECONFIG="$(mktemp "$RUNNER_TEMP/chy-kubeconfig.XXXXXXXX")"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "${KUBECONFIG_B64:?Set the production Environment secret KUBECONFIG_B64}" | base64 --decode > "$KUBECONFIG"
+          unset KUBECONFIG_B64
+          bash deploy/release.sh release
