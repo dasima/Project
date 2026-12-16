@@ -1,0 +1,33 @@
+.screen { display: flex; height: 100vh; flex-direction: column; background: #000; }
+.full, .stage { flex: 1; min-height: 0; }
+.stage { position: relative; }
+.video, .stage-message { position: absolute; width: 100%; height: 100%; min-height: 0; top: 0; left: 0; }
+.stage-message { padding: 22rpx; }
+.finish-mark { display: flex; align-items: center; margin-bottom: 36rpx; }
+.finish-mark view { background: #ff683a; width: 12rpx; height: 44rpx; margin: 0 5rpx; border-radius: 8rpx; transform: skew(-12deg); }
+.finish-mark view:nth-child(2) { height: 68rpx; }
+button.return:not([size]) { color: #c5c6d1; font-size: 27rpx; padding: 32rpx 34rpx 18rpx; }
+.shelf { padding: 26rpx 32rpx calc(18rpx + env(safe-area-inset-bottom)); background: #101116; }
+.label { font-size: 31rpx; font-weight: 600; margin-bottom: 12rpx; }
+.actions { display: flex; align-items: center; justify-content: space-between; }
+button.select:not([size]), button.next:not([size]) { height: 74rpx; font-size: 28rpx; }
+button.next:not([size]) { color: #ff8056; font-weight: 600; }
+.last { font-size: 24rpx; }
+.grid-icon { width: 31rpx; height: 31rpx; display: flex; flex-wrap: wrap; justify-content: space-between; align-content: space-between; margin-right: 12rpx; }
+.grid-icon view { width: 13rpx; height: 13rpx; border: 2.5rpx solid currentColor; border-radius: 3.5rpx; }
+.count { margin: 0 18rpx; font-size: 24rpx; color: #999ba8; }
+.caret { border-top: 3rpx solid #a9abb5; border-left: 3rpx solid #a9abb5; transform: translateY(3rpx) rotate(45deg); width: 14rpx; height: 14rpx; }
+.caret.down { transform: translateY(-3rpx) rotate(225deg); }
+.skip { margin-left: 14rpx; height: 24rpx; border-right: 4rpx solid; padding-right: 3rpx; }
+.skip::before { content: ''; display: block; border-left: 17rpx solid; border-top: 12rpx solid transparent; border-bottom: 12rpx solid transparent; }
+.episode-list { height: 25vh; margin-top: 10rpx; }
+.episodes { display: flex; flex-wrap: wrap; margin: 0 -7rpx; }
+.number-box { width: 16.6666%; padding: 8rpx 7rpx; }
+button.number:not([size]) { height: 85rpx; border-radius: 13rpx; background: #202129; color: #ebebf0; }
+button.number.playing:not([size]) { color: #ff845c; background: #3a211b; border: 2rpx solid #ff683a; font-weight: 600; }
+@media (max-height: 460px) {
+  .shelf { padding-top: 8rpx; padding-bottom: env(safe-area-inset-bottom); }
+  .label { margin: 0; font-size: 26rpx; }
+  .stage-message .action { margin-top: 12rpx; }
+  .finish-mark { display: none; }
+}

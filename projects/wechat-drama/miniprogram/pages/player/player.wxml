@@ -1,0 +1,53 @@
+<view class="screen">
+  <view wx:if="{{loading}}" class="message full">
+    <view class="spinner"></view>
+    <view class="message-detail">正在加载剧集</view>
+  </view>
+  <view wx:elif="{{error}}" class="message full">
+    <view class="message-title">暂时无法播放</view>
+    <view class="message-detail">{{error}}</view>
+    <button class="action" bindtap="load" hover-class="pressed">重新加载</button>
+    <button class="return" bindtap="home" hover-class="pressed">返回剧场</button>
+  </view>
+  <block wx:else>
+    <view class="stage">
+      <video wx:for="{{players}}" wx:key="token" id="video{{item.token}}" data-token="{{item.token}}"
+        class="video" src="{{item.url}}" poster="{{poster}}" initial-time="{{item.start}}"
+        autoplay="{{item.autoplay}}" controls="{{true}}" object-fit="contain"
+        show-center-play-btn="{{true}}" show-fullscreen-btn="{{true}}" enable-progress-gesture="{{true}}"
+        bindplay="onPlay" bindpause="onPause" bindtimeupdate="onTimeUpdate" bindended="onEnded" binderror="onVideoError"/>
+      <view wx:if="{{mediaError}}" class="message stage-message">
+        <view class="message-title">这集暂时无法播放</view>
+        <view class="message-detail">请检查网络，或切换到其他剧集</view>
+        <button class="action" bindtap="retry" hover-class="pressed">重新播放本集</button>
+      </view>
+      <view wx:elif="{{ended}}" class="message stage-message">
+        <view class="finish-mark"><view></view><view></view><view></view></view>
+        <view class="message-title">全剧已看完</view>
+        <button class="action" bindtap="replay" hover-class="pressed"><view class="play-mark"></view>从头再看</button>
+        <button class="return" bindtap="home" hover-class="pressed">返回剧场</button>
+      </view>
+    </view>
+    <view class="shelf">
+      <view class="label ellipsis">{{label}}</view>
+      <view class="actions">
+        <button class="select" bindtap="toggleList" hover-class="pressed">
+          <view class="grid-icon"><view></view><view></view><view></view><view></view></view>
+          <text>{{expanded ? '收起' : '选集'}}</text>
+          <text class="count">共 {{numbers.length}} 集</text>
+          <view class="caret {{expanded ? 'down' : ''}}"></view>
+        </button>
+        <button wx:if="{{index + 1 < numbers.length}}" class="next" bindtap="next" hover-class="pressed">下一集<view class="skip"></view></button>
+        <text wx:else class="last muted">已是最后一集</text>
+      </view>
+      <scroll-view wx:if="{{expanded}}" scroll-y="{{true}}" class="episode-list" scroll-into-view="{{anchor}}">
+        <view class="episodes">
+          <view wx:for="{{numbers}}" wx:for-index="episodeIndex" wx:key="*this" class="number-box" id="episode{{episodeIndex}}">
+            <button class="number {{episodeIndex === index ? 'playing' : ''}}" hover-class="pressed"
+              bindtap="choose" data-index="{{episodeIndex}}" aria-label="第 {{item}} 集">{{item}}</button>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+</view>

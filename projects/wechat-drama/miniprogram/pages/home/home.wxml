@@ -1,0 +1,111 @@
+<view class="header" style="padding-top: {{nav.status}}px; padding-right: {{nav.right}}px;">
+  <view class="bar" style="height: {{nav.height}}px;">
+    <block wx:if="{{mode === 'home'}}">
+      <view class="brand">
+        <image class="emblem" src="/logo.png" mode="aspectFit"/>
+        <text>帧光剧场</text>
+      </view>
+      <view class="tools">
+        <button class="tool" aria-label="搜索短剧" hover-class="pressed" bindtap="setMode" data-mode="search"><view class="lens"></view></button>
+        <button class="tool" aria-label="观看记录" hover-class="pressed" bindtap="setMode" data-mode="history"><view class="clock"></view></button>
+      </view>
+    </block>
+    <block wx:else>
+      <button class="back" aria-label="返回剧场" data-mode="home" bindtap="setMode" hover-class="pressed"><view class="back-icon"></view></button>
+      <text wx:if="{{mode === 'history'}}" class="bar-title">观看记录</text>
+      <view wx:else class="search">
+        <view class="lens"></view>
+        <input placeholder="搜索剧名或类型" placeholder-class="muted" value="{{query}}" focus="{{true}}" maxlength="60" bindinput="search" confirm-type="search"/>
+      </view>
+    </block>
+  </view>
+</view>
+<view style="height: {{nav.status + nav.height}}px;"></view>
+<view class="message" wx:if="{{loading}}">
+  <view class="spinner"></view>
+  <text class="message-detail">正在加载剧目</text>
+</view>
+<view class="message" wx:elif="{{error}}">
+  <text class="message-title">暂时无法打开剧场</text>
+  <text class="message-detail">{{error}}</text>
+  <button class="action" hover-class="pressed" bindtap="load">重新加载</button>
+</view>
+<view wx:elif="{{mode === 'history'}}" class="history">
+  <block wx:if="{{recent.length}}">
+    <view class="section-heading">
+      <text class="muted">本机记录 · {{recent.length}} 部</text>
+      <button class="muted clear" hover-class="pressed" bindtap="clearHistory">清空记录</button>
+    </view>
+    <view wx:for="{{recent}}" wx:key="id" class="recent-row" data-id="{{item.id}}" bindtap="play" hover-class="pressed">
+      <image class="thumb" src="{{item.cover}}" mode="aspectFill"/>
+      <view class="history-copy">
+        <view class="ellipsis title">{{item.title}}</view>
+        <view class="muted history-label">{{item.label}}</view>
+        <view class="track"><view class="progress" style="width: {{item.progress}}%;"></view></view>
+      </view>
+      <view class="resume"><view class="play-mark"></view>{{item.action}}</view>
+    </view>
+  </block>
+  <view wx:else class="message">
+    <text class="message-title">还没有观看记录</text>
+    <text class="message-detail">播放过的短剧会出现在这里</text>
+    <button class="action" hover-class="pressed" bindtap="setMode" data-mode="home">去看短剧</button>
+  </view>
+</view>
+<view wx:elif="{{!featured.length}}" class="message">
+  <text class="message-title">暂无短剧</text>
+  <text class="message-detail">新剧上架后就能在这里观看</text>
+  <button class="action" hover-class="pressed" bindtap="load">刷新</button>
+</view>
+<view wx:else class="library">
+  <block wx:if="{{mode === 'home'}}">
+    <view class="hero">
+      <swiper current="{{current}}" autoplay="{{visible && featured.length > 1}}" circular="{{featured.length > 1}}" interval="6200" duration="420" bindchange="changeSlide">
+        <swiper-item wx:for="{{featured}}" wx:key="id">
+          <view class="slide" bindtap="play" data-id="{{item.id}}">
+            <image wx:if="{{item.cover}}" class="hero-image" src="{{item.cover}}" mode="aspectFill"/>
+            <view class="shade"></view>
+            <view class="hero-copy">
+              <view class="meta"><text class="accent">精选</text><text wx:if="{{item.category}}"> · {{item.category}}</text> · 共 {{item.episodeCount}} 集</view>
+              <view class="hero-title ellipsis">{{item.title}}</view>
+              <view class="intro">{{item.description}}</view>
+              <view class="action"><view class="play-mark"></view>立即播放</view>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view wx:if="{{featured.length > 1}}" class="dots">
+        <view wx:for="{{featured}}" wx:key="id" class="dot-hit" bindtap="goToSlide" data-index="{{index}}">
+          <view class="dot {{index === current ? 'is-current' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{recent.length}}" class="continue" hover-class="pressed" data-id="{{recent[0].id}}" bindtap="play">
+      <image class="mini-thumb" src="{{recent[0].cover}}" mode="aspectFill"/>
+      <view class="continue-name ellipsis">{{recent[0].title}}</view>
+      <text class="continue-label muted">{{recent[0].label}}</text>
+      <view class="resume"><view class="play-mark"></view>{{recent[0].action}}</view>
+    </view>
+    <scroll-view class="category-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view class="category-list">
+        <view class="category {{!category ? 'selected' : ''}}" data-value="" bindtap="selectCategory">全部</view>
+        <view wx:for="{{categories}}" wx:key="*this" class="category {{category === item ? 'selected' : ''}}" data-value="{{item}}" bindtap="selectCategory">{{item}}</view>
+      </view>
+    </scroll-view>
+  </block>
+  <view wx:else class="result-heading">{{query ? '搜索结果' : '全部短剧'}}<text class="muted"> {{items.length}} 部</text></view>
+  <view class="grid" wx:if="{{items.length}}">
+    <view class="card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="play" hover-class="pressed">
+      <view class="poster">
+        <view class="placeholder">{{item.title}}</view>
+        <image wx:if="{{item.cover}}" src="{{item.cover}}" lazy-load="{{true}}" mode="aspectFill"/>
+        <view class="poster-meta">共 {{item.episodeCount}} 集</view>
+      </view>
+      <view class="title ellipsis">{{item.title}}</view>
+    </view>
+  </view>
+  <view wx:else class="message">
+    <text class="message-title">没找到相关短剧</text>
+    <text class="message-detail">试试其他剧名或类型</text>
+  </view>
+</view>

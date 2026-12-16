@@ -1,0 +1,15 @@
+{
+  "description": "帧光剧场 · 微信原生短剧小程序",
+  "projectname": "zhenguang-drama",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false,
+    "minifyWXSS": true,
+    "minifyWXML": true
+  }
+}

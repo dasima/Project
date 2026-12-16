@@ -16,6 +16,7 @@
 - [AI 无人直播系统](projects/ai-live-go/README.md) — 基于 Go 的直播播报工作台，包含 Web 管理后台和安卓客户端工程，支持客户与渠道开户、算力分配、播报统计、大模型生成话术和语音合成。
 - [俄罗斯独立站](projects/russia-store/README.md) — 基于 WooCommerce 的商城对接插件，支持旧站支付和物流、马帮 ERP 库存与订单同步，以及独立切换支付和物流渠道。
 - [剧查查 · 微信小程序短剧版权预查](projects/drama-check/README.md) — 提审前按剧名、别名或剧情简介检索本机剧库，批量核对历史反馈，并可导入本账号的微信审核备注。
+- [帧光剧场](projects/wechat-drama/README.md) — 微信原生短剧小程序，支持搜索、选集、自动连播和断点续播，配套 Node.js 与 SQLite 管理后台，可批量上传视频、调整集序和上下架短剧。
 
 集运系统的启动入口：
 
