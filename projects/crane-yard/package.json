@@ -1,0 +1,15 @@
+{
+  "name": "crane-yard",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "抓斗天车自动化系统 · 料场数字孪生本地仿真",
+  "engines": {
+    "node": ">=24.4.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "backup": "node lib/backup.mjs backup"
+  }
+}

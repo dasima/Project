@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1422"><title>料场总览 · 抓斗天车自动化系统</title>
+<link rel="icon" type="image/svg+xml" href="/brand.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/report.css">
+</head><body>
+<header class="topbar">
+  <a href="#home" class="brand" aria-label="返回料场总览"><img src="/brand.svg" alt="">料场数字孪生系统</a>
+  <nav id="nav" aria-label="系统导航"></nav>
+  <div class="tools"><span id="online" class="connect"></span><time id="clock"></time><button id="profile" data-act="profile" class="plain" title="切换仿真角色和查看日志"></button></div>
+</header>
+<div id="notice" hidden></div>
+<main id="main"><div class="loading">正在连接本地仿真服务…</div></main>
+<footer id="footer">抓斗天车自动化系统　/　仿真环境，未连接现场设备</footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body></html>
