@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chy-admin
+  labels: {app.kubernetes.io/name: chy-admin, app.kubernetes.io/part-of: chy}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: chy-admin}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: chy-admin, app.kubernetes.io/part-of: chy}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "9090"
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app.kubernetes.io/name: chy-admin}
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app.kubernetes.io/name: chy-admin}
+      containers:
+        - name: chy
+          image: chy-gateway:local
+          args: [admin]
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: metrics, containerPort: 9090}
+          resources:
+            requests: {cpu: 150m, memory: 192Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          envFrom:
+            - secretRef: {name: chy-db-admin}
+            - secretRef: {name: chy-auth}
+            - secretRef: {name: chy-oidc}
+          env:
+            - {name: CHY_DEV, value: "false"}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chy-admin
+  labels: {app.kubernetes.io/name: chy-admin, app.kubernetes.io/part-of: chy}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: chy-admin}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+    - {name: metrics, port: 9090, targetPort: metrics}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: chy-admin
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: chy-admin}

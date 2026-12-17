@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: chy
+resources:
+  - ../network
+  - api.yaml
+  - admin.yaml
+  - finance.yaml
+  - worker.yaml
+  - scaling.yaml
+patches:
+  - target:
+      kind: Deployment
+    path: pod-defaults.yaml

@@ -19,6 +19,7 @@
 - [帧光剧场](projects/wechat-drama/README.md) — 微信原生短剧小程序，支持搜索、选集、自动连播和断点续播，配套 Node.js 与 SQLite 管理后台，可批量上传视频、调整集序和上下架短剧。
 - [抓斗天车自动化系统](projects/crane-yard/README.md) — 基于 Node.js 和 SQLite 的料场数字孪生仿真系统，支持三维料场与历史回放、双天车调度、设备监控、库存记账、报警处置和统计报表。
 - [素叶拍卖微信小程序](projects/suye-auction/README.md) — 和田玉限时拍卖本地演示，包含原生微信小程序、买家网页、运营后台和 Node.js / SQLite 服务，支持实时与代理出价、延时结拍、保证金管理和送拍结算。
+- [chy 多模型聊天与 API 网关](projects/chy-gateway/README.md) — 基于 Go、PostgreSQL 和 Redis 的多模型聊天与开发者 API 平台，支持在同一会话中切换 GPT、Claude、DeepSeek、通义千问、MiniMax 和 Grok，按用量计费，并提供 Prometheus 监控和 Kubernetes 部署配置。
 
 集运系统的启动入口：
 

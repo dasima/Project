@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="chy-session" content="__SESSION__">
+<title>chy · 新对话</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236251d9'/%3E%3Cpath fill='none' stroke='white' stroke-width='4' d='M23 10a9 9 0 1 0 0 12'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="verify.css">
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<div id="shell">
+<aside id="sidebar">
+<a class="wordmark" href="#chat" aria-label="chy 首页">
+<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="chy" x1=".05" x2=".85" y1="0" y2="1"><stop stop-color="#9985ff"/><stop offset="1" stop-color="#5142dc"/></linearGradient></defs><g fill="none" stroke="url(#chy)" stroke-linecap="round" stroke-width="7"><path d="M32 11 22 5q-2-1-4 0L7 11q-2 1-2 4v10q0 3 2 4l11 6q2 1 4 0l10-6"/><path d="m29 20-8 5q-5 3-5-3v-5l7-4"/></g></svg><b>chy</b><span>开发者平台</span></a>
+<nav id="nav"></nav>
+<div id="chatSide"></div>
+<div class="sidefoot">
+<button id="wallet" data-nav="billing"></button>
+<button class="workspace" data-action="connection"><div class="avatar">C</div><span><b id="project">本地项目</b><small id="workspaceMode">Developer</small></span><span class="expand"></span></button>
+</div>
+</aside>
+<div id="overlay"></div>
+<div id="body">
+<header><div class="row"><button id="toggle" class="icon-btn" aria-label="切换侧边栏"></button><span class="crumb">控制台</span><span class="crumb" id="chev"></span><strong id="current">模型广场</strong></div>
+<div class="row header-right"><button id="environment" data-action="connection"></button><span class="vline"></span><button class="link" data-nav="docs" id="help">接入文档</button></div></header>
+<main id="root"><p class="muted">正在加载模型目录…</p></main>
+</div>
+</div>
+<dialog id="dialog"></dialog><div role="status" id="toast"></div>
+<script src="art.js"></script>
+<script src="verify.js"></script>
+<script src="chat-markdown.js"></script>
+<script src="chat-transport.js"></script>
+<script src="chat.js"></script>
+<script src="app.js"></script>
+</body></html>

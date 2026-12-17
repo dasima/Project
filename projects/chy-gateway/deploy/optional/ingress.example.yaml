@@ -1,0 +1,28 @@
+# Template only. Before enabling, configure the trusted edge to strip all
+# inbound X-Chy-Region values and set the verified end-user region or deny.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chy-api
+  namespace: chy
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "200"
+    nginx.ingress.kubernetes.io/proxy-next-upstream: "off"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [api.chy.example]
+      secretName: chy-public-tls
+  rules:
+    - host: api.chy.example
+      http:
+        paths:
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: chy-api
+                port: {name: http}

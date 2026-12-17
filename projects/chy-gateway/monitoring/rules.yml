@@ -1,0 +1,71 @@
+groups:
+  - name: chy.availability
+    interval: 15s
+    rules:
+      - alert: ChyServiceUnavailable
+        expr: |
+          (max by (chy_service) (up{chy_service=~"chy-(api|admin|finance|worker)"}) == 0)
+          or absent(up{chy_service="chy-api"})
+          or absent(up{chy_service="chy-admin"})
+          or absent(up{chy_service="chy-finance"})
+          or absent(up{chy_service="chy-worker"})
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ $labels.chy_service }} 没有可用的采集目标'
+      - alert: ChyHTTPErrorRatio
+        expr: |
+          (sum by (route, method) (rate(chy_http_requests_total{status=~"5.."}[5m]))
+           / sum by (route, method) (rate(chy_http_requests_total[5m])) > 0.05)
+          and sum by (route, method) (increase(chy_http_requests_total[5m])) >= 50
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: '{{ $labels.method }} {{ $labels.route }} 的 5xx 比例超过 5%'
+      - alert: ChyUpstreamFailures
+        expr: |
+          (sum by (provider, model) (rate(chy_provider_calls_total{result=~"error|unknown|rejected"}[5m]))
+           / sum by (provider, model) (rate(chy_provider_calls_total[5m])) > 0.1)
+          and sum by (provider, model) (increase(chy_provider_calls_total[5m])) >= 20
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: '{{ $labels.provider }} 的 {{ $labels.model }} 异常调用占比超过 10%'
+      - alert: ChySlowFirstOutput
+        expr: |
+          (histogram_quantile(0.95, sum by (provider, model, le)
+            (rate(chy_provider_first_output_seconds_bucket[5m]))) > 10)
+          and sum by (provider, model) (increase(chy_provider_first_output_seconds_count[5m])) >= 20
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: '{{ $labels.provider }} 的 {{ $labels.model }} 首次输出 P95 超过 10 秒'
+  - name: chy.settlement
+    interval: 15s
+    rules:
+      - alert: ChyQueueSnapshotStale
+        expr: |
+          (time() - max(chy_queue_last_success_timestamp_seconds) > 60)
+          or absent(chy_queue_last_success_timestamp_seconds)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: '所有 worker 的队列采集均已过期或缺失'
+      - alert: ChySettlementBacklog
+        expr: max(chy_outbox_oldest_seconds) > 120
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: '最老的未完成结算任务已超过 2 分钟'
+      - alert: ChySettlementDead
+        expr: max(chy_outbox_events{status="dead"}) > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '存在无法自动结算的死信，请核查资金流水'
+      - alert: ChyManualReview
+        expr: max(chy_requests_in_review) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: '存在待人工复核的请求，请核对用量与预留金额'

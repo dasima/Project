@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: chy-sync-
+  namespace: chy
+  labels: {app.kubernetes.io/part-of: chy, app.kubernetes.io/name: chy-sync}
+spec:
+  ttlSecondsAfterFinished: 86400
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels: {app.kubernetes.io/part-of: chy, app.kubernetes.io/name: chy-sync}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: chy
+          image: chy-gateway:local
+          args: [sync]
+          envFrom:
+            - secretRef: {name: chy-db-sync}
+          env:
+            - {name: CHY_DEV, value: "false"}
+            - {name: CHY_CONFIG, value: /etc/chy/accounts.json}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - {name: settings, mountPath: /etc/chy, readOnly: true}
+      volumes:
+        - name: settings
+          configMap: {name: chy-accounts}

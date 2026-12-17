@@ -1,0 +1,3893 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "chy 纯 API 模式接口合同",
+    "version": "1.2.0",
+    "description": "文本推理、项目控制台与内部财务接口的参考设计。域名、凭证、模型、价格和用量全部为模拟示例。各路径指定自己的服务器，财务接口不得发布到公网。未显式允许的请求字段一律拒绝，所有时间使用带时区的 RFC 3339，人民币金额使用整数微元。 示例项目零余额开户，确认入账 100 元，预留 40,000 微元，实扣 25,000 微元，最终余额 99,975,000 微元。JSON 与 SSE 是同一用量场景的两种展示方式，示例中的 Token 数为合成账务数据。所有对外数字应在接口声明范围内。计价、累计入账及报表聚合先用宽精度整数计算，返回前检查范围，不允许静默截断或浮点取整。"
+  },
+  "servers": [
+    {
+      "url": "https://api.chy.example",
+      "description": "示例推理域名。管理和财务路径各自覆盖此地址。"
+    }
+  ],
+  "tags": [
+    {
+      "name": "项目 API",
+      "description": "客户应用后端使用项目密钥。"
+    },
+    {
+      "name": "管理 API",
+      "description": "控制台使用 OIDC ID Token。当前租户取自已验证的身份上下文，查询前核验成员身份。"
+    },
+    {
+      "name": "财务内网",
+      "description": "限制在独立的内网监听端口，仅接受双重认证。"
+    }
+  ],
+  "paths": {
+    "/v1/chat/completions": {
+      "servers": [
+        {
+          "url": "https://api.chy.example"
+        }
+      ],
+      "post": {
+        "operationId": "createCompletion",
+        "tags": [
+          "项目 API"
+        ],
+        "summary": "生成一条文本回复",
+        "description": "项目内按幂等键去重，绑定规范化请求摘要。受理后同键同体和同键异体均返回 409，不重放生成内容。初次 JSON 响应的 id 与 X-Request-Id 一致。流式首帧后不得透明重试或切换模型。 同一业务意图保留同一个键，规范化请求时显式补齐 stream=false 和 n=1 的默认值，保留消息顺序与正文。已发送增量后不得重放。",
+        "security": [
+          {
+            "ProjectKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              },
+              "example": {
+                "model": "chy-text-1",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "将以下文字整理成会议纪要。"
+                  }
+                ],
+                "max_tokens": 1000,
+                "stream": false,
+                "n": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "非流式返回 JSON。流式成功时最后一个 JSON 帧仅含用量及空 choices，随后发送 [DONE]。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completion"
+                },
+                "example": {
+                  "id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                  "object": "chat.completion",
+                  "model": "chy-text-1",
+                  "choices": [
+                    {
+                      "index": 0,
+                      "message": {
+                        "role": "assistant",
+                        "content": "会议纪要已按议题整理。"
+                      },
+                      "finish_reason": "stop"
+                    }
+                  ],
+                  "usage": {
+                    "prompt_tokens": 1000,
+                    "completion_tokens": 500,
+                    "total_tokens": 1500
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "UTF-8 SSE。每个 data 帧以空行分隔。响应头发送后遇错时，用 event: error 和一行 data: 错误 JSON 结束流，不发送 [DONE]。通过请求状态接口确认结算结果。 成功时先发送 finish_reason 为 stop、length 或 content_filter 的结束选择帧，随后发送 choices 为空数组的用量帧，再发送 [DONE]。若缺少供应商可信用量，按异常流关闭并转 review，禁止将缺失的计量字段解释为零。"
+                },
+                "example": "data: {\"id\":\"68f68650-2ad9-4bba-9f0d-35ac64e9983c\",\"object\":\"chat.completion.chunk\",\"model\":\"chy-text-1\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"会议纪要\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"68f68650-2ad9-4bba-9f0d-35ac64e9983c\",\"object\":\"chat.completion.chunk\",\"model\":\"chy-text-1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"已按议题整理。\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"68f68650-2ad9-4bba-9f0d-35ac64e9983c\",\"object\":\"chat.completion.chunk\",\"model\":\"chy-text-1\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"68f68650-2ad9-4bba-9f0d-35ac64e9983c\",\"object\":\"chat.completion.chunk\",\"model\":\"chy-text-1\",\"choices\":[],\"usage\":{\"prompt_tokens\":1000,\"completion_tokens\":500,\"total_tokens\":1500}}\n\ndata: [DONE]\n\n",
+                "x-frame-schemas": {
+                  "delta": {
+                    "$ref": "#/components/schemas/TextChunk"
+                  },
+                  "usage": {
+                    "$ref": "#/components/schemas/UsageChunk"
+                  },
+                  "error": {
+                    "$ref": "#/components/schemas/Error"
+                  }
+                },
+                "x-error-example": "event: error\ndata: {\"error\":{\"code\":\"upstream_timeout\",\"message\":\"流式响应中断，请查询请求状态。\",\"request_id\":\"68f68650-2ad9-4bba-9f0d-35ac64e9983c\",\"retryable\":false}}\n\n"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/NoFunds"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "不重复调用，也不重复计费。两个错误的 error.request_id 均指向项目下的原请求。",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "example": "b4b57344-fdd8-4d34-84dc-c030a3091c73",
+                "description": "发生冲突的本次 HTTP 调用编号。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "duplicate": {
+                    "summary": "同参重复",
+                    "value": {
+                      "error": {
+                        "code": "duplicate_request",
+                        "message": "已受理该请求，请查询原请求状态。",
+                        "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "conflict": {
+                    "summary": "异参冲突",
+                    "value": {
+                      "error": {
+                        "code": "idempotency_conflict",
+                        "message": "该键已绑定不同的请求内容。",
+                        "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                        "retryable": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/Large"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        }
+      }
+    },
+    "/v1/messages": {
+      "servers": [
+        {
+          "url": "https://api.chy.example"
+        }
+      ],
+      "post": {
+        "operationId": "createMessage",
+        "tags": [
+          "项目 API"
+        ],
+        "summary": "使用 Messages 协议生成文本或请求客户端工具",
+        "description": "适用于 Anthropic 路由或开发环境 mock。可用 x-api-key 或 Bearer 项目密钥，两个值冲突时拒绝。仅支持文本与客户端工具。客户端自行验证与执行工具，再将 tool_result 放入下一轮 user 消息。每一轮独立计费。开启流式后不要自动重放中断的请求。",
+        "security": [
+          {
+            "NativeProjectKey": []
+          },
+          {
+            "ProjectKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/NativeIdem"
+          },
+          {
+            "$ref": "#/components/parameters/AnthropicVersion"
+          },
+          {
+            "$ref": "#/components/parameters/AnthropicBeta"
+          },
+          {
+            "$ref": "#/components/parameters/NativeBetaQuery"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeMessageRequest"
+              },
+              "example": {
+                "model": "chy-claude",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "今天一食堂的菜单是什么？"
+                  }
+                ],
+                "tools": [
+                  {
+                    "name": "get_menu",
+                    "description": "由客户端查询指定食堂的菜单。",
+                    "input_schema": {
+                      "type": "object",
+                      "properties": {
+                        "canteen": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canteen"
+                      ]
+                    }
+                  }
+                ],
+                "max_tokens": 128,
+                "stream": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回原生消息对象或 SSE。追踪用 X-Request-Id。响应体里的消息 ID 由供应商生成。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeReply"
+                },
+                "example": {
+                  "id": "msg_demo",
+                  "type": "message",
+                  "model": "chy-claude",
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "tool_use",
+                      "id": "toolu_demo",
+                      "name": "get_menu",
+                      "input": {
+                        "canteen": "一食堂"
+                      }
+                    }
+                  ],
+                  "stop_reason": "tool_use",
+                  "stop_sequence": null,
+                  "usage": {
+                    "input_tokens": 93,
+                    "output_tokens": 22
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "事件格式为 event 和 data 两行后追加空行。按 index 拼接工具参数的 partial_json，直到 content_block_stop 才解析 JSON。message_delta 的 output_tokens 为累计值。收到 message_stop 后流式生成完成，中途遇错或连接断开时不可假定已经成功。"
+                },
+                "example": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_demo\",\"type\":\"message\",\"model\":\"chy-claude\",\"role\":\"assistant\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":93,\"output_tokens\":1}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_demo\",\"name\":\"get_menu\",\"input\":{}}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"canteen\\\":\\\"一食堂\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null},\"usage\":{\"output_tokens\":22}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+              }
+            }
+          },
+          "400": {
+            "description": "请求格式、参数、幂等键或模型上下文长度不符合要求。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                },
+                "example": {
+                  "type": "error",
+                  "error": {
+                    "type": "invalid_request_error",
+                    "message": "参数格式或模型能力不符合要求。"
+                  },
+                  "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "凭证无效、过期或已撤销。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Bearer"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "项目可用余额不足以预留本次调用费用。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色、项目、模型或服务地区未获授权。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "请求已受理或幂等键被占用。请确认原请求状态，避免重复调用。",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "example": "b4b57344-fdd8-4d34-84dc-c030a3091c73",
+                "description": "发生冲突的本次 HTTP 调用编号。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过入口允许的大小。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "当前供应商与模型组内的项目额度或共享额度已满，按 Retry-After 退避。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Delay"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务异常，使用关联编号查询处理状态。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖故障或没有获准且健康的路由。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "上游超时，结果可能不确定。请先查询原请求状态。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/messages/count_tokens": {
+      "servers": [
+        {
+          "url": "https://api.chy.example"
+        }
+      ],
+      "post": {
+        "operationId": "countMessageTokens",
+        "tags": [
+          "项目 API"
+        ],
+        "summary": "估算 Messages 输入 Token 数",
+        "description": "适用于 Anthropic 路由或开发环境 mock。可用 x-api-key 或 Bearer 项目密钥，两个值冲突时拒绝。仅支持文本与客户端工具。与实际结算用量可能不同。",
+        "security": [
+          {
+            "NativeProjectKey": []
+          },
+          {
+            "ProjectKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/NativeIdem"
+          },
+          {
+            "$ref": "#/components/parameters/AnthropicVersion"
+          },
+          {
+            "$ref": "#/components/parameters/AnthropicBeta"
+          },
+          {
+            "$ref": "#/components/parameters/NativeBetaQuery"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeCountRequest"
+              },
+              "example": {
+                "model": "chy-claude",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "今天一食堂的菜单是什么？"
+                  }
+                ],
+                "tools": [
+                  {
+                    "name": "get_menu",
+                    "description": "由客户端查询指定食堂的菜单。",
+                    "input_schema": {
+                      "type": "object",
+                      "properties": {
+                        "canteen": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canteen"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回输入 Token 估计值，不生成回复，不扣项目余额。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeCountReply"
+                },
+                "example": {
+                  "input_tokens": 93
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求格式、参数、幂等键或模型上下文长度不符合要求。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                },
+                "example": {
+                  "type": "error",
+                  "error": {
+                    "type": "invalid_request_error",
+                    "message": "参数格式或模型能力不符合要求。"
+                  },
+                  "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "凭证无效、过期或已撤销。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Bearer"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色、项目、模型或服务地区未获授权。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过入口允许的大小。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "计数请求的项目额度或该供应商与模型组的共享额度已满，按 Retry-After 退避。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Delay"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务异常，使用关联编号查询处理状态。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖故障或没有获准且健康的路由。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "上游超时，结果可能不确定。请先查询原请求状态。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/models": {
+      "servers": [
+        {
+          "url": "https://api.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "listModels",
+        "tags": [
+          "项目 API"
+        ],
+        "summary": "查询可用模型与销售价格",
+        "description": "按服务范围、项目授权及已生效的价格版本筛选。禁止把上游地址或密钥返回给调用方。",
+        "security": [
+          {
+            "ProjectKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "当前项目可用的文本模型。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Models"
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "chy-text-1",
+                      "object": "model",
+                      "context_limit": 8192,
+                      "max_output_tokens": 2048,
+                      "currency": "CNY",
+                      "input_per_million_micro": 10000000,
+                      "output_per_million_micro": 30000000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/requests/{request_id}": {
+      "servers": [
+        {
+          "url": "https://api.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "getRequest",
+        "tags": [
+          "项目 API"
+        ],
+        "summary": "查询推理与结算状态",
+        "description": "仅返回当前项目的请求元数据，不回传原始提示词或生成文本。",
+        "security": [
+          {
+            "ProjectKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Request"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "受理后的状态快照，调用结束与完成结算可以存在时间差。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatus"
+                },
+                "example": {
+                  "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                  "status": "succeeded",
+                  "settlement_status": "settled",
+                  "model": "chy-text-1",
+                  "usage": {
+                    "prompt_tokens": 1000,
+                    "completion_tokens": 500,
+                    "total_tokens": 1500
+                  },
+                  "reserved_micro": 40000,
+                  "charged_micro": 25000
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/balance": {
+      "servers": [
+        {
+          "url": "https://api.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "getBalance",
+        "tags": [
+          "项目 API"
+        ],
+        "summary": "查询项目余额",
+        "description": "使用当前密钥确定项目。金额采用人民币微元整数。",
+        "security": [
+          {
+            "ProjectKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "同一快照读取钱包。示例为结算后状态。调用前已入账 100,000,000 微元，受理时冻结 40,000，可用 99,960,000。实扣 25,000 后全部解除冻结，余额与可用额同为 99,975,000。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "currency": "CNY",
+                  "balance_micro": 99975000,
+                  "held_micro": 0,
+                  "available_micro": 99975000
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/v1/projects": {
+      "servers": [
+        {
+          "url": "https://console.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "listProjects",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "列出当前租户项目",
+        "description": "按已验证的租户上下文与成员权限筛选。按创建时间和项目编号倒序。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "项目列表。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPage"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                      "tenant_id": "62a30748-7f01-41b1-9040-f9f097171e3a",
+                      "name": "会议助手",
+                      "status": "active",
+                      "created_at": "2026-12-15T08:00:00Z"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "创建项目",
+        "description": "要求租户成员为 active，账户角色为 owner 或 admin。创建项目、零余额钱包和幂等记录在同一事务提交。幂等范围为租户、操作人、操作与幂等键。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProject"
+              },
+              "example": {
+                "name": "会议助手"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "同键同参，返回原项目。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "tenant_id": "62a30748-7f01-41b1-9040-f9f097171e3a",
+                  "name": "会议助手",
+                  "status": "active",
+                  "created_at": "2026-12-15T08:00:00Z"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "创建成功。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "tenant_id": "62a30748-7f01-41b1-9040-f9f097171e3a",
+                  "name": "会议助手",
+                  "status": "active",
+                  "created_at": "2026-12-15T08:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/v1/projects/{project_id}": {
+      "servers": [
+        {
+          "url": "https://console.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "getProject",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "查询项目详情",
+        "description": "仅限当前租户内对成员可见的项目。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Project"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "项目元数据。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "tenant_id": "62a30748-7f01-41b1-9040-f9f097171e3a",
+                  "name": "会议助手",
+                  "status": "active",
+                  "created_at": "2026-12-15T08:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/v1/projects/{project_id}/keys": {
+      "servers": [
+        {
+          "url": "https://console.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "listKeys",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "列出项目密钥元数据",
+        "description": "允许 owner、admin 和 developer。返回前缀与状态。密钥明文和摘要均不经此接口返回。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Project"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "密钥列表。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyPage"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "key_id": "737e4353-79d9-4aa6-9bb8-8ff58d520fc0",
+                      "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                      "name": "会议服务生产环境",
+                      "prefix": "chy_demo_01",
+                      "status": "active",
+                      "expires_at": null,
+                      "created_at": "2026-12-15T08:02:00Z"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "issueKey",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "签发项目密钥",
+        "description": "要求租户成员为 active，账户角色为 owner 或 admin。同一项目、操作人和幂等键仅签发一次。若未收到首次响应，应核对项目密钥列表并撤销该密钥，使用新键重新签发。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Project"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKey"
+              },
+              "example": {
+                "name": "会议服务生产环境"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "仅此响应可见密钥，示例为无效占位符。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewKey"
+                },
+                "example": {
+                  "key_id": "737e4353-79d9-4aa6-9bb8-8ff58d520fc0",
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "name": "会议服务生产环境",
+                  "prefix": "chy_demo_01",
+                  "status": "active",
+                  "expires_at": null,
+                  "created_at": "2026-12-15T08:02:00Z",
+                  "secret": "chy_demo_01_REDACTED_EXAMPLE_ONLY"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "409": {
+            "description": "重复签发时禁止再次返回明文。",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "example": "05bd8dcd-d996-49e2-8859-f79356a1348e",
+                "description": "发生冲突的本次 HTTP 调用编号。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "duplicate": {
+                    "summary": "同参重复",
+                    "value": {
+                      "error": {
+                        "code": "key_already_issued",
+                        "message": "密钥已签发，请核对项目密钥列表。",
+                        "request_id": "05bd8dcd-d996-49e2-8859-f79356a1348e",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "conflict": {
+                    "summary": "异参冲突",
+                    "value": {
+                      "error": {
+                        "code": "idempotency_conflict",
+                        "message": "该键已绑定不同的请求内容。",
+                        "request_id": "05bd8dcd-d996-49e2-8859-f79356a1348e",
+                        "retryable": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/v1/projects/{project_id}/keys/{key_id}": {
+      "servers": [
+        {
+          "url": "https://console.chy.example"
+        }
+      ],
+      "delete": {
+        "operationId": "revokeKey",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "撤销项目密钥",
+        "description": "要求租户成员为 active，账户角色为 owner 或 admin。对已撤销密钥重复操作仍返回 204。写入撤销时间和审计事件，后续鉴权拒绝该密钥。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Project"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "密钥已撤销，不含响应正文。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/v1/projects/{project_id}/usage": {
+      "servers": [
+        {
+          "url": "https://console.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "getProjectUsage",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "查询项目用量",
+        "description": "允许 owner、admin、billing。统计区间为 [from, to)，时间采用 RFC 3339。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Project"
+          },
+          {
+            "$ref": "#/components/parameters/From"
+          },
+          {
+            "$ref": "#/components/parameters/To"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "调用、用量和消费统计。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSummary"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "from": "2026-12-01T00:00:00Z",
+                  "to": "2026-12-16T00:00:00Z",
+                  "request_count": 1,
+                  "settled_count": 1,
+                  "usage": {
+                    "prompt_tokens": 1000,
+                    "completion_tokens": 500,
+                    "total_tokens": 1500
+                  },
+                  "charged_micro": 25000,
+                  "currency": "CNY"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/v1/projects/{project_id}/ledger": {
+      "servers": [
+        {
+          "url": "https://console.chy.example"
+        }
+      ],
+      "get": {
+        "operationId": "getProjectLedger",
+        "tags": [
+          "管理 API"
+        ],
+        "summary": "查询项目资金流水",
+        "description": "允许 owner、admin、billing。按记账时间 [from, to) 筛选，按 created_at 和 ledger_id 倒序。预留和释放不改变账面余额，不生成资金流水。",
+        "security": [
+          {
+            "AdminOIDC": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Project"
+          },
+          {
+            "$ref": "#/components/parameters/From"
+          },
+          {
+            "$ref": "#/components/parameters/To"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "按项目分页的已入账流水。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerPage"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "ledger_id": "ce412c38-8643-4356-b5c6-da7e9a241beb",
+                      "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                      "kind": "charge",
+                      "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                      "delta_micro": -25000,
+                      "currency": "CNY",
+                      "created_at": "2026-12-15T08:10:20Z"
+                    },
+                    {
+                      "ledger_id": "8cabaa77-3281-4270-95ef-4385bebb74ff",
+                      "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                      "kind": "credit",
+                      "request_id": null,
+                      "delta_micro": 100000000,
+                      "currency": "CNY",
+                      "created_at": "2026-12-15T08:05:00Z"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/credits": {
+      "servers": [
+        {
+          "url": "https://finance.chy.internal"
+        }
+      ],
+      "post": {
+        "operationId": "confirmCredit",
+        "tags": [
+          "财务内网"
+        ],
+        "summary": "确认已核验的财务入账",
+        "description": "仅用于财务内网的受信服务。验证 mTLS 客户端证书和固定 Bearer 服务令牌，核对原始到账凭证。external_ref 在所有项目全局唯一。项目、金额、币种和交易类型一致时返回原结果，任一不符返回 409。账本、钱包和审计在同一事务更新。禁止在公网发布。 检查余额加总后的安全整数范围，超过 9,007,199,254,740,991 微元时返回 400 并保持钱包和流水不变。",
+        "security": [
+          {
+            "FinanceMTLS": [],
+            "FinanceToken": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credit"
+              },
+              "example": {
+                "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                "external_ref": "fin_20261215_000003",
+                "currency": "CNY",
+                "amount_micro": 100000000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "相同凭证已入账，返回原流水。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditReceipt"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "external_ref": "fin_20261215_000003",
+                  "currency": "CNY",
+                  "amount_micro": 100000000,
+                  "ledger_id": "8cabaa77-3281-4270-95ef-4385bebb74ff",
+                  "created_at": "2026-12-15T08:05:00Z"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "已入账。",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/TraceId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditReceipt"
+                },
+                "example": {
+                  "project_id": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714",
+                  "external_ref": "fin_20261215_000003",
+                  "currency": "CNY",
+                  "amount_micro": 100000000,
+                  "ledger_id": "8cabaa77-3281-4270-95ef-4385bebb74ff",
+                  "created_at": "2026-12-15T08:05:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Missing"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/Rate"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "NativeProjectKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Messages 接口也可在此发送 chy 项目密钥。建议只使用一种鉴权方式。两个凭证冲突时拒绝访问。"
+      },
+      "ProjectKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "chy API Key",
+        "description": "项目级服务端密钥。服务端据此绑定租户与项目，不接受客户端指定项目或上游地址。"
+      },
+      "AdminOIDC": {
+        "type": "openIdConnect",
+        "openIdConnectUrl": "https://identity.chy.example/.well-known/openid-configuration",
+        "description": "控制台通过 Bearer 头发送 OIDC ID Token。服务端校验签名、签发者、受众和到期时间，再核实租户成员关系与角色。"
+      },
+      "FinanceMTLS": {
+        "type": "mutualTLS",
+        "description": "仅允许受信财务服务的客户端证书。"
+      },
+      "FinanceToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque service token",
+        "description": "内部财务专用的固定 Bearer 令牌。生产请求还须出示受信财务服务的 mTLS 客户端证书。令牌由密钥管理系统独立发放和轮换。"
+      }
+    },
+    "parameters": {
+      "NativeIdem": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "生成请求可携带幂等键。省略时每次调用使用新的编号，SDK 自动重试可能再次产生费用。计数请求不生成内容，无需依赖幂等键去重。",
+        "schema": {
+          "type": "string",
+          "description": "不含个人信息或请求正文。",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "example": "meeting-20261215-0001"
+      },
+      "AnthropicVersion": {
+        "name": "anthropic-version",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "const": "2023-06-01"
+        },
+        "description": "网关调用上游时固定使用 2023-06-01 版本。"
+      },
+      "AnthropicBeta": {
+        "name": "anthropic-beta",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^[A-Za-z0-9.,_ -]+$"
+        },
+        "description": "按客户端所需传入逗号分隔的功能标记，功能是否可用取决于模型授权与本接口能力。"
+      },
+      "NativeBetaQuery": {
+        "name": "beta",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean",
+          "const": true
+        },
+        "description": "兼容使用 ?beta=true 的原生客户端。具体功能以 anthropic-beta 头和供应商支持情况为准。"
+      },
+      "Project": {
+        "name": "project_id",
+        "in": "path",
+        "required": true,
+        "description": "项目必须属于当前租户且对调用者可见。",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "6c04e7eb-b2b9-4a3a-9875-6b51a0541714"
+      },
+      "Key": {
+        "name": "key_id",
+        "in": "path",
+        "required": true,
+        "description": "指定项目下的密钥编号。",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "737e4353-79d9-4aa6-9bb8-8ff58d520fc0"
+      },
+      "Request": {
+        "name": "request_id",
+        "in": "path",
+        "required": true,
+        "description": "已受理的逻辑请求编号。",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "68f68650-2ad9-4bba-9f0d-35ac64e9983c"
+      },
+      "Idem": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "每次有意发起的新操作使用一个新键。连接异常重试时原样保留，区分大小写。",
+        "schema": {
+          "type": "string",
+          "description": "不含个人信息或请求正文。",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "example": "meeting-20261215-0001"
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "description": "本页记录数上限。"
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "description": "服务端签名的不透明游标，绑定查询主体与筛选条件。"
+      },
+      "From": {
+        "name": "from",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": "起始时间，包含该时间点，采用带时区的 RFC 3339。",
+        "example": "2026-12-01T00:00:00Z"
+      },
+      "To": {
+        "name": "to",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": "结束时间，不含该时间点。应晚于 from，单次查询不超过 31 天。",
+        "example": "2026-12-16T00:00:00Z"
+      }
+    },
+    "headers": {
+      "TraceId": {
+        "required": true,
+        "description": "当前 HTTP 请求的关联编号。首个推理请求受理后也是其逻辑请求编号。原请求状态另查响应体中的 request_id。",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "68f68650-2ad9-4bba-9f0d-35ac64e9983c"
+      },
+      "Delay": {
+        "required": true,
+        "description": "再次尝试前至少等待的秒数。",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 5
+      },
+      "NoStore": {
+        "required": true,
+        "description": "响应包含一次性敏感信息，浏览器和代理均不得缓存。",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    },
+    "responses": {
+      "Invalid": {
+        "description": "请求格式、参数、幂等键或模型上下文长度不符合要求。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "invalid_request",
+                "message": "请求格式、参数、幂等键或模型上下文长度不符合要求。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "凭证无效、过期或已撤销。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          },
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "unauthorized",
+                "message": "凭证无效、过期或已撤销。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "NoFunds": {
+        "description": "项目可用余额不足以预留本次调用费用。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "insufficient_balance",
+                "message": "项目可用余额不足以预留本次调用费用。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "角色、项目、模型或服务地区未获授权。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "forbidden",
+                "message": "角色、项目、模型或服务地区未获授权。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Missing": {
+        "description": "资源不存在或不在当前授权范围内。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "not_found",
+                "message": "资源不存在或不在当前授权范围内。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "幂等键或外部凭证号已被其他参数使用。",
+        "headers": {
+          "X-Request-Id": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "10571cc3-6aef-4588-86a3-79c10fc22607",
+            "description": "发生冲突的本次 HTTP 调用编号。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "idempotency_conflict",
+                "message": "幂等键或外部凭证号已被其他参数使用。",
+                "request_id": "10571cc3-6aef-4588-86a3-79c10fc22607",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Rate": {
+        "description": "当前分组的请求速率或并发已达上限。生成按供应商和模型组隔离，查询使用独立的项目额度。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Delay"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "rate_limited",
+                "message": "请求频率或并发超过当前分组配额。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": true
+              }
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "依赖故障或没有获准且健康的路由。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "service_unavailable",
+                "message": "依赖故障或没有获准且健康的路由。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": true
+              }
+            }
+          }
+        }
+      },
+      "Timeout": {
+        "description": "上游超时，结果可能不确定。请先查询原请求状态。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "upstream_timeout",
+                "message": "上游超时，结果可能不确定。请先查询原请求状态。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Large": {
+        "description": "请求体超过入口允许的大小。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "payload_too_large",
+                "message": "请求体超过入口允许的大小。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Internal": {
+        "description": "服务异常，使用关联编号查询处理状态。",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/TraceId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "internal_error",
+                "message": "服务异常，使用关联编号查询处理状态。",
+                "request_id": "68f68650-2ad9-4bba-9f0d-35ac64e9983c",
+                "retryable": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "NativeCache": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ephemeral"
+          },
+          "ttl": {
+            "type": "string",
+            "enum": [
+              "5m",
+              "1h"
+            ]
+          }
+        }
+      },
+      "NativeText": {
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/NativeCache"
+          }
+        }
+      },
+      "NativeTool": {
+        "type": "object",
+        "required": [
+          "name",
+          "input_schema"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "custom"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "object"
+              }
+            }
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/NativeCache"
+          }
+        },
+        "description": "仅支持由客户端实现的工具。input_schema 为工具参数的 JSON Schema。禁止提交按服务计费的托管工具。"
+      },
+      "NativeToolUse": {
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "name",
+          "input"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "tool_use"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "object"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/NativeCache"
+          }
+        }
+      },
+      "NativeToolResult": {
+        "type": "object",
+        "required": [
+          "type",
+          "tool_use_id",
+          "content"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "tool_result"
+          },
+          "tool_use_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/NativeText"
+                }
+              }
+            ]
+          },
+          "is_error": {
+            "type": "boolean"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/NativeCache"
+          }
+        }
+      },
+      "NativeTurn": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "role",
+              "content"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "const": "user"
+              },
+              "content": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/NativeText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/NativeToolResult"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "role",
+              "content"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "const": "assistant"
+              },
+              "content": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/NativeText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/NativeToolUse"
+                        },
+                        {
+                          "$ref": "#/components/schemas/NativeSignedBlock"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "NativeToolChoice": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "any",
+              "tool",
+              "none"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disable_parallel_tool_use": {
+            "type": "boolean"
+          }
+        },
+        "if": {
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "tool"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "name"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "name"
+            ]
+          }
+        }
+      },
+      "NativeUsage": {
+        "type": "object",
+        "required": [
+          "input_tokens",
+          "output_tokens"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cache_creation_input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cache_read_input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "NativeReply": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "usage"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "const": "message"
+          },
+          "role": {
+            "type": "string",
+            "const": "assistant"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/NativeText"
+                },
+                {
+                  "$ref": "#/components/schemas/NativeToolUse"
+                },
+                {
+                  "$ref": "#/components/schemas/NativeSignedBlock"
+                }
+              ]
+            }
+          },
+          "stop_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stop_sequence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/NativeUsage"
+          }
+        }
+      },
+      "NativeCountReply": {
+        "type": "object",
+        "required": [
+          "input_tokens"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "NativeMessageRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "messages",
+          "max_tokens"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "项目获授权的 Anthropic 模型别名。离线开发可用 mock。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-claude",
+              "chy-mock"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/NativeTurn"
+            },
+            "maxItems": 128
+          },
+          "system": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/NativeText"
+                }
+              }
+            ]
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NativeTool"
+            }
+          },
+          "tool_choice": {
+            "$ref": "#/components/schemas/NativeToolChoice"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 65536,
+            "description": "输出 Token 上限，需同时满足模型限制及上下文窗口。"
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false,
+            "description": "为 true 时使用 SSE。"
+          },
+          "metadata": {
+            "type": "object",
+            "required": [
+              "user_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "user_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stop_sequences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "thinking": {
+            "$ref": "#/components/schemas/NativeThinking"
+          }
+        }
+      },
+      "NativeCountRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "messages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "项目获授权的 Anthropic 模型别名。离线开发可用 mock。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-claude",
+              "chy-mock"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/NativeTurn"
+            },
+            "maxItems": 128
+          },
+          "system": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/NativeText"
+                }
+              }
+            ]
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NativeTool"
+            }
+          },
+          "tool_choice": {
+            "$ref": "#/components/schemas/NativeToolChoice"
+          },
+          "thinking": {
+            "$ref": "#/components/schemas/NativeThinking"
+          }
+        }
+      },
+      "NativeError": {
+        "type": "object",
+        "required": [
+          "type",
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "error"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "type",
+              "message"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "NativeThinking": {
+        "description": "仅限所选模型支持的配置。启用时应为思考和最终答案同时保留足够的 max_tokens。",
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "disabled"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "budget_tokens"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "enabled"
+              },
+              "budget_tokens": {
+                "type": "integer",
+                "minimum": 1024
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "adaptive"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "NativeSignedBlock": {
+        "description": "仅随模型返回的消息保留这些协议块，工具交互时原样回传。",
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "thinking",
+              "signature"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "thinking"
+              },
+              "thinking": {
+                "type": "string"
+              },
+              "signature": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "data"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "redacted_thinking"
+              },
+              "data": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ChatRequest": {
+        "type": "object",
+        "description": "仅支持文本，单候选结果。包含工具、多模态或未声明参数的请求返回 400。",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "messages",
+          "max_tokens"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "网关对外发布的模型标识。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-text-1"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "minItems": 1,
+            "maxItems": 128
+          },
+          "max_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 65536,
+            "description": "输出 Token 上限，需同时满足模型限制及上下文窗口。"
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false,
+            "description": "为 true 时使用 SSE。"
+          },
+          "n": {
+            "type": "integer",
+            "const": 1,
+            "default": 1
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "纯文本内容。",
+            "minLength": 1
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "description": "输入与输出之和必须等于 total_tokens。用量取自可核验的供应商记录，文中数字只用于计费示例。",
+        "additionalProperties": false,
+        "required": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens"
+        ],
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Token 数量。"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Token 数量。"
+          },
+          "total_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Token 数量。"
+          }
+        }
+      },
+      "Completion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "model",
+          "choices",
+          "usage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "object": {
+            "type": "string",
+            "const": "chat.completion"
+          },
+          "model": {
+            "type": "string",
+            "description": "网关对外发布的模型标识。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-text-1"
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index",
+                "message",
+                "finish_reason"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "const": 0
+                },
+                "message": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "role",
+                    "content"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "assistant"
+                      ]
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "content_filter"
+                  ]
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          }
+        }
+      },
+      "TextChunk": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "object": {
+            "type": "string",
+            "const": "chat.completion.chunk"
+          },
+          "model": {
+            "type": "string",
+            "description": "网关对外发布的模型标识。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-text-1"
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index",
+                "delta",
+                "finish_reason"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "const": 0
+                },
+                "delta": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [],
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "assistant"
+                      ]
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "stop",
+                        "length",
+                        "content_filter"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        }
+      },
+      "UsageChunk": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "model",
+          "choices",
+          "usage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "object": {
+            "type": "string",
+            "const": "chat.completion.chunk"
+          },
+          "model": {
+            "type": "string",
+            "description": "网关对外发布的模型标识。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-text-1"
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "description": "只有推理接口的 409 错误将 error.request_id 指向已受理的原始逻辑请求。其他错误一律使用当前 HTTP 请求的 X-Request-Id，包括管理操作及财务凭证冲突。",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "request_id",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "稳定的机器可读错误代码。"
+              },
+              "message": {
+                "type": "string",
+                "description": "可向客户展示的简要说明。"
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "客户端是否可在退避后重试当前操作。具有幂等键或财务凭证号的操作重试时必须保留原值。不得通过换键自动重放已受理的请求。"
+              }
+            }
+          }
+        }
+      },
+      "RequestStatus": {
+        "type": "object",
+        "description": "reserved_micro 为原始预留金额。未定账时 charged_micro 为 null，已释放为 0。未确认用量时 usage 为 null。 调用结果与资金结算分开推进。reserved 或 running 对应 held。pending 等待结算，review 表示待核实。用量未知不得视为零，零费用结算可以不产生资金流水。全额冲正保留原实扣金额，由 ledger 另记正向 refund。",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "status",
+          "settlement_status",
+          "model",
+          "usage",
+          "reserved_micro",
+          "charged_micro"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reserved",
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled",
+              "unknown"
+            ]
+          },
+          "settlement_status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "pending",
+              "settled",
+              "released",
+              "review"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "description": "网关对外发布的模型标识。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-text-1"
+            ]
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reserved_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          },
+          "charged_micro": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "人民币微元。1 元等于 1,000,000 微元。"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "description": "可用额等于账面余额减去当前预留。读取同一快照。",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "currency",
+          "balance_micro",
+          "held_micro",
+          "available_micro"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CNY"
+          },
+          "balance_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          },
+          "held_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          },
+          "available_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          }
+        }
+      },
+      "Model": {
+        "type": "object",
+        "description": "销售价格按每百万 Token 的人民币微元数给出，实际调用使用受理时锁定的价格版本。",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "context_limit",
+          "max_output_tokens",
+          "currency",
+          "input_per_million_micro",
+          "output_per_million_micro"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "网关对外发布的模型标识。",
+            "minLength": 1,
+            "maxLength": 128,
+            "examples": [
+              "chy-text-1"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "model"
+            ]
+          },
+          "context_limit": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "模型上下文上限。"
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "模型输出上限。"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CNY"
+          },
+          "input_per_million_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          },
+          "output_per_million_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          }
+        }
+      },
+      "Models": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Model"
+            }
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "tenant_id",
+          "name",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "去掉首尾空白，不能为空。",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreateProject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "去掉首尾空白，不能为空。",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "ProjectPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "最后一页为 null，续页时保持原有筛选条件。"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CreateKey": {
+        "type": "object",
+        "description": "非空到期时间须晚于当前时间。未填写或传 null 时采用租户策略。先对规范化入参求幂等摘要，再计算实际默认到期时间，重试不重新签发。",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "去掉首尾空白，不能为空。",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "KeyMetadata": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_id",
+          "project_id",
+          "name",
+          "prefix",
+          "status",
+          "expires_at",
+          "created_at"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "去掉首尾空白，不能为空。",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "非敏感检索前缀，不能用于鉴权。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NewKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_id",
+          "project_id",
+          "name",
+          "prefix",
+          "status",
+          "expires_at",
+          "created_at",
+          "secret"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "去掉首尾空白，不能为空。",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "非敏感检索前缀，不能用于鉴权。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "secret": {
+            "type": "string",
+            "description": "只在签发成功的这次响应显示。调用方需立即写入自己的密钥管理系统。",
+            "readOnly": true,
+            "minLength": 1
+          }
+        }
+      },
+      "KeyPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeyMetadata"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "最后一页为 null，续页时保持原有筛选条件。"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "UsageSummary": {
+        "type": "object",
+        "description": "按受理时间统计请求，金额与 Token 合计只含已结算请求，后续对账可能更新结果。 已结算金额保留冲正前实扣总额，查询净资金变动应按流水记账时间汇总带符号的 delta_micro，两个统计窗口应分别解释。",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "from",
+          "to",
+          "request_count",
+          "settled_count",
+          "usage",
+          "charged_micro",
+          "currency"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "request_count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "区间内已受理的逻辑请求数。"
+          },
+          "settled_count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "已结算请求数。"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "charged_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "人民币微元。1 元等于 1,000,000 微元。"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CNY"
+          }
+        }
+      },
+      "LedgerEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ledger_id",
+          "project_id",
+          "request_id",
+          "kind",
+          "delta_micro",
+          "currency",
+          "created_at"
+        ],
+        "properties": {
+          "ledger_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "charge",
+              "refund"
+            ]
+          },
+          "delta_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "带符号的余额变动，扣款为负。"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CNY"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LedgerPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntry"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "最后一页为 null，续页时保持原有筛选条件。"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Credit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "external_ref",
+          "currency",
+          "amount_micro"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "external_ref": {
+            "type": "string",
+            "description": "财务系统提供的全局唯一凭证号，至少包含一个非空白字符。按原值精确比较，不折叠大小写或空白。",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "\\S"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CNY"
+          },
+          "amount_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "已确认到账的正数金额，单位为人民币微元。"
+          }
+        },
+        "description": "仅接受 CNY 正整数微元，核验原始到账凭证。入账造成余额超出对外安全整数范围时拒绝并回滚，交财务处理。"
+      },
+      "CreditReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "external_ref",
+          "currency",
+          "amount_micro",
+          "ledger_id",
+          "created_at"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "external_ref": {
+            "type": "string",
+            "description": "财务系统提供的全局唯一凭证号，至少包含一个非空白字符。按原值精确比较，不折叠大小写或空白。",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "\\S"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CNY"
+          },
+          "amount_micro": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "已确认到账的正数金额，单位为人民币微元。"
+          },
+          "ledger_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
