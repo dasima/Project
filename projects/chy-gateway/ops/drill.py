@@ -7,7 +7,13 @@ import subprocess
 import sys
 import uuid
 
-from smoke import API_KEY, DEMO, MODEL, MOCK_MODELS, call, require, wait_for
+from smoke import API_KEY, DEMO, MODEL, call, expected_models, require, wait_for
+
+
+def check_catalog(catalog):
+    ids = [model["id"] for model in catalog["data"]]
+    expected = expected_models()
+    require(len(ids) == len(expected) and set(ids) == expected, "Unexpected mock catalog")
 
 
 def main():
@@ -31,7 +37,7 @@ def main():
     require(compose("port", "api", "8080").strip() == "127.0.0.1:" + os.environ.get("CHY_API_PORT", "8080"),
             "Unexpected API binding")
     catalog = call("api", "/v1/models", API_KEY)[0]
-    require({m["id"] for m in catalog["data"]} == MOCK_MODELS, "Unexpected mock catalog")
+    check_catalog(catalog)
 
     def wallet():
         return call("api", "/v1/balance", API_KEY)[0]

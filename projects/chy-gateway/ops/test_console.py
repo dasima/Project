@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_preview
 import check_demo_ledger
 import console
+import drill
 import smoke
 
 CHAT_SCRIPTS = ("chat-markdown.js", "chat-transport.js", "chat.js")
@@ -71,6 +72,13 @@ class ConsoleTests(unittest.TestCase):
         for change in ({"debits": 2}, {"cost_micro": 0}, {"charged_micro": 1}, {"settlement_status": "review"}):
             with self.assertRaises(ValueError):
                 check_demo_ledger.check(report, [dict(rows[0], **change), *rows[1:]])
+
+    def test_drill_requires_current_mock_catalog(self):
+        rows = [{"id": model} for model in sorted(smoke.expected_models())]
+        drill.check_catalog({"data": rows})
+        for invalid in (rows[:-1], rows + rows[:1], rows[:-1] + [{"id": "unknown"}]):
+            with self.assertRaisesRegex(RuntimeError, "Unexpected mock catalog"):
+                drill.check_catalog({"data": invalid})
 
     def test_console_allows_full_current_mock_catalog(self):
         chosen = sorted(smoke.expected_models() - {"chy-mock"})
