@@ -1,0 +1,44 @@
+[
+  {
+    "workspace": "demo", "service": "gateway", "source": "gw-first-byte", "version": 2,
+    "title": "网关 504 与首字节超时排查手册", "topic": "latency",
+    "document_type": "runbook", "status": "published",
+    "body": "## 首字节等待超时\n出现 504、upstream_timeout 或 DEADLINE_EXCEEDED 时，先对齐同一请求的日志与失败跨度。若 first_byte=false，按通道比较首字节延迟 P99 与调用下游前剩余的超时预算。单个耗时 8001 ms 的样本无法区分通道变慢和预算过短。\n## 路由阶段\n比较 router.select 与下游跨度的耗时。路由耗时很短且成功时，优先检查下游等待阶段。"
+  },
+  {
+    "workspace": "demo", "service": "gateway", "source": "gw-first-byte", "version": 1,
+    "title": "旧版网关手册", "topic": "latency", "document_type": "runbook", "status": "archived",
+    "body": "过期步骤。统计所有通道的 504 总数。"
+  },
+  {
+    "workspace": "demo", "service": "gateway", "source": "pool-history", "version": 1,
+    "title": "历史复盘 · 连接池等待导致网关 504", "topic": "connection_pool",
+    "document_type": "postmortem", "status": "published",
+    "body": "## 当时的故障\n该次网关 504 源于数据库连接池耗尽，当时存在 pool_wait_timeout 和连接池占用率持续升高。若本次链路显示下游首字节超时，不能把上次的数据库结论套到这次。先核对当前请求是否存在连接池等待。"
+  },
+  {
+    "workspace": "demo", "service": "gateway", "source": "quota-guide", "version": 1,
+    "title": "上游限流诊断", "topic": "rate_limit", "document_type": "runbook", "status": "published",
+    "body": "按通道对齐 HTTP 429 比例与请求速率，检查 upstream_429 和 Retry-After。"
+  },
+  {
+    "workspace": "demo", "service": "gateway", "source": "release-guide", "version": 1,
+    "title": "发布后错误上升核查", "topic": "release", "document_type": "runbook", "status": "published",
+    "body": "按版本比较同一时段的新旧实例请求数和错误率，核对发布批次、流量权重与配置差异。"
+  },
+  {
+    "workspace": "demo", "service": "gateway", "source": "retired", "version": 1,
+    "title": "已到期的网关手册", "topic": "latency", "document_type": "runbook", "status": "published",
+    "expires_at": "2020-01-01T00:00:00Z", "body": "网关 504 首字节超时，旧约定已到期。"
+  },
+  {
+    "workspace": "demo", "service": "gateway", "source": "unreviewed", "version": 1,
+    "title": "待审核的个人笔记", "topic": "latency", "document_type": "runbook", "status": "draft",
+    "body": "网关 504 首字节超时的草稿，未经审核。"
+  },
+  {
+    "workspace": "demo", "service": "billing", "source": "billing-guide", "version": 1,
+    "title": "计费服务超时手册", "topic": "latency", "document_type": "runbook", "status": "published",
+    "body": "计费网关 504 首字节超时，核对计费队列。"
+  }
+]

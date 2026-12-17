@@ -1,0 +1,46 @@
+flowchart TB
+    %% TracePilot 目标架构。API 和 Worker 共享一套 Go 领域代码，可分别运行。
+    UI["研发工作台<br/>提交排障 · 追踪进度 · 复核与反馈"]
+    subgraph APP["Go 模块化单体 · 同一代码仓库"]
+        API["API 进程<br/>鉴权 · 服务授权 · 幂等提交 · SSE"]
+        subgraph WORKER["Worker 进程"]
+            QUEUE["任务调度<br/>领取租约 · 续租 · 检查点恢复"]
+            LOOP["单 Agent 循环<br/>组装上下文 · 控制预算 · 校验报告"]
+            MODELS["模型适配器<br/>Chat Completions · 原生工具调用"]
+            GATE["只读工具网关<br/>再授权 · 参数校验 · 固定查询模板 · 脱敏"]
+            EVAL["离线评测<br/>回放隔离样本 · 对照规则 · 人工复核"]
+            QUEUE --> LOOP
+            LOOP <-->|选择工具或输出报告| MODELS
+            LOOP <-->|动作与带编号的证据| GATE
+            EVAL -.->|复用决策逻辑和模拟工具| LOOP
+        end
+    end
+    subgraph STORE["PostgreSQL 16 · 单一事务边界"]
+        RUNS[("权限 · 会话 · 任务<br/>步骤 · 证据 · 报告 · 反馈")]
+        EVENTS[("事件表 events<br/>按任务和序号回放")]
+        KNOW[("知识文档与分块<br/>按需启用 pgvector")]
+        BENCH[("评测用例 · 批次 · 结果")]
+    end
+    LLM["已授权的大模型服务"]
+    OBS["Prometheus · Loki<br/>Jaeger · Git"]
+    MCP["可选 MCP 适配器"]
+    UI -->|HTTPS| API
+    API -->|SSE 进度与结果| UI
+    API <-->|校验权限并读写任务| RUNS
+    API -->|提交任务事件| EVENTS
+    EVENTS -->|按 Last-Event-ID 续传| API
+    QUEUE <-->|短事务领取与续租| RUNS
+    LOOP -->|带租约版本提交检查点| RUNS
+    LOOP -->|同一事务追加事件| EVENTS
+    MODELS <-->|仅发送获准的脱敏上下文| LLM
+    GATE <-->|原生只读适配器| OBS
+    GATE -.-> MCP
+    MCP -.-> OBS
+    GATE <-->|先做服务过滤再检索| KNOW
+    EVAL <--> BENCH
+    classDef core fill:#E6F6F0,stroke:#087D70,color:#123C36
+    classDef data fill:#EDF4FC,stroke:#53749C,color:#203951
+    classDef user fill:#153549,stroke:#153549,color:#FFFFFF
+    class LOOP,GATE,QUEUE,MODELS,EVAL,API core
+    class RUNS,EVENTS,KNOW,BENCH data
+    class UI user

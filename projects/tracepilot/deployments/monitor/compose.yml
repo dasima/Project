@@ -1,0 +1,33 @@
+name: tracepilot-monitor
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:18936:9090"]
+    volumes:
+      - ./${TRACEPILOT_PROM_CONFIG:-prometheus.yml}:/etc/prometheus/prometheus.yml:ro
+      - samples:/prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=1d"]
+  loki:
+    image: grafana/loki:3.4.2
+    ports: ["127.0.0.1:18937:3100"]
+    command: ["-config.file=/etc/loki/tracepilot.yaml"]
+    volumes:
+      - ./loki.yml:/etc/loki/tracepilot.yaml:ro
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      COLLECTOR_OTLP_HTTP_HOST_PORT: "0.0.0.0:4318"
+      MEMORY_MAX_TRACES: "10000"
+    ports: ["127.0.0.1:18938:16686", "127.0.0.1:18939:4318"]
+  simulator:
+    image: alpine/git:v2.47.2
+    entrypoint: ["/opt/simulator"]
+    command: ["-container", "-git-dir", "/data/monitor-git"]
+    depends_on: [loki, jaeger]
+    ports: ["127.0.0.1:18935:18935"]
+    volumes:
+      - ../../runtime/monitor-bin/simulator:/opt/simulator:ro
+      - ../../runtime/monitor-git:/data/monitor-git
+volumes:
+  samples:

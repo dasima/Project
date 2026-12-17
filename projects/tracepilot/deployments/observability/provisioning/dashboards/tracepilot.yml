@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: TracePilot
+    orgId: 1
+    folder: TracePilot
+    type: file
+    allowUiUpdates: false
+    disableDeletion: true
+    updateIntervalSeconds: 15
+    options:
+      path: /var/lib/tracepilot

@@ -1,0 +1,15 @@
+/runtime/
+*.exe
+.env
+.env.*
+*.log
+*.local.json
+/private/
+/vendor/
+*.dump
+*.backup
+*.pem
+*.key
+*.pfx
+*.local.ps1
+*.zip

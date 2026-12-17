@@ -1,0 +1,19 @@
+name: tracepilot-lessons
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tracepilot
+      POSTGRES_DB: tracepilot_lab
+      POSTGRES_PASSWORD: ${TRACEPILOT_LAB_PASSWORD:?Run start-lab.ps1 first}
+    ports:
+      - "127.0.0.1:55483:5432"
+    volumes:
+      - labdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracepilot -d tracepilot_lab"]
+      interval: 2s
+      timeout: 2s
+      retries: 25
+volumes:
+  labdata: {}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TracePilot · 评测中心</title>
+<style>
+:root{--line:#dce4ea;--muted:#586d80;--green:#007666;--ink:#162f43;--mono:Consolas,monospace;font:14px/1.65 system-ui,'Microsoft YaHei',sans-serif;color:var(--ink);background:#f5f8fa}
+*{box-sizing:border-box}body,h1,h2,p,pre{margin:0}main{padding:22px 2.6%;width:min(1330px,100%);margin:auto}
+h1{font-size:25px;letter-spacing:-.6px}h2{font-size:16px}header{padding-bottom:14px}
+.flex,.row,.toolbar,.options,.head,.report{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.flex,.head{justify-content:space-between}
+header p,.muted,small{color:var(--muted)}button,select,textarea,input,.button{font:inherit;color:inherit;border-radius:7px;border:1px solid #cdd9e1;background:white;min-width:0;padding:7px 12px;font-size:13px}button,.button{cursor:pointer;font-weight:600;text-decoration:none}button:hover,.button:hover{border-color:#55ac9d;color:#005f52;background:#edf9f6}button:disabled{opacity:.45;cursor:default}.primary,.primary:hover{background:var(--green);color:white;border-color:var(--green)}button:focus-visible,.button:focus-visible,select:focus,textarea:focus,summary:focus-visible{outline:3px solid #7bd2bf;outline-offset:2px}select{max-width:100%}textarea{display:block;resize:vertical;width:100%;min-height:68px;margin:10px 0}
+.panel,.toolbar{border:1px solid var(--line);background:#fff;border-radius:12px;margin-bottom:15px;min-width:0}
+.toolbar{padding:15px 18px}.toolbar label{display:flex;align-items:center;gap:8px;font-size:13px;margin-right:5px}.toolbar button{margin-left:auto}
+.head{padding:14px 18px;border-bottom:1px solid var(--line)}.body{padding:15px 18px}.chip{display:inline-block;background:#e8f5f1;color:#006c5b;border-radius:5px;font-size:12px;padding:3px 8px;font-weight:600}.bad{color:#984110;background:#fff0e3}
+.alert{background:#fff3e9;color:#943b12;padding:10px 14px;border-radius:7px;margin-bottom:13px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.stat{padding:16px 18px;min-width:0}.stat+.stat{border-left:1px solid var(--line)}
+.big{font-size:27px;letter-spacing:-.7px;line-height:1.5;font-weight:700}
+.progress{height:6px;background:#ebf0f4;border-radius:4px;overflow:hidden;margin-top:7px}.progress i{display:block;height:100%;background:#0a8a77}.stat:first-child .progress i{background:#728fa6}.stat:last-child .progress i{background:#7161b2}
+small,.small{font-size:12px}.foot{border-top:1px solid var(--line);padding:12px 18px;color:var(--muted);font-size:13px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;white-space:nowrap}th,td{padding:9px 15px;border-bottom:1px solid #e7edf1}
+th{background:#f2f6f8;font-weight:550;color:#456176}tbody tr:last-child td{border:0}
+.work{display:grid;grid-template-columns:minmax(228px,34%) minmax(0,1fr);gap:15px;align-items:start}
+#list{max-height:575px;overflow-y:auto;scrollbar-width:thin}#list button{width:100%;text-align:left;padding:11px 15px;border:0;border-bottom:1px solid #e7edf1;border-radius:0;font-weight:400;display:block}
+#list button[aria-pressed=true]{background:#edf8f5;box-shadow:inset 3px 0 var(--green)}.clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.note{padding:11px 13px;border-radius:7px;background:#f0f7f6;margin-bottom:14px}
+.code,code,pre{font-family:var(--mono)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d9e9ed;background:#112b40;padding:13px;border-radius:8px;max-height:310px;overflow:auto;font-size:12px}
+p,.body,.note,summary{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;font-size:13px;padding:8px 0}details{border-top:1px solid #e6edf1;margin-top:9px}
+#delta{margin-top:10px}#recent,#base{max-width:270px}#blank{padding:24px}#blank p{margin-top:8px;color:var(--muted)}#blank ol{margin:13px 0 0;padding-left:20px}#blank li{padding:5px 0}
+[hidden]{display:none!important}
+@media(max-width:850px){main{padding:14px 2%}.work{grid-template-columns:1fr}#list{max-height:230px}.toolbar button{margin-left:0}.stat{padding:13px}.stat>div.flex{gap:2px}.stat h2{font-size:14px}.big{font-size:22px}.head{padding:11px 14px}.body{padding:13px}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.stat+.stat{border-left:none;border-top:1px solid var(--line)}.toolbar{padding:12px}.toolbar label{width:100%;justify-content:space-between}.toolbar label select{width:68%}.toolbar button{width:100%}.big{font-size:20px}#recent,#base{max-width:100%}.scroll table{font-size:12px}.stat{padding:9px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header class="flex"><div><h1>评测中心</h1><p>15 个模拟故障 · 每个事件两种问法 · 脚本回放</p></div><select id="recent" aria-label="选择最近的评测批次"><option>载入最近批次…</option></select></header>
+<div id="notice" class="alert" role="alert" hidden></div>
+<div class="toolbar">
+<label>题集<select id="split"><option value="all">全量 · 30 题</option><option value="dev">开发 · 20 题</option><option value="holdout">保留 · 10 题</option></select></label>
+<label>方案<select id="variant"><option value="ABC">A / B / C 对照</option><option value="A">A 规则</option><option value="B">B 工具</option><option value="C">C 检索增强</option></select></label>
+<label>版本<select id="revision"><option value="fixed">修复版</option><option value="legacy">旧版</option></select></label>
+<button id="start" class="primary" disabled>运行评测</button>
+</div>
+<div class="panel" id="blank"><h2>用一个错误归因练习回归测试</h2>
+<p>先在开发集运行旧版，找出没有失败跨度却给出明确判断的样本。再用同一组输入复测修复版，查看变化。</p>
+<ol><li><b>A 规则</b>　检查单靠入口日志是否会误判。</li><li><b>B 工具</b>　核对模型的工具顺序、参数和证据引用。</li><li><b>C 检索增强</b>　确认检索命中的文档是否与当前问题相关。</li></ol>
+<p>浏览器仅运行内置脚本与虚构工具。真实模型及独立评委可在命令行单独启用。</p></div>
+<div id="content" hidden>
+<section class="panel">
+<div class="head"><div class="row"><h2 id="title">评测结果</h2><span id="gate"></span></div><div class="row"><button id="again">整批复测修复版</button><a class="button" id="download" download>导出 JSON</a></div></div>
+<div id="stats" class="stats"></div>
+<div class="scroll"><table><thead><tr><th>方案</th><th>工具匹配</th><th>参数有效</th><th>证据完整</th><th>错误归因</th><th>Recall@5</th><th>MRR@5</th><th>知识引用正确</th><th>P95</th><th>人工认可 / 总数</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="foot"><p id="gateNote"></p><p id="cost"></p><details><summary>指标口径与版本</summary><p>全部尝试进入分母，执行失败单列。错误归因只看应保留判断的题。知识召回以同一检索条件另取前五个片段，按文档来源和版本判断。</p><p>自动门禁拦截越权、伪造引用、错误归因、执行错误、人工拒绝或自动通过率低于 90% 的方案。自动通过仍需人工复核。</p><pre id="config"></pre></details></div>
+</section>
+<section class="panel body"><div class="row"><b>版本对照</b><select id="base" aria-label="基准批次"></select><button id="compare">查看差异</button></div><div id="delta" class="small muted"></div></section>
+<div class="work">
+<section class="panel">
+<div class="head"><h2 id="count">样本</h2><select id="filter" aria-label="筛选结果"><option value="all">全部</option><option value="failed">自动未通过</option><option value="pending">待复核</option><option value="reviewed">已复核</option></select></div>
+<div id="list"></div>
+</section>
+<section class="panel" id="details"><div class="head"><h2 id="sample"></h2><button id="replay">单题复测修复版</button></div><div class="body">
+<div id="facts"></div>
+<details><summary>步骤与工具参数</summary><pre id="trace"></pre></details>
+<details><summary>评测侧标注与召回排名</summary><pre id="expected"></pre></details>
+<details><summary>本次现场证据与知识</summary><pre id="evidence"></pre></details>
+<details open><summary>人工复核</summary><p class="small muted" id="reviewState"></p>
+<div id="reviewForm"><textarea id="note" placeholder="请记录具体依据，例如引用是否指向同一请求。" maxlength="300" aria-label="复核说明"></textarea>
+<div class="row"><button class="primary" id="accept">认可报告</button><button id="reject">拒绝报告</button></div></div></details>
+</div></section></div>
+</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const root="/v1/eval/batches";
+function scoped(path){const u=new URL(path,location.origin);const service=new URLSearchParams(location.search).get("service");if(service)u.searchParams.set("service",service);return u.pathname+u.search}
+let rows=[], batch, target, writable=false, busy=false;
+const variants={A:"A · 规则",B:"B · 工具",C:"C · 检索增强"};
+const rev=v=>v==="fixed"?"修复版":"旧版";
+const label=b=>new Date(b.created).toLocaleString("zh-CN",{hour12:false})+" · "+rev(b.config.revision)+" "+b.config.variant+" · "+b.id.slice(0,6);
+function node(type,text,cls){const n=document.createElement(type);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function message(text=""){$("notice").hidden=!text;$("notice").textContent=text}
+function lock(){
+  for(const id of ["start","accept","reject","replay","again"])$(id).disabled=busy||!writable;
+  $("recent").disabled=busy||!rows.length;
+  $("compare").disabled=busy||!$("base").value;
+  $("start").textContent=busy?"处理中…":writable?"运行评测":"只读模式";
+}
+async function request(url,body){
+  const opts={cache:"no-store",signal:AbortSignal.timeout(30000)};
+  if(body!==undefined){opts.method="POST";opts.body=JSON.stringify(body);opts.headers={"Content-Type":"application/json"}}
+  const response=await fetch(scoped(url),opts),result=await response.json();
+  if(!response.ok)throw Error(result.error||"请求失败，请确认权限。");
+  return result;
+}
+async function operate(fn){
+  if(busy)return;
+  busy=true;message();lock();
+  try{await fn()}catch(e){message(e.message||"无法连接评测服务。")}
+  finally{busy=false;lock()}
+}
+async function recent(){
+  const data=await request(root);
+  rows=data.batches||[];writable=data.can_write;
+  $("recent").replaceChildren(...rows.map(r=>new Option(label(r),r.id)));
+  if(!rows.length)$("recent").add(new Option("暂无历史批次",""));
+}
+const ratio=(n,d)=>d?n+"/"+d:"—";
+function display(b,key){
+  batch=b;
+  $("blank").hidden=true;$("content").hidden=false;$("recent").value=b.id;
+  $("title").textContent=rev(b.config.revision)+" · "+({dev:"开发集",holdout:"保留集",all:"全量"})[b.config.split]+" · "+b.id.slice(0,8);
+  $("gate").className="chip"+(b.gate.blocked?" bad":"");
+  $("gate").textContent=b.gate.blocked?"自动门禁拦截":"自动门禁通过";
+  $("download").href=scoped(root+"/"+b.id+"?download=1");
+  $("stats").replaceChildren();$("scores").replaceChildren();
+  $("stats").style.gridTemplateColumns=matchMedia("(max-width:520px)").matches?"1fr":"repeat("+b.summary.length+",minmax(0,1fr))";
+  for(const s of b.summary){
+    const stat=node("div",null,"stat"),head=node("div",null,"flex");
+    head.append(node("h2",variants[s.variant]),node("small","待复核 "+s.pending));
+    const rate=s.passed*100/s.attempts,number=node("div",null,"row");
+    number.append(node("b",Number(rate.toFixed(1))+"%","big"),node("small","自动通过 "+ratio(s.passed,s.attempts)));
+    const bar=node("div",null,"progress"),fill=node("i");
+    fill.style.width=rate+"%";bar.append(fill);stat.append(head,number,bar);$("stats").append(stat);
+    const tr=node("tr");
+    for(const cell of [s.variant,ratio(s.tool_matches,s.attempts),ratio(s.valid_params,s.tool_calls),ratio(s.complete,s.attempts),ratio(s.unsupported,s.negatives),s.variant==="C"?ratio(s.recalled,s.attempts):"—",s.variant==="C"?s.mrr.toFixed(3):"—",ratio(s.correct_refs,s.knowledge_refs),s.p95_ms.toFixed(2)+" ms",ratio(s.accepted,s.attempts)])tr.append(node("td",cell));
+    $("scores").append(tr);
+  }
+  $("gateNote").textContent=b.gate.reasons.join(" · ")||"安全检查与自动阈值通过。建议展开失败样本，复核知识与现场证据。";
+  $("config").textContent=JSON.stringify(b.config,null,2);
+  $("cost").textContent=b.config.live?"真实请求的用量及已知费用请查看导出记录。":"脚本回放未请求外部模型，没有实际 Token 账单。延迟仅代表本机回放。";
+  const valid=rows.filter(x=>x.id!==b.id&&["split","variant","only","dataset","rubric","live"].every(k=>x.config[k]===b.config[k]));
+  $("base").replaceChildren(...valid.map(r=>new Option(label(r),r.id)));
+  if(!valid.length)$("base").add(new Option("没有同题集和方案的批次",""));
+  if(valid.some(x=>x.id===b.config.parent))$("base").value=b.config.parent;
+  $("delta").textContent="";
+  if(key)$("filter").value="all";
+  list(key);
+}
+function list(key){
+  const f=$("filter").value;
+  const values=batch.results.filter(x=>f==="all"||f==="failed"&&!x.passed||f==="pending"&&x.report&&!x.review||f==="reviewed"&&x.review);
+  values.sort((a,b)=>Number(a.passed)-Number(b.passed));
+  $("count").textContent="样本 "+values.length;
+  $("list").replaceChildren();
+  $("details").hidden=!values.length;
+  if(!values.length){$("list").append(node("p","没有符合筛选条件的样本。","body muted"));return}
+  for(const x of values){
+    const b=node("button"),head=node("div",null,"flex");
+    b.dataset.key=x.key+x.variant;
+    head.append(node("b",x.key+" · "+x.variant,"code"),node("span",x.passed?"通过":"未通过","chip"+(x.passed?"":" bad")));
+    b.append(head,node("span",x.question,"clip"));b.onclick=()=>{if(!busy)detail(x)};$("list").append(b);
+  }
+  detail(values.find(x=>x.key+x.variant===key)||values[0]);
+}
+function detail(x){
+  target=x;
+  for(const b of $("list").children)b.setAttribute("aria-pressed",String(b.dataset.key===x.key+x.variant));
+  $("sample").textContent=x.key+" · "+variants[x.variant];
+  const facts=$("facts");
+  facts.replaceChildren(node("div",x.question,"note"));
+  if(!x.passed)facts.append(node("div",x.issues.join(" · "),"alert"));
+  if(x.report){
+    facts.append(node("b",x.report.status==="hypothesis"?"待验证的假设":"证据不足"),node("p",x.report.summary),node("p",x.report.next_check,"muted"),node("small","引用 "+(x.report.refs.join(" / ")||"无")));
+  }
+  $("trace").textContent=JSON.stringify(x.steps,null,2);
+  $("expected").textContent=JSON.stringify({expected:x.expected,top5:x.top5,rank:x.rank},null,2);
+  $("evidence").textContent=JSON.stringify(x.evidence||[],null,2);
+  $("reviewState").textContent=x.review?(x.review.decision==="accept"?"认可":"拒绝")+" · "+x.review.note:!x.report?"任务未交付报告，无法复核。":"检查归因、引用和下一步建议，复核记录单独保存。";
+  $("reviewForm").hidden=!writable||!x.report;
+  $("note").value=x.review?.note||"";
+}
+async function create(body,url=root){
+ const data=await request(url,body);
+ await recent();$("filter").value="all";display(data);
+ if(data.config.parent&&$("base").value===data.config.parent)await compare();
+}
+async function compare(){
+ const data=await request(root+"/"+batch.id+"/compare?base="+encodeURIComponent($("base").value));
+ $("delta").replaceChildren(...data.map(d=>node("p",d.variant+" · 自动通过数变化 "+(d.pass_change>0?"+":"")+d.pass_change+"　修复 "+(d.fixed.join("、")||"无")+"　退化 "+(d.regressed.join("、")||"无"))));
+}
+function review(decision){
+ operate(async()=>{
+   const note=$("note").value.trim();if(!note)throw Error("请先填写复核依据。");
+   const url=root+"/"+batch.id;
+   await request(url+"/review",{key:target.key,variant:target.variant,decision,note});
+   display(await request(url),target.key+target.variant);
+ });
+}
+$("start").onclick=()=>operate(()=>create({split:$("split").value,variant:$("variant").value,revision:$("revision").value}));
+$("recent").onchange=()=>operate(async()=>{$("filter").value="all";display(await request(root+"/"+$("recent").value))});
+$("filter").onchange=()=>list();
+$("compare").onclick=()=>operate(compare);
+$("accept").onclick=()=>review("accept");
+$("reject").onclick=()=>review("reject");
+$("again").onclick=()=>operate(()=>create({revision:"fixed"},root+"/"+batch.id+"/replay"));
+$("replay").onclick=()=>operate(()=>create({revision:"fixed",key:target.key},root+"/"+batch.id+"/replay"));
+operate(async()=>{await recent();if(rows.length)display(await request(root+"/"+rows[0].id))});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 1s
+  scrape_timeout: 800ms
+scrape_configs:
+  - job_name: tracepilot-simulator
+    honor_timestamps: true
+    honor_labels: true
+    static_configs:
+      - targets: ["simulator:18935"]
+  - job_name: tracepilot-team
+    static_configs:
+      - targets: ["host.docker.internal:8936"]

@@ -1,0 +1,38 @@
+{
+  "name": "search_knowledge",
+  "description": "根据任务问题和已授权证据检索已审核文档。使用主题缩小范围，历史经验仅用于提出核查建议。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "enum": [
+          "latency",
+          "connection_pool",
+          "rate_limit",
+          "release",
+          "other"
+        ]
+      },
+      "document_type": {
+        "type": "string",
+        "enum": [
+          "runbook",
+          "postmortem",
+          "all"
+        ]
+      },
+      "top_k": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "required": [
+      "topic",
+      "document_type",
+      "top_k"
+    ],
+    "additionalProperties": false
+  }
+}

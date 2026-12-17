@@ -1,0 +1,190 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "query_metrics",
+      "description": "按任务的服务与时间窗查询指标，可按实例、版本或通道汇总。返回指标值、聚合周期和单位。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "request_p99_ms",
+              "first_byte_p99_ms",
+              "http_5xx_ratio",
+              "upstream_429_ratio",
+              "db_pool_usage_ratio"
+            ]
+          },
+          "group_by": {
+            "type": "string",
+            "enum": [
+              "service",
+              "instance",
+              "version",
+              "provider"
+            ]
+          },
+          "step_seconds": {
+            "type": "integer",
+            "enum": [
+              15,
+              60,
+              300
+            ]
+          }
+        },
+        "required": [
+          "metric",
+          "group_by",
+          "step_seconds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_logs",
+      "description": "按固定模板读取脱敏日志。selected_request 只查已由用户选定、经授权的请求。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string",
+            "enum": [
+              "http_5xx",
+              "upstream_timeout",
+              "pool_wait_timeout",
+              "upstream_429",
+              "error"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "selected_request",
+              "service"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "signal",
+          "scope",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_trace",
+      "description": "按本任务中已授权的请求别名读取调用链。别名来自用户选定的请求或本轮工具返回的可用别名。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "critical_path",
+              "failed_spans",
+              "summary"
+            ]
+          }
+        },
+        "required": [
+          "trace_id",
+          "view"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_changes",
+      "description": "列出本次任务获准查询的服务变更。时间相邻只说明可能相关。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deployment",
+              "config",
+              "feature_flag",
+              "all"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "kind",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_knowledge",
+      "description": "根据任务问题和已授权证据检索已审核文档。使用主题缩小范围，历史经验仅用于提出核查建议。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "latency",
+              "connection_pool",
+              "rate_limit",
+              "release",
+              "other"
+            ]
+          },
+          "document_type": {
+            "type": "string",
+            "enum": [
+              "runbook",
+              "postmortem",
+              "all"
+            ]
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "topic",
+          "document_type",
+          "top_k"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

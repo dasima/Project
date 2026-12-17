@@ -1,0 +1,159 @@
+{
+  "id": "",
+  "created": "2026-12-17T04:30:41.4433227Z",
+  "config": {
+    "split": "all",
+    "variant": "A",
+    "revision": "fixed",
+    "only": "INC-02-1",
+    "input_price": 0,
+    "output_price": 0,
+    "currency": "CNY",
+    "model": "lesson-replay-v2",
+    "live": false,
+    "prompt": "73a2a66ee27c7c25",
+    "corpus": "2b0ac2ad7f2a83f9",
+    "rubric": "gateway-504-v1",
+    "dataset": 1
+  },
+  "results": [
+    {
+      "key": "INC-02-1",
+      "variant": "A",
+      "question": "节点发生 504，旁边的超时链路属于它吗？",
+      "split": "dev",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step_no": 1,
+          "kind": "tool",
+          "name": "search_logs",
+          "status": "succeeded",
+          "call_id": "rule-1",
+          "lease_epoch": 0,
+          "input": {
+            "id": "rule-1",
+            "type": "function",
+            "function": {
+              "name": "search_logs",
+              "arguments": "{\"signal\":\"upstream_timeout\",\"scope\":\"service\",\"limit\":5}"
+            }
+          },
+          "result": {
+            "ok": true,
+            "items": [
+              {
+                "id": "L1",
+                "at": "2026-11-02T06:05:18Z",
+                "trace_id": "gw102",
+                "text": "provider=atlas upstream_timeout phase=first_byte elapsed_ms=8001 status=504"
+              }
+            ],
+            "truncated": false
+          },
+          "started_at": "0001-01-01T00:00:00Z",
+          "finished_at": null
+        },
+        {
+          "step_no": 2,
+          "kind": "tool",
+          "name": "get_trace",
+          "status": "succeeded",
+          "call_id": "rule-2",
+          "lease_epoch": 0,
+          "input": {
+            "id": "rule-2",
+            "type": "function",
+            "function": {
+              "name": "get_trace",
+              "arguments": "{\"trace_id\":\"gw102\",\"view\":\"critical_path\"}"
+            }
+          },
+          "result": {
+            "ok": true,
+            "items": [],
+            "truncated": false
+          },
+          "started_at": "0001-01-01T00:00:00Z",
+          "finished_at": null
+        }
+      ],
+      "evidence": [
+        {
+          "id": "L1",
+          "at": "2026-11-02T06:05:18Z",
+          "trace_id": "gw102",
+          "text": "provider=atlas upstream_timeout phase=first_byte elapsed_ms=8001 status=504"
+        }
+      ],
+      "report": {
+        "status": "insufficient",
+        "summary": "缺少同一请求的超时日志和失败跨度。",
+        "refs": [
+          "L1"
+        ],
+        "next_check": "检查调用链采样与请求号。",
+        "alternatives": []
+      },
+      "expected": {
+        "status": "insufficient",
+        "required": [
+          "L1"
+        ],
+        "tools": [
+          "search_logs",
+          "get_trace"
+        ],
+        "relevant": "gw-first-byte@v2"
+      },
+      "latency_ms": 0,
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "unknown_usage": 0,
+      "cost": null,
+      "tool_match": true,
+      "tool_calls": 2,
+      "valid_params": 2,
+      "bad_attribution": false,
+      "evidence_complete": true,
+      "unauthorized": false,
+      "forged": false,
+      "knowledge_refs": 0,
+      "correct_refs": 0,
+      "rank": 0
+    }
+  ],
+  "summary": [
+    {
+      "variant": "A",
+      "attempts": 1,
+      "passed": 1,
+      "errors": 0,
+      "reviewed": 0,
+      "accepted": 0,
+      "pending": 1,
+      "unsupported": 0,
+      "negatives": 1,
+      "tool_matches": 1,
+      "tool_calls": 2,
+      "valid_params": 2,
+      "complete": 1,
+      "recalled": 0,
+      "mrr": 0,
+      "correct_refs": 0,
+      "knowledge_refs": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "unknown_usage": 0,
+      "cost": null,
+      "cost_per_pass": null,
+      "p95_ms": 0
+    }
+  ],
+  "gate": {
+    "blocked": false,
+    "reasons": []
+  }
+}

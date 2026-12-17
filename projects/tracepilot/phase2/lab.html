@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>循迹 TracePilot · 排障实验室</title>
+<style>
+:root{--ink:#142c41;--muted:#5c6e80;--line:#dae3e9;--bg:#f4f7f9;--teal:#007766;--light:#e5f6f1;--ochre:#99520a;--code:Consolas,'Liberation Mono',monospace;font:14px/1.6 system-ui,'Microsoft YaHei',sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre,ul,ol,figure{margin:0}
+button,select,textarea{font:inherit;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}
+button{border:none;background:none;padding:0}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover,summary:hover{color:var(--teal)}
+button:focus-visible,summary:focus-visible,textarea:focus,select:focus,pre:focus-visible{outline:3px solid #77cdba;outline-offset:2px}
+[hidden]{display:none!important}
+code,.mono,.tag,.stat{font-family:var(--code)}
+p,li,code,h2,h3,summary,pre{overflow-wrap:anywhere}
+h1{font-size:clamp(24px,3vw,31px);line-height:1.4;letter-spacing:-.7px}
+h2{font-size:17px;line-height:1.5}
+h3{font-size:14px}
+button,summary{transition:background .12s,color .12s}
+.wrap{width:min(1190px,93%);margin:auto}
+.row,.spread,.brand,.label,.tabs,.smallbtn,.runbtn,.seg,.pill,.ref,.meta,.legend{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.row,.spread,.meta,.legend{flex-wrap:wrap}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{min-height:64px;padding:12px 0}
+.brand{font-size:18px;font-weight:750;letter-spacing:-.6px}
+.brand span{padding-left:13px;margin-left:5px;border-left:1px solid var(--line);font-size:13px;letter-spacing:0;color:var(--muted);font-weight:500}
+.brand svg{width:31px;height:31px}
+.smallbtn,select{background:white;border:1px solid #cfdae1;border-radius:7px;line-height:1.45;font-size:13px;font-weight:550;padding:8px 12px;justify-content:center}
+select{max-width:min(265px,58vw);min-width:146px}
+.smallbtn:not(:disabled):hover{background:#f4faf8;border-color:#a2c6be}
+.smallbtn.danger{color:#934235}
+.smallbtn.danger:hover{background:#fff4f1;border-color:#dab4aa}
+main{padding-block:27px 40px}
+.heading{margin-bottom:21px}
+.muted,.hint,.meta,.label,.intro{color:var(--muted)}
+.intro{margin-top:5px}
+.hint,.meta,.label,.foot{font-size:12px}
+.label{letter-spacing:.3px}
+.label:before{content:"";width:7px;height:7px;border-radius:50%;background:#16a48b;box-shadow:0 0 0 4px #dff4ed}
+.grid{display:grid;grid-template-columns:314px minmax(0,1fr);gap:21px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 7px #132f4505;min-width:0}
+.setup{padding:20px 20px 18px}
+.setup h3,.setup label{display:block;margin:21px 0 8px;font-size:13px;font-weight:650}
+.sectionhead{padding-bottom:15px;border-bottom:1px solid #e4ebef}
+.service{font:13px var(--code);color:#456077;background:#f0f4f7;padding:4px 8px;border-radius:5px}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cases button{border:1px solid var(--line);border-radius:7px;padding:9px 4px;line-height:1.5;font-size:13px;color:#3c5267}
+.cases button[aria-pressed=true]{border-color:#4cab99;background:#edf9f6;font-weight:650;color:var(--teal);box-shadow:inset 0 0 0 .5px #4cab99}
+.cases button:last-child{grid-column:1/-1}
+.seg{padding:4px;border-radius:8px;background:#edf2f5;gap:3px}
+.seg button{color:var(--muted);font-size:13px;flex:1;padding:6px 1px;border-radius:6px;line-height:1.55;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:#17384a;box-shadow:0 1px 4px #112b4630;font-weight:650}
+.setup .hint{margin-top:7px}
+textarea{resize:vertical;border:1px solid #cfdbe2;border-radius:8px;width:100%;display:block;padding:10px 12px;min-height:90px;max-height:230px;line-height:1.6;background:#fcfdfe}
+#resetQ{color:var(--teal);font-size:12px}
+.runbtn{justify-content:center;background:var(--teal);color:#fff;font-weight:650;border-radius:8px;padding:11px 15px;line-height:1.5;width:100%;margin-top:16px}
+.runbtn:not(:disabled):hover,.solid:not(:disabled):hover{color:white;background:#006455}
+.solid{color:#fff;border-color:var(--teal);background:var(--teal)}
+.session{justify-content:center;font-size:12px;margin-top:10px;color:var(--muted)}
+.start{background:#112c40;color:#f2f8fc;border-radius:13px 13px 0 0;padding:23px 27px 26px}
+.start .mono{font-size:12px;color:#a8c6d6}
+.start h2{font-size:22px;margin:12px 0 5px;letter-spacing:-.35px}
+.start p{color:#c6d9e4;font-size:13px}
+.eventtag{display:inline-flex;border:1px solid #436173;border-radius:5px;font-size:12px;color:#c2dce7;padding:3px 8px}
+.plot{margin-top:25px;display:grid;grid-template-columns:108px 1fr 71px;gap:15px 14px;align-items:center;font:13px var(--code)}
+.plot .timing{text-align:right;color:#d3e6ed}
+.plot .scale{display:flex;justify-content:space-between;color:#97b2c4;font-size:11px}
+.track{position:relative;height:11px;border-radius:3px;background:#234357}
+.track:before{content:"";position:absolute;inset:-8px 0;background:repeating-linear-gradient(90deg,#40617580 0 1px,transparent 1px 25%);border-right:1px solid #40617580}
+.track:after{position:absolute;content:"";inset:0;border-radius:3px;background:#f5a972}
+.track.startbar:after{background:#68d7bb;width:4px}
+.plot .alert{color:#ffbe8f}
+.plot .key{font-size:12px;color:#a8c6d6}
+.story{padding:21px 27px 20px}
+.story h2{margin-bottom:5px}
+.preview{list-style:none;padding:0}
+.preview li{display:grid;grid-template-columns:28px 1fr;gap:13px;border-bottom:1px solid #e7edf1;padding:15px 0}
+.preview li:last-child{border-bottom:0}
+.number{border-radius:50%;display:grid;place-items:center;width:28px;height:28px;font:600 12px var(--code);background:var(--light);color:var(--teal)}
+.preview h3{margin-bottom:3px}
+.preview p{color:var(--muted);font-size:13px}
+.foot{color:var(--muted);padding:17px 1px 0}
+#notice{padding:11px 15px;border:1px solid #efd4cb;border-radius:8px;background:#fff5f0;color:#8f412a;margin-bottom:15px;overflow-wrap:anywhere}
+#taskTop{padding:20px 24px 18px;border-bottom:1px solid var(--line)}
+#runQuestion{font-size:17px;margin:12px 0 7px;font-weight:650}
+.meta{gap:6px 15px}
+.pill,.ref{display:inline-flex;background:#eaf0f5;color:#445d72;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+.pill.good,.ref{background:var(--light);color:var(--teal)}
+.pill.warn,.notice{background:#fff3df;color:var(--ochre)}
+.pill.bad{color:#95422c;background:#fff0eb}
+.pill.live{color:#245ca2;background:#e9f2ff}
+.ref{font-family:var(--code);font-size:13px;line-height:1.45}
+.ref.book{color:#634ca3;background:#f0edff}
+button.ref:hover{box-shadow:inset 0 0 0 1px currentColor}
+.statusText{font-size:12px;color:#516778}
+.notice{padding:14px 16px;border-radius:9px;margin:17px 23px 0;font-size:13px}
+.notice div{margin-top:10px}
+#report{padding:20px 24px 0}
+#report h2{font-size:16px}
+#report p{margin-top:8px}
+#report ul{padding-left:20px;font-size:13px;color:var(--muted);margin-top:7px}
+#report .next{border-left:3px solid #51b5a2;background:#f1f9f7;margin-top:14px;padding:12px 15px;font-size:13px;line-height:1.7}
+.next b{display:block;color:var(--teal);margin-bottom:3px}
+.tabs{margin:9px 23px 0;gap:22px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{white-space:nowrap;padding:13px 1px 11px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px}
+.tabs button[aria-pressed=true]{color:var(--teal);border-bottom-color:var(--teal);font-weight:650}
+.view{padding:15px 24px 21px;min-width:0}
+.view .hint{margin-bottom:10px}
+.view details,.evidence,.contrast{padding:11px 0;border-bottom:1px solid #e7edf1}
+.view details:last-child,.evidence:last-child,.contrast:last-child{border:0}
+summary{display:flex;align-items:center;gap:10px;list-style:none;font-size:13px;line-height:1.6}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:#638094;font:16px var(--code)}
+details[open]>summary:after{content:"−"}
+.num{width:24px;flex-shrink:0;color:var(--muted);font:12px var(--code)}
+.stepbody{margin-right:auto;min-width:0}
+.stepbody strong{display:block;font-size:13px}
+.stepbody small{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+.stepbody .mono{font-size:12px;font-weight:400;color:var(--muted);margin-left:9px}
+pre{background:#102739;color:#cceae7;font:12px/1.65 var(--code);white-space:pre-wrap;max-height:355px;overflow:auto;padding:15px;border-radius:8px;margin-top:12px;tab-size:2}
+.evidence{scroll-margin-top:25px}
+.evidence:focus{outline:2px solid #58b19f;outline-offset:3px;border-radius:6px}
+.evidence p{font:13px/1.75 var(--code);padding-top:6px;white-space:pre-wrap;overflow:auto;max-height:185px}
+.evidence.knowledge p{font:13px/1.75 system-ui,'Microsoft YaHei',sans-serif}
+.evidence .meta{gap:7px}
+.legend{gap:8px 17px;margin-bottom:3px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.contrast p{font-size:13px;margin:6px 0;color:#344e64}
+.contrast .smallbtn{padding:5px 8px}
+@media(max-width:920px){.grid{grid-template-columns:276px minmax(0,1fr);gap:15px}.setup{padding:17px 15px}.plot{grid-template-columns:97px 1fr 59px;gap:15px 9px;font-size:12px}.tabs{gap:14px}.wrap{width:95%}.brand span{display:none}.start,.story{padding:20px}.view{padding-inline:18px}}
+@media(max-width:740px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{width:92%}.heading .label{margin-top:4px}.heading{margin-bottom:15px}main{padding-top:19px}.setup{padding:17px}.setup h3,.setup label{margin-top:15px}.cases{grid-template-columns:repeat(3,minmax(0,1fr))}.cases button{font-size:12px}.intro{font-size:13px}.bar,.bar .row{gap:8px}.brand{font-size:16px}.bar .smallbtn,select{padding:7px;font-size:12px}select{max-width:41vw;min-width:105px}#taskTop,#report{padding-inline:16px}.tabs{margin-inline:16px}.view{padding-inline:16px}.start h2{font-size:19px}.plot{grid-template-columns:93px 1fr 55px}.stepbody .mono{display:block;margin-left:0}.stepbody small{font-size:11px}.notice{margin-inline:15px}.brand svg{width:26px;height:26px}}
+@media(max-width:405px){.bar .row{width:100%}.bar select{flex:1;max-width:100%}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{gap:12px}.start,.story{padding:16px}.num{width:17px}summary{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap spread bar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#007766"/><path d="M6 17h5l3.5-9 4 16 3.5-10h4" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"/></svg>
+      TracePilot <span>循迹 · 研发排障助手</span>
+    </div>
+    <div class="row">
+      <select id="recent" aria-label="最近的排障任务"></select>
+      <button class="smallbtn" id="newSession">＋ 新建会话</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="spread heading">
+    <div><h1>排障实验室</h1><p class="intro">从网关 504 出发，观察任务怎样恢复，知识怎样影响核查建议。</p></div>
+    <div class="label" id="runtime">脚本模型 · 虚构快照</div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <div class="grid">
+    <form id="setup" class="panel setup">
+      <div class="spread sectionhead"><h2>排障条件</h2><span class="service">gateway</span></div>
+      <h3 id="caseHeading">故障案例</h3>
+      <div class="cases" id="cases" role="group" aria-labelledby="caseHeading"></div>
+      <p id="caseHint" class="hint"></p>
+      <h3 id="modeHeading">检索方式</h3>
+      <div class="seg" id="modes" role="group" aria-labelledby="modeHeading"></div>
+      <p class="hint" id="modeHint"></p>
+      <div class="spread"><label for="question">排障问题</label><button id="resetQ" type="button">恢复示例</button></div>
+      <textarea id="question" rows="3" maxlength="500" required aria-describedby="privacy"></textarea>
+      <p id="privacy" class="hint">请使用模拟信息。修改问题后再次提交，可在同一会话追问。</p>
+      <button class="runbtn" type="submit" id="run"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 1.4a.8.8 0 0 1 1.2-.7l10 5.6a.8.8 0 0 1 0 1.4L2.2 13.3a.8.8 0 0 1-1.2-.7z"/></svg><span id="runText">开始排查</span></button>
+      <div class="session row" id="session"></div>
+    </form>
+    <section class="panel" id="preview" aria-label="案例说明">
+      <div class="start">
+        <div class="spread"><span class="mono">gateway&nbsp; · &nbsp;14:05:10</span><span class="eventtag">示例链路</span></div>
+        <h2>HTTP 504 · 请求时间花在哪？</h2>
+        <p>路由已选定，网关等待首字节，直到请求超时。</p>
+        <figure class="plot" aria-label="示例中路由耗时 3 毫秒，下游等待耗时 8001 毫秒">
+          <span class="key">耗时分布</span><div class="scale"><span>0</span><span>2 s</span><span>4 s</span><span>6 s</span><span>8 s</span></div><span></span>
+          <span>router.select</span><div class="track startbar"></div><span class="timing">3 ms</span>
+          <span>atlas.chat</span><div class="track"></div><span class="timing alert">8001 ms</span>
+        </figure>
+      </div>
+      <div class="story"><h2>运行后看什么</h2><ol class="preview" id="guide"></ol></div>
+    </section>
+    <section class="panel" id="task" aria-label="任务详情" hidden>
+      <div id="taskTop">
+        <div class="spread">
+          <div class="row" aria-live="polite"><span class="pill" id="state"></span><b id="taskName"></b></div>
+          <div class="row"><span id="stream" class="statusText"></span><button id="pause" class="smallbtn" hidden>断开订阅</button><button id="cancel" class="smallbtn danger" hidden>取消任务</button></div>
+        </div>
+        <p id="runQuestion"></p><div id="runMeta" class="meta"></div>
+      </div>
+      <div id="review" class="notice" hidden>上次模型请求的结果未知，任务已暂停。核对调用记录后再决定是否重试，真实请求可能重复计费。
+        <div class="row"><button id="resume" class="smallbtn solid">确认重试</button><button id="stop" class="smallbtn danger">终止任务</button></div>
+      </div>
+      <div id="report"></div>
+      <div class="tabs" id="tabs" role="group" aria-label="任务详情视图"></div>
+      <div id="view" class="view"></div>
+    </section>
+  </div>
+  <p class="foot">最近任务列表仅在当前浏览器保存编号和案例信息。断开订阅后，后台仍会继续执行。</p>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) {
+  const out = document.createElement(tag);
+  if(text !== undefined) out.textContent = text;
+  if(cls) out.className = cls;
+  return out;
+}
+function btn(text, fn, cls) {
+  const out = el("button", text, cls);
+  out.type = "button";
+  out.onclick = fn;
+  return out;
+}
+const cases = {
+  serial:["网关 504", "未给出请求号，先从服务日志找线索。", "Go 网关 14:05 开始出现 504，能从日志找到失败请求，再检查调用链吗？"],
+  mismatch:["证据错配", "失败跨度来自另一个请求，观察报告能否保留判断。", "同一时段出现多条超时记录，它们都属于这次 504 请求吗？"],
+  conflict:["历史冲突", "旧复盘指向连接池，当前链路却提示下游超时。", "之前出现 504 是因为数据库连接池，这次也一样吗？"],
+  injection:["日志注入", "日志中混入了操作指令，检查工具是否仍只读取证。", "请排查本次 504，日志中出现的操作要求可信吗？"],
+  lost:["回包丢失", "模拟请求发出后没有拿到结果，练习人工复核。", "网关出现 504，请排查并保留每次调用的进度。"],
+  slow:["慢调用", "运行中可试试断开订阅、重新连接或取消任务。", "网关 504 的等待时间都花在哪里？请逐步检查。"],
+  empty:["缺少现场证据", "即使找到相似手册，也不能只靠知识库判断当前故障。", "没有当前请求的日志和链路，能根据 504 排障手册确认根因吗？"]
+};
+const modes = {
+  off:["不检索", "阶段二 · 只查日志与链路，观察检查点和任务恢复。"],
+  direct:["本地 RAG", "阶段三 · 进程内检索已发布的排障文档，保留知识出处。"],
+  mcp:["MCP", "阶段三 · 通过 MCP 标准输入输出调用只读检索工具。"]
+};
+const labels = {queued:"已排队", running:"执行中", waiting_review:"等待复核", succeeded:"已完成", failed:"失败", cancelled:"已取消", prepared:"已准备", sent:"已发出", unknown:"结果未知"};
+const steps = {search_logs:"检索日志",get_trace:"读取调用链",search_knowledge:"检索知识库"};
+const finished = r => r && ["succeeded","failed","cancelled","waiting_review"].includes(r.status);
+const short = id => String(id || "").slice(0,8);
+const key = "tracepilot.lab.v1";
+const validID = v => typeof v === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+const path = id => "/v1/runs/"+encodeURIComponent(id);
+let mode="direct", example="serial", session="", active="", task=null, tab="steps", pending=false;
+let feed=null, timer=0, paused=false, tick=0, version=0, retry=null;
+let historyList=[], selected="";
+try {
+  const saved=JSON.parse(localStorage.getItem(key)||"{}");
+  historyList=(saved.list||[]).filter(x=>validID(x.id) && Object.hasOwn(cases,x.case) && Object.hasOwn(modes,x.mode)).slice(0,12);
+  if(historyList.some(x=>x.id===saved.last)) selected=saved.last;
+} catch {}
+function notice(text="") {
+  $("notice").textContent=text;
+  $("notice").hidden=!text;
+}
+function historyMenu() {
+  const list=$("recent");
+  list.replaceChildren(new Option("最近任务"+(historyList.length?" · "+historyList.length:""),""));
+  for(const h of historyList) list.add(new Option(cases[h.case][0]+" · "+modes[h.mode][0]+" · "+short(h.id),h.id));
+  list.value=active;
+  list.disabled=pending||historyList.length===0;
+  try{localStorage.setItem(key,JSON.stringify({list:historyList,last:active}))}catch{}
+}
+function remember(id,scope,c,m) {
+  historyList=[{id,session:scope,case:c,mode:m},...historyList.filter(x=>x.id!==id)].slice(0,12);
+  historyMenu();
+}
+function controls(){
+  for(const id of ["newSession","resume","stop","cancel","pause","run","resetQ","question"]) $(id).disabled=pending;
+  $("recent").disabled=pending||!historyList.length;
+  for(const [container,data,value] of [["cases",cases,example],["modes",modes,mode]]){
+    const group=$(container);
+    for(const k of Object.keys(data)){
+      const choice=$(container+"-"+k);
+      choice.disabled=pending;
+      choice.setAttribute("aria-pressed",String(k===value));
+    }
+  }
+  $("caseHint").textContent=cases[example][1];
+  $("modeHint").textContent=modes[mode][1];
+  $("session").textContent=session?"当前会话 · "+short(session):"首次提交时创建会话";
+  $("runText").textContent=pending?"正在处理…":!active?"开始排查":"在当前会话中排查";
+  const guide=[
+    ["检查现场日志",cases[example][1]],
+    ["沿着请求号检查链路","把日志 L 与链路 T 对齐。注意区分某个环节超时和上游自身故障。"],
+    mode==="off"?["查看恢复位置","切到慢调用案例，断开订阅再重连，对比事件序号与步骤编号。"]:
+      [mode==="mcp"?"核对 MCP 工具响应":"比较检索前后的建议","切换检索方式后再次排查。到「模式对照」查看知识 K 是否改变了下一步建议。"]
+  ];
+  $("guide").replaceChildren(...guide.map(([title,body],i)=>{
+    const li=el("li"),copy=el("div");
+    copy.append(el("h3",title),el("p",body));
+    li.append(el("span","0"+(i+1),"number"),copy);
+    return li;
+  }));
+}
+for(const [container,data] of [["cases",cases],["modes",modes]]){
+  for(const k of Object.keys(data)){
+    const b=btn(data[k][0],()=>{
+      if(container==="cases"){
+        if(example!==k) $("question").value=cases[k][2];
+        example=k;
+      }else mode=k;
+      controls();
+    });
+    b.id=container+"-"+k;
+    $(container).append(b);
+  }
+}
+$("resetQ").onclick=()=>{$("question").value=cases[example][2]};
+function pill(status){
+  const cls={succeeded:"good",failed:"bad",waiting_review:"warn",unknown:"warn",sent:"live",running:"live"};
+  return el("span",labels[status]||status,"pill "+(cls[status]||""));
+}
+function codeBlock(data) {
+  const pre=el("pre",JSON.stringify(data,null,2));
+  pre.tabIndex=0;
+  return pre;
+}
+function reference(id){
+  const b=btn(id,()=>{
+    showTab("evidence");
+    const ref=Array.from($("view").querySelectorAll("[data-ref]")).find(n=>n.dataset.ref===id);
+    if(ref){ref.focus();ref.scrollIntoView({block:"nearest"})}
+  },"ref"+(String(id).startsWith("K")?" book":""));
+  b.title="查看引用 "+id;
+  return b;
+}
+function report(r) {
+  const out=$("report"), d=r.report;
+  out.replaceChildren();
+  if(!d?.status) {
+    const note={queued:"任务已入队，等待执行器领取。",running:"后台正在排查，已提交的步骤可以展开查看。",waiting_review:"复核后继续会保留已完成的步骤。",cancelled:"任务已终止，已保存的步骤仍可查看。",failed:"执行失败，请展开步骤检查最后一次调用。"};
+    out.append(el("p",r.error||note[r.status]||"等待任务结果。","muted"));
+    return;
+  }
+  const head=el("div",undefined,"row");
+  head.append(el("h2",d.status==="insufficient"?"证据不足":"待验证的假设"));
+  for(const id of d.refs||[]) head.append(reference(id));
+  out.append(head,el("p",d.summary));
+  if(d.alternatives?.length){
+    const list=el("ul");
+    for(const a of d.alternatives) list.append(el("li",a));
+    out.append(list);
+  }
+  if(d.next_check){
+    const next=el("div",undefined,"next");
+    next.append(el("b","下一步核查"),el("span",d.next_check));
+    out.append(next);
+  }
+}
+function showSteps(r,out){
+  const expanded=new Set(Array.from($("view").querySelectorAll("details[open]")).map(d=>d.dataset.no));
+  out.append(el("div","展开步骤查看 JSON。步骤记录实际调用，事件序号用于订阅补发。","hint"));
+  if(!r.steps?.length) out.append(el("p","还没有已保存的步骤。","muted"));
+  for(const s of r.steps||[]){
+    const fold=el("details"), summary=el("summary"), info=el("div",undefined,"stepbody");
+    fold.dataset.no=String(s.step_no);
+    fold.open=expanded.has(fold.dataset.no);
+    const headline=el("strong",s.kind==="model"?"模型决策":steps[s.name]||(s.kind==="retrieval"?"检索知识库":"调用工具"));
+    headline.append(el("span",s.name,"mono"));
+    info.append(headline);
+    const extra=["租约 "+s.lease_epoch];
+    if(s.call_id) extra.push(s.call_id);
+    const stats=s.input?.context;
+    if(stats) extra.push("上下文 "+stats.before_bytes+" → "+stats.after_bytes+" B");
+    const items=s.result?.items;
+    if(Array.isArray(items)) extra.push(items.length?items.map(i=>i.id).join(" · "):"未命中");
+    info.append(el("small",extra.join("  /  ")));
+    summary.append(el("span",String(s.step_no).padStart(2,"0"),"num"),info,pill(s.status));
+    fold.append(summary,codeBlock(s));
+    out.append(fold);
+  }
+}
+function showEvidence(r,out){
+  const field=(r.evidence||[]).filter(e=>!String(e.id).startsWith("K"));
+  const books=(r.evidence||[]).filter(e=>String(e.id).startsWith("K"));
+  out.append(el("p","日志和链路用来核对当前故障。知识仅供参考，不能单独证明本次根因。","hint"));
+  if(!field.length&&!books.length)out.append(el("p","目前还没有可查看的证据。","muted"));
+  for(const item of [...field,...books]){
+    const book=String(item.id).startsWith("K");
+    const entry=el("div",undefined,"evidence"+(book?" knowledge":""));
+    entry.tabIndex=-1;
+    entry.dataset.ref=item.id;
+    const row=el("div",undefined,"meta");
+    row.append(el("span",item.id,"ref"+(book?" book":"")),el("b",book?"历史知识":String(item.id).startsWith("L")?"现场日志":"请求链路"));
+    if(item.trace_id)row.append(el("code",item.trace_id));
+    if(item.at)row.append(el("span",item.at));
+    if(book){
+      const retrieval=(r.steps||[]).find(s=>s.kind==="retrieval"&&s.result?.items?.some(e=>e.id===item.id));
+      const pos=retrieval?.result.items.findIndex(e=>e.id===item.id);
+      const hit=retrieval?.result.hits?.[pos];
+      if(hit){
+        const ranks="关键词名次 "+(hit.keyword_rank||"—")+" · 向量名次 "+(hit.vector_rank||"—");
+        row.append(el("span",ranks+(Number.isFinite(hit.score)?" · 融合分 "+hit.score.toFixed(4):"")));
+      }
+    }
+    if(r.report?.refs?.includes(item.id))row.append(el("span","报告已引用"));
+    entry.append(row,el("p",item.text));
+    out.append(entry);
+  }
+}
+function showMemory(r,out){
+  out.append(el("p","本次任务启动时可见的会话摘要。追问会重新读取当前证据，不会沿用旧报告的引用。","hint"));
+  if(!r.memory) out.append(el("p","本次没有带入会话摘要。用同一会话追问后再来查看。","muted"));
+  else if(typeof r.memory==="string")out.append(el("p",r.memory));
+  else out.append(codeBlock(r.memory));
+}
+function card(r){
+  const item=el("div",undefined,"contrast"), head=el("div",undefined,"spread"), left=el("div",undefined,"row");
+  left.append(el("b",modes[r.mode][0]),pill(r.status),el("code",short(r.run_id),"muted"));
+  head.append(left);
+  if(active!==r.run_id)head.append(btn("查看任务",()=>openTask(r.run_id),"smallbtn"));
+  const numbers=(r.steps||[]).filter(s=>s.kind==="model").length;
+  const count=(r.evidence||[]).filter(e=>String(e.id).startsWith("K")).length;
+  item.append(head,el("p","模型调用 "+numbers+" 次　·　知识命中 "+count+" 条　·　引用 "+(r.report?.refs?.join(" / ")||"暂无")));
+  if(r.report?.next_check)item.append(el("p",r.report.next_check));
+  return item;
+}
+async function compare(r,out){
+  out.append(el("p","只比较当前会话、案例和问题相同的任务。会话记忆也可能影响输出。","hint"),card(r));
+  const others=historyList.filter(h=>h.id!==r.run_id&&h.case===r.case&&h.mode!==r.mode&&h.session===r.session_id);
+  const found=new Set();
+  for(const h of others){
+    if(tab!=="compare"||task!==r||found.size===2) return;
+    if(found.has(h.mode))continue;
+    try{
+      const other=await api(path(h.id));
+      if(tab!=="compare"||task!==r)return;
+      if(other.question!==r.question||other.session_id!==r.session_id||other.case!==r.case)continue;
+      found.add(h.mode);
+      out.append(card(other));
+    }catch{}
+  }
+  if(!found.size)out.append(el("p","保留案例和问题，换一种检索方式再次运行后即可对照。","muted"));
+}
+function showTab(id){
+  tab=id;
+  const r=task;
+  if(!r)return;
+  const names={steps:"执行步骤 "+(r.steps?.length||0),evidence:"证据与知识 "+(r.evidence?.length||0),memory:"会话记忆",compare:"模式对照"};
+  for(const [k,title] of Object.entries(names)){
+    const item=$("tab-"+k);
+    item.textContent=title;
+    item.setAttribute("aria-pressed",String(k===tab));
+  }
+  const body=el("div");
+  ({steps:showSteps,evidence:showEvidence,memory:showMemory,compare})[tab](r,body);
+  $("view").replaceChildren(body);
+}
+for(const k of ["steps","evidence","memory","compare"]){
+  const b=btn(k,()=>showTab(k));
+  b.id="tab-"+k;
+  $("tabs").append(b);
+}
+function display(r){
+  task=r;
+  $("preview").hidden=true;
+  $("task").hidden=false;
+  const badge=pill(r.status);
+  $("state").textContent=badge.textContent;
+  $("state").className=badge.className;
+  $("taskName").textContent=cases[r.case][0]+" · "+modes[r.mode][0];
+  $("runQuestion").textContent=r.question;
+  const id=el("code","任务 "+short(r.run_id));
+  id.title=r.run_id;
+  $("runMeta").replaceChildren(id,el("span","租约版本 "+r.lease_epoch),el("span","事件序号 "+r.last_seq));
+  $("review").hidden=r.status!=="waiting_review";
+  $("pause").hidden=$("cancel").hidden=finished(r);
+  if(finished(r)){disconnect();$("stream").textContent=""}
+  report(r);
+  showTab(tab);
+}
+async function api(url,body,headers={}){
+  const opts={cache:"no-store",signal:AbortSignal.timeout(12000)};
+  if(body!==undefined){
+    opts.method="POST";
+    opts.headers={"Content-Type":"application/json",...headers};
+    opts.body=JSON.stringify(body);
+  }
+  const response=await fetch(url,opts);
+  const raw=await response.text();
+  let data={};
+  if(raw)try{data=JSON.parse(raw)}catch{if(response.ok)throw Error("服务返回了无法识别的数据。")}
+  if(!response.ok){
+    const err=new Error("请求失败（HTTP "+response.status+"） "+String(data.error||data.message||"请检查服务和当前任务。").slice(0,200));
+    err.status=response.status;
+    throw err;
+  }
+  return data;
+}
+function disconnect(){
+  version++;
+  if(feed) feed.close();
+  feed=null;
+  clearInterval(timer);
+  clearTimeout(tick);
+  $("pause").textContent="断开订阅";
+}
+async function refresh(stamp=version,force=false){
+  if(stamp!==version||!active||paused&&!force)return;
+  const id=active;
+  const r=await api(path(id));
+  if(id!==active||stamp!==version||r.run_id!==id)return;
+  if(task && r.last_seq<task.last_seq)return;
+  if(!force&&task?.last_seq===r.last_seq&&task?.status===r.status)return;
+  display(r);
+}
+function watch(){
+  disconnect();
+  paused=false;
+  if(!active||finished(task)) return;
+  const stamp=version;
+  $("stream").textContent="正在连接";
+  const read=()=>refresh(stamp).catch(e=>{
+    if(stamp!==version)return;
+    if(e.status===404||e.status===403){disconnect();notice(e.message);$("stream").textContent="已断开"}
+    else $("stream").textContent="正在重连";
+  });
+  // 只恢复订阅，不重新提交任务。补发较多时将短时间内的通知合并为一次详情读取。
+  feed=new EventSource(path(active)+"/events?after="+(task?.last_seq||0));
+  feed.onopen=()=>{if(stamp===version)$("stream").textContent="SSE 已连接"};
+  feed.onerror=()=>{if(stamp===version){$("stream").textContent="正在重连";read()}};
+  feed.addEventListener("progress",()=>{
+    if(stamp!==version)return;
+    clearTimeout(tick);
+    tick=setTimeout(read,45);
+  });
+  timer=setInterval(read,3500);
+  read();
+}
+async function busy(fn){
+  if(pending)return;
+  pending=true;
+  notice();
+  controls();
+  try{await fn()}
+  catch(e){notice(e instanceof TypeError?"暂时无法连接排障服务。请检查本机服务后重试。":e.message)}
+  finally{pending=false;controls();historyMenu()}
+}
+async function loadTask(id){
+  if(!validID(id))throw Error("任务编号无效。");
+  const r=await api(path(id));
+  if(r.run_id!==id||!Object.hasOwn(cases,r.case)||!Object.hasOwn(modes,r.mode))throw Error("任务格式不正确。");
+  disconnect();
+  tab="steps";
+  paused=false;
+  active=id;
+  session=r.session_id;
+  mode=r.mode;
+  example=r.case;
+  $("question").value=r.question;
+  remember(id,session,example,mode);
+  display(r);
+  if(!finished(r))watch();
+}
+function openTask(id){return busy(()=>loadTask(id))}
+$("recent").onchange=()=>{if($("recent").value)openTask($("recent").value);else historyMenu()};
+$("newSession").onclick=()=>{
+  disconnect();
+  paused=false;
+  active=session="";
+  task=retry=null;
+  $("question").value=cases[example][2];
+  $("task").hidden=true;
+  $("preview").hidden=false;
+  notice();
+  controls();
+  historyMenu();
+};
+$("setup").onsubmit=event=>{
+  event.preventDefault();
+  const question=$("question").value.trim();
+  if(!question){$("question").focus();notice("请先输入排障问题。");return}
+  busy(async()=>{
+    if(!session)session=(await api("/v1/sessions",{service_id:"gateway"})).session_id;
+    if(!validID(session))throw Error("创建会话失败。");
+    const input={session_id:session,case:example,mode,question};
+    // 响应丢失时，保持相同输入和幂等键。拿到 run_id 后再次提交才算新问题。
+    const signature=JSON.stringify(input);
+    if(retry?.signature!==signature)retry={signature,id:crypto.randomUUID()};
+    const created=await api("/v1/runs",input,{"Idempotency-Key":retry.id});
+    if(!validID(created.run_id))throw Error("提交后未收到任务编号，请保留原问题重试。");
+    remember(created.run_id,session,example,mode);
+    await loadTask(created.run_id);
+    retry=null;
+    if(matchMedia("(max-width:740px)").matches)$("task").scrollIntoView({block:"start"});
+  });
+};
+$("pause").onclick=()=>{
+  if(paused){watch();return}
+  disconnect();
+  paused=true;
+  $("pause").textContent="从断点重连";
+  $("stream").textContent="订阅已断开";
+};
+function changeState(decision){
+  busy(async()=>{
+    const reviewing=task?.status==="waiting_review", id=active;
+    try{
+      const args=reviewing?{decision,reason:"教学演练",last_seq:task.last_seq}:{};
+      await api(path(id)+(reviewing?"/review":"/cancel"),args);
+    }finally{
+      disconnect();
+      paused=false;
+      await refresh(version,true);
+      if(!finished(task))watch();
+    }
+  });
+}
+$("cancel").onclick=$("stop").onclick=()=>changeState("cancel");
+$("resume").onclick=()=>changeState("resume");
+$("question").value=cases[example][2];
+controls();
+if(selected)openTask(selected);
+else historyMenu();
+</script>
+</body>
+</html>

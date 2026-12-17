@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    participant U as 值班工程师
+    participant A as Go API
+    participant P as PostgreSQL
+    participant W as Worker
+    participant M as 模型
+    participant T as 只读工具网关
+    U->>A: POST /v1/runs，查询 14:05 后网关 504，选中 gw81
+    A->>P: 校验工作区、成员、服务权限和会话归属
+    alt 无权限
+        A-->>U: 403，拒绝查询
+    else 已授权
+        A->>P: 同一事务创建 queued 任务并追加事件
+        Note over A,P: 同一用户重用幂等键时校验请求摘要<br/>输入相同返回原任务，输入不同返回 409
+        A-->>U: 202，返回任务编号
+        U->>A: GET /v1/runs/{id}/events
+        Note over U,A: SSE 断线不取消任务，重连时按 Last-Event-ID 续传
+        W->>P: 短事务领取任务，递增 lease_epoch
+        Note over W,P: 每步写入检查租约持有者、版本和有效期<br/>外部调用期间不持有数据库事务
+        W->>P: 保存模型调用意图，发送前标记 sent
+        W->>M: 脱敏问题与允许调用的工具定义
+        alt 响应丢失，无法确定上游调用结果
+            W->>P: 步骤标为 unknown，任务转 waiting_review
+            A->>P: 读取待复核事件
+            A-->>U: SSE 通知，核对用量和结果后决定是否继续
+        else 返回原生工具调用
+            M-->>W: search_logs 与 get_trace
+            Note over W,T: 每次调用重新鉴权，注入服务与时间窗<br/>若尚无授权请求号，先查日志再决定是否查链路
+            par 查日志
+                W->>T: search_logs，限定已选请求
+                T-->>W: L1，gw81 等待首字节超时
+            and 查链路
+                W->>T: get_trace，限定授权编号 gw81
+                T-->>W: T1 路由 3 ms，T2 下游调用 8001 ms
+            end
+            W->>P: 提交步骤、脱敏证据和事件
+            W->>M: 按各自的 tool_call_id 回填两份结果
+            M-->>W: 初步假设、引用 L1 和 T2、下一步检查
+            W->>W: 校验结构、授权范围、引用与证据关联
+            W->>P: 原子写入报告、引用、succeeded 状态和完成事件
+            A->>P: 按任务和事件序号读取新增事件
+            A-->>U: SSE 返回报告，仍需核查下游延迟与超时预算
+        end
+    end
+    Note over P,W: 若 Worker 中断，租约到期后由新 Worker 接管并读取检查点<br/>已完成步骤不重放，未确认的模型请求先复核

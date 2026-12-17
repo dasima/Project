@@ -1,0 +1,21 @@
+# Copy to private/team.local.ps1 before editing. Dot-source locally.
+# Default values are local-only. Do not store secrets in source control.
+$env:TP_PROMETHEUS = 'http://127.0.0.1:18936'
+$env:TP_LOKI = 'http://127.0.0.1:18937'
+$env:TP_JAEGER = 'http://127.0.0.1:18938'
+$env:TP_SIMULATOR = 'http://127.0.0.1:18935'
+$env:TP_GIT_DIR = 'runtime/monitor-git'
+$env:TP_OTLP_ENDPOINT = ''
+$env:TP_ENABLE_LIVE = '0'
+$env:TP_ENABLE_EMBED = '0'
+# Use your secret manager to inject any password or API key into the process.
+# $env:TP_TEAM_DATABASE_URL = 'postgres://USER@HOST:5432/tracepilot_team?sslmode=verify-full'
+# $env:TP_TLS_CERT = 'D:\private\tracepilot.crt'
+# $env:TP_TLS_KEY = 'D:\private\tracepilot.key'
+# $env:TRACEPILOT_ENDPOINT = 'https://model.example.invalid/v1/chat/completions'
+# $env:TRACEPILOT_MODEL = 'pinned-model-version'
+# $env:TRACEPILOT_EMBED_ENDPOINT = 'https://model.example.invalid/v1/embeddings'
+# $env:TRACEPILOT_EMBED_MODEL = 'embedding-model-version-1024'
+# $env:TP_CURRENCY = 'CNY'
+# $env:TP_INPUT_PRICE = '<price per 1M input tokens>'
+# $env:TP_OUTPUT_PRICE = '<price per 1M output tokens>'

@@ -1,0 +1,73 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search_logs",
+      "description": "按固定模板读取脱敏日志。selected_request 只查已由用户选定、经授权的请求。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string",
+            "enum": [
+              "http_5xx",
+              "upstream_timeout",
+              "pool_wait_timeout",
+              "upstream_429",
+              "error"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "selected_request",
+              "service"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "signal",
+          "scope",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_trace",
+      "description": "按本任务中已授权的请求别名读取调用链。别名来自用户选定的请求或本轮工具返回的可用别名。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "critical_path",
+              "failed_spans",
+              "summary"
+            ]
+          }
+        },
+        "required": [
+          "trace_id",
+          "view"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

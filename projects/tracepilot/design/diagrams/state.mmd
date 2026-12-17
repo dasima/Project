@@ -1,0 +1,32 @@
+stateDiagram-v2
+    %% 这里的状态属于 runs。步骤状态由 steps.status 单独记录。
+    state "queued · 等待领取" as queued
+    state "running · 执行中" as running
+    state "waiting_review · 等待人工复核" as waiting_review
+    state "succeeded · 已交付报告" as succeeded
+    state "failed · 执行失败" as failed
+    state "cancelled · 已取消" as cancelled
+    [*] --> queued : 幂等创建
+    queued --> running : 领取租约并递增版本
+    running --> running : 过期接管，递增版本并读取检查点
+    running --> queued : 可重试的只读错误，退避后再领取
+    running --> waiting_review : 已发出的模型请求结果未知
+    waiting_review --> queued : 已核实且允许继续
+    waiting_review --> failed : 无法安全继续
+    running --> succeeded : 有依据的假设或证据不足报告通过校验
+    running --> failed : 权限失效或不可恢复的错误
+    queued --> cancelled : 取消排队
+    running --> cancelled : 取消执行，阻止旧租约继续写入
+    waiting_review --> cancelled : 人工终止
+    succeeded --> [*]
+    failed --> [*]
+    cancelled --> [*]
+    note right of running
+        步骤依次记录 prepared、sent 和终态。
+        租约过期后旧 Worker 无权提交。
+        只读工具超时可在预算内重试。
+    end note
+    note right of waiting_review
+        模型调用已标为 sent 且没有确认响应时，
+        步骤转 unknown，先核对调用记录与费用。
+    end note

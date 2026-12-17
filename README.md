@@ -20,6 +20,7 @@
 - [抓斗天车自动化系统](projects/crane-yard/README.md) — 基于 Node.js 和 SQLite 的料场数字孪生仿真系统，支持三维料场与历史回放、双天车调度、设备监控、库存记账、报警处置和统计报表。
 - [素叶拍卖微信小程序](projects/suye-auction/README.md) — 和田玉限时拍卖本地演示，包含原生微信小程序、买家网页、运营后台和 Node.js / SQLite 服务，支持实时与代理出价、延时结拍、保证金管理和送拍结算。
 - [chy 多模型聊天与 API 网关](projects/chy-gateway/README.md) — 基于 Go、PostgreSQL 和 Redis 的多模型聊天与开发者 API 平台，支持在同一会话中切换 GPT、Claude、DeepSeek、通义千问、MiniMax 和 Grok，按用量计费，并提供 Prometheus 监控和 Kubernetes 部署配置。
+- [循迹 TracePilot · 研发排障助手](projects/tracepilot/README.md) — 基于 Go、PostgreSQL 和 pgvector 的只读排障 Agent，关联日志、指标、调用链和发布记录，检索故障手册并生成带证据引用的报告，支持回归评测和团队权限管理。
 
 集运系统的启动入口：
 

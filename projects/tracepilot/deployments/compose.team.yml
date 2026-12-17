@@ -1,0 +1,17 @@
+name: tracepilot-team
+services:
+  database:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tracepilot
+      POSTGRES_DB: tracepilot_team
+      POSTGRES_PASSWORD: ${TP_DB_PASSWORD:?run start-team.ps1 first}
+    ports: ["127.0.0.1:55484:5432"]
+    volumes: ["teamdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracepilot -d tracepilot_team"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  teamdata: {}

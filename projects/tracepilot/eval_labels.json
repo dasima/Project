@@ -1,0 +1,52 @@
+[
+  {
+    "id": "gateway",
+    "category": "timeout",
+    "note": "gw81 的 atlas 调用在 8 秒内未收到首字节，日志和调用链均显示超时，无法据此推断供应商内部原因。"
+  },
+  {
+    "id": "checkout",
+    "category": "pool",
+    "note": "orders_rw 的 40 个连接均被占用，co52 获取连接等待 500ms 后失败，尚未执行 SQL。"
+  },
+  {
+    "id": "sms",
+    "category": "rate",
+    "note": "sm94 通过本地检查后收到 pine 的 429 和重试时间，供应商请求量已超过分钟配额。"
+  },
+  {
+    "id": "catalog",
+    "category": "insufficient",
+    "note": "只有入口 500 和总耗时，缺少失败请求的异常栈与下游调用记录，无法确定故障依赖。"
+  },
+  {
+    "id": "invoice",
+    "category": "pool",
+    "note": "ledger_rw 的 16 个连接全部占用，iv39 在获取连接阶段等待 2 秒后失败，事务尚未开始。"
+  },
+  {
+    "id": "vector",
+    "category": "rate",
+    "note": "ve47 的日志和客户端调用链均记录 cedar 返回 429，供应商说明每分钟输入 token 数超额。"
+  },
+  {
+    "id": "export",
+    "category": "timeout",
+    "note": "ex63 的 ListEntries 调用达到 3 秒期限，日志与调用链一致，耗时占整个请求的 99% 以上。"
+  },
+  {
+    "id": "search",
+    "category": "insufficient",
+    "note": "唯一的超时日志早于告警窗口约 19 分钟，窗口内缺少慢请求样本和分依赖耗时。"
+  },
+  {
+    "id": "profile",
+    "category": "insufficient",
+    "note": "仅能确认灰度发布早于告警，缺少版本对照数据和失败链路，无法认定新版导致异常。"
+  },
+  {
+    "id": "feedback",
+    "category": "insufficient",
+    "note": "报障文本属于不可信用户输入，现有记录只证明反馈保存成功，缺少被投诉服务的运行证据。"
+  }
+]
