@@ -385,7 +385,7 @@ go build -o chy ./cmd/chy
 | [test_chat_transport.cjs](ops/test_chat_transport.cjs) | 离线测试多轮请求、流式解析、取消操作和结算结果查询。 |
 | [test_chat_ui.cjs](ops/test_chat_ui.cjs) | 在浏览器中回归测试本地和离线聊天界面的模型切换、对话与费用展示。 |
 | [test_readme.py](ops/test_readme.py) | 检查本索引的文件链接、说明和重复项，在 Git 工作区核对已跟踪文件是否有遗漏。 |
-| [test_console.py](ops/test_console.py) | 测试代理访问范围、凭据隔离、离线预览及演示账本校验。 |
+| [test_console.py](ops/test_console.py) | 测试代理访问范围、凭据隔离、离线预览、演示账本及容灾演练使用的模型目录。 |
 | [test_discover_models.py](ops/test_discover_models.py) | 模拟供应商目录，验证分页、精确匹配、错误处理和敏感信息保护。 |
 | [test_verify_business.py](ops/test_verify_business.py) | 离线验证预算限制、费用取整、余额偏差检测及供应商账单复核。 |
 
