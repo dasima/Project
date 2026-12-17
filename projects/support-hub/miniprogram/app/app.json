@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/support/index"],
+  "window": {
+    "navigationBarTitleText": "云答智能客服",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f8ff"
+  },
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: support-hub-public
+spec:
+  ingressClassName: public
+  tls:
+    - hosts:
+        - support.example.com
+      secretName: support-hub-tls
+  rules:
+    - host: support.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Exact
+            backend: &customer
+              service:
+                name: support-hub
+                port:
+                  name: http
+          - path: /assets
+            pathType: Prefix
+            backend: *customer
+          - path: /api/home
+            pathType: Exact
+            backend: *customer
+          - path: /api/ask
+            pathType: Exact
+            backend: *customer
+          - path: /api/choose
+            pathType: Exact
+            backend: *customer
+          - path: /api/feedback
+            pathType: Exact
+            backend: *customer
+          - path: /api/handoff
+            pathType: Exact
+            backend: *customer

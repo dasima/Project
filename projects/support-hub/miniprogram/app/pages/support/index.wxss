@@ -1,0 +1,9 @@
+page { background: #f5f8ff; color: #172944; }
+.fallback { padding: 20vh 58rpx 60rpx; text-align: center; }
+.badge { width: 94rpx; height: 94rpx; border-radius: 50%; background: #e1ebff; color: #3665ef; font-size: 64rpx; line-height: 94rpx; margin: 0 auto 32rpx; }
+.title { font-size: 38rpx; font-weight: 600; }
+.hint { color: #546a88; margin: 20rpx auto 56rpx; max-width: 510rpx; font-size: 28rpx; line-height: 1.7; }
+button { width: 100%; max-width: 500rpx; font-size: 32rpx; line-height: 92rpx; min-height: 44px; border-radius: 20rpx; }
+button::after { border: 0; }
+.retry { background: #3665ef; color: white; }
+.back { color: #3665ef; margin-top: 18rpx; background: transparent; }

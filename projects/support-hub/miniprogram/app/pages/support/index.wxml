@@ -1,0 +1,8 @@
+<web-view wx:if="{{!failed}}" src="{{url}}" bind:load="onWebLoad" bind:error="onWebError"></web-view>
+<view wx:else class="fallback">
+  <view class="badge" aria-hidden="true">!</view>
+  <view class="title">暂时无法打开客服</view>
+  <view class="hint">请检查网络后重试。如果仍无法连接，请稍后再试。</view>
+  <button class="retry" bindtap="retry">重新加载</button>
+  <button class="back" bindtap="back">返回</button>
+</view>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 490" width="1060" height="490" role="img" aria-labelledby="title desc">
+<title id="title">云答智能客服部署架构</title>
+<desc id="desc">用户和运营通过隔离的公网与私网入口进入同一 Kubernetes 服务的两个副本。业务数据集中存入 PostgreSQL。可选的百炼接口仅接收获准的文本。</desc>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#197b76"/></marker>
+  <style>
+   text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:16px;fill:#456479}
+   .cap{letter-spacing:1.8px;fill:#146b66;font-weight:700;font-size:15px}
+   .title{font-size:20px;fill:#12304a;font-weight:700}
+   .lite{fill:white;font-size:19px;font-weight:700}
+   .sub{fill:#c6e8e8;font-size:16px}
+   .arr{stroke:#197b76;stroke-width:2.2;fill:none;marker-end:url(#a)}
+   .panel{fill:#fff;stroke:#ccdbe2;stroke-width:1.4}
+  </style>
+</defs>
+<rect width="1060" height="490" fill="#f4f8fa" rx="14"/>
+<text class="cap" x="22" y="38">01　客户端</text><text class="cap" x="326" y="38">02　网络边界</text>
+<text class="cap" x="660" y="38">03　Kubernetes · Linux amd64</text>
+<rect class="panel" x="22" y="60" width="250" height="111" rx="9"/>
+<text class="title" x="41" y="91">用户端 H5</text>
+<text x="41" y="119">PC、手机浏览器、App</text>
+<text x="41" y="145">微信小程序 web-view</text>
+<rect class="panel" x="22" y="206" width="250" height="111" rx="9"/>
+<text class="title" x="41" y="237">自营工作台</text>
+<text x="41" y="265">运营人员与人工客服</text>
+<text x="41" y="291">办公网或 VPN 登录</text>
+<path class="arr" d="M272 115H322"/><path class="arr" d="M272 262H322"/>
+<rect class="panel" x="326" y="60" width="255" height="111" rx="9"/>
+<text class="title" x="345" y="91">公网网关</text>
+<text x="345" y="119">仅放行 H5、静态资源</text>
+<text x="345" y="145">和指定的用户 API</text>
+<rect class="panel" x="326" y="206" width="255" height="111" rx="9"/>
+<text class="title" x="345" y="237">私网网关</text>
+<text x="345" y="265">独立的接入控制与路由</text>
+<text x="345" y="291">允许登录和运营 API</text>
+<path class="arr" d="M581 115H655"/><path class="arr" d="M581 261H619V137H655"/>
+<rect x="660" y="60" width="378" height="257" rx="10" fill="#12304a"/>
+<text x="849" y="97" class="lite" text-anchor="middle">Service · ClusterIP :80</text>
+<text x="849" y="124" class="sub" text-anchor="middle">按就绪端点分发到容器 8080</text>
+<path d="M849 141V154M765 168V154H933V168" fill="none" stroke="#87c8c2" stroke-width="2"/>
+<rect x="688" y="168" width="153" height="49" rx="6" fill="#22506a"/>
+<rect x="857" y="168" width="153" height="49" rx="6" fill="#22506a"/>
+<text x="765" y="199" class="lite" text-anchor="middle">Go 副本 A</text>
+<text x="933" y="199" class="lite" text-anchor="middle">Go 副本 B</text>
+<text x="849" y="252" class="sub" text-anchor="middle">候选检索 · 话术质检 · 人工接管</text>
+<text x="849" y="282" class="sub" text-anchor="middle">共享签名密钥，各自缓存向量</text>
+<path class="arr" d="M849 317V372"/>
+<path class="arr" stroke-dasharray="7 5" d="M704 317V346H411V372"/>
+<rect class="panel" x="22" y="375" width="559" height="93" rx="9"/>
+<text class="title" x="41" y="409">阿里云百炼　·　可选，默认关闭</text>
+<text x="41" y="440">文本向量、候选重排、辅助质检。异常时保留本地检索和规则。</text>
+<rect x="660" y="375" width="378" height="93" rx="9" fill="#dfefec" stroke="#b3d8d1"/>
+<text class="title" x="680" y="409">PostgreSQL 17　·　外部主库</text>
+<text x="680" y="440">知识与版本、问答、评分、复核待办</text>
+</svg>

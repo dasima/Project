@@ -1,0 +1,12 @@
+{
+  "description": "云答智能客服的微信入口",
+  "projectname": "cloud-support",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "app/",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true
+  }
+}

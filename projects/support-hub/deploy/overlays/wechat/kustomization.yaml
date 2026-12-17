@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../public
+patches:
+  - path: mount.yaml
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: support-hub-public
+    patch: |-
+      - op: add
+        path: /spec/rules/0/http/paths/-
+        value:
+          # Replace this one filename with the one issued for the business domain.
+          path: /REPLACE_WITH_WECHAT_FILENAME.txt
+          pathType: Exact
+          backend:
+            service:
+              name: support-hub
+              port:
+                name: http

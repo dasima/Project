@@ -1,0 +1,23 @@
+# Only for a separate private ingress controller reachable by authorized staff.
+# Use split DNS. Never set this to the public controller's class.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: support-hub-internal
+spec:
+  ingressClassName: private
+  tls:
+    - hosts:
+        - support.example.com
+      secretName: support-hub-tls
+  rules:
+    - host: support.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: support-hub
+                port:
+                  name: http

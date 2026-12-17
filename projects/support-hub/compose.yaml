@@ -1,0 +1,19 @@
+name: support-hub
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: supporthub
+      POSTGRES_USER: supporthub
+      POSTGRES_PASSWORD: ${SUPPORT_DB_PASSWORD:-supporthub_local_only}
+    ports:
+      - "127.0.0.1:${SUPPORT_DB_PORT:-55473}:5432"
+    volumes:
+      - support-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supporthub -d supporthub"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  support-data:

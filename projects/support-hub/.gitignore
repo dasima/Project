@@ -1,0 +1,15 @@
+node_modules/
+/dist/
+/deploy/bin/
+/support-hub
+/.pnpm-store/
+miniprogram/project.private.config.json
+*.tar
+*.zip
+*.pem
+*.key
+*.exe
+*.log
+.env
+demo-state.json
+*.tmp

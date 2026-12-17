@@ -1,0 +1,11 @@
+# Build from a static Linux amd64 binary and a locally available CA bundle.
+# The final image contains neither PostgreSQL nor its initialization scripts.
+ARG CA_IMAGE=postgres:17
+FROM ${CA_IMAGE} AS trust
+FROM scratch
+COPY --from=trust /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --chmod=0555 deploy/bin/support-hub-linux-amd64 /support-hub
+USER 65532:65532
+ENV SUPPORT_ADDR=0.0.0.0:8080 SUPPORT_DEMO=0
+EXPOSE 8080
+ENTRYPOINT ["/support-hub"]

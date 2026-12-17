@@ -1,0 +1,23 @@
+# Replace these namespace names with your isolated public and private ingress
+# controller namespaces. Confirm the CNI enforces NetworkPolicy before applying.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: support-hub-ingress-only
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: support-hub
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: edge-public
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: edge-private
+      ports:
+        - protocol: TCP
+          port: 8080

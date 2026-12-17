@@ -1,0 +1,15 @@
+**
+!go.mod
+!go.sum
+!*.go
+!knowledge.json
+!internal/
+!internal/**/*.go
+!internal/**/*.sql
+!dist/
+!dist/**
+!deploy/
+!deploy/bin/
+!deploy/bin/support-hub-linux-amd64
+**/*_test.go
+**/*.map

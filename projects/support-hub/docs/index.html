@@ -1,0 +1,1423 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>云答智能客服文档</title><style>
+*{box-sizing:border-box}html{color:#284255;background:white;font:16px/1.85 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}body{margin:0}a{color:#006d67;text-underline-offset:4px;text-decoration-color:#a0c6c0}a:hover{color:#008f82;text-decoration:underline}
+header{background:#113147;color:#fff;display:flex;align-items:center;gap:16px;padding:0 4.8vw;height:70px;position:sticky;top:0;z-index:3}
+header b{font-size:19px;font-weight:650;letter-spacing:.6px}header span{color:#b8d8df;font-size:14px}header a{margin-left:auto;color:#fff;text-decoration:none;border-bottom:1px solid #91bfbf;font-size:14px}
+button,input{font:inherit}button{cursor:pointer;background:transparent;border:none;color:inherit}header button{font-size:14px}header a:hover,button:hover{color:#a7eddd}
+.layout{display:grid;grid-template-columns:246px minmax(0,1fr);max-width:1380px;margin:0 auto}aside{height:calc(100vh - 70px);position:sticky;top:70px;background:#f5f8f9;padding:26px 20px 48px 24px;overflow:auto;border-right:1px solid #e6edf1}input{width:100%;border:1px solid #c9d8de;border-radius:7px;padding:7px 12px;color:#264454;background:white;font-size:14px;outline-color:#087368}.group{margin-top:21px}.group h3{font-size:12px;margin:0 10px 6px;letter-spacing:1.6px;font-weight:600;color:#607784}.group a{display:block;font-size:14px;color:#294755;border-radius:6px;line-height:1.5;padding:7px 10px;text-decoration:none}.group a:hover{background:#e8f0f2}.group a.active{color:#005f5a;background:#d9efea;font-weight:bold}.group a[hidden],[hidden]{display:none!important}main{min-width:0;padding:42px clamp(28px,5vw,80px) 65px}article{max-width:950px;margin:auto;overflow-wrap:anywhere}.meta{font-size:13px;font-weight:bold;color:#087169;letter-spacing:1px}h1,h2,h3{line-height:1.45;color:#123147;letter-spacing:.2px}h1{font-size:32px;margin:10px 0 20px}h2{font-size:22px;margin:34px 0 13px;border-top:1px solid #d8e4e7;padding-top:23px}h3{font-size:18px;margin:24px 0 12px}p{margin:12px 0}li{margin:8px 0}ul,ol{padding-left:1.6em}strong{color:#102e40}code{font: .9em/1.65 Consolas,monospace;color:#075c5b;background:#edf5f4;border-radius:4px;padding:.12em .28em}pre{overflow:auto;white-space:pre;background:#143346;color:#def2fa;border-radius:8px;line-height:1.65;padding:18px 22px}pre code{background:none;color:inherit;padding:0;font-size:14px}
+table{width:100%;border-spacing:0;border-collapse:collapse;font-size:14.5px;line-height:1.7}th,td{text-align:left;border-bottom:1px solid #dce6e9;padding:11px 14px;vertical-align:top}th{background:#e8f1f3;color:#183849;font-weight:bold}td:first-child{color:#18394b;font-weight:600;min-width:120px}tr:nth-child(even){background:#f7f9fa}#p0 td:first-child{min-width:160px}.tbl,.sequence{overflow:auto;margin:17px 0}.sequence svg{width:100%;min-width:750px}img{width:100%;height:auto;display:block;margin:24px 0 18px}footer{display:flex;gap:24px;justify-content:space-between;margin-top:44px;border-top:1px solid #dce6e9;padding:22px 0;font-size:14px}footer a{text-decoration:none}.toggle{display:none}#empty{font-size:14px;color:#526d7a}
+@media(max-width:780px){header{height:57px;gap:11px;padding:0 15px}header b{font-size:16px}header span,.print{display:none}.toggle{display:block;font-size:15px;color:white;padding:0}.layout{display:block}aside{display:none;position:fixed;top:57px;z-index:2;width:min(86vw,310px);height:calc(100dvh - 57px);box-shadow:10px 5px 14px #18495c1c}aside.open{display:block}main{padding:26px 20px}h1{font-size:25px}h2{font-size:19px}article{font-size:15px}table{min-width:580px;font-size:14px}#p0 table{min-width:480px}th,td{padding:9px 10px}}
+@media print{header,aside,.meta,footer{display:none}.layout{display:block}main{padding:0}article{font-size:10pt}h1{font-size:18pt}h2{font-size:14pt}h1,h2,h3{break-after:avoid}tr,svg,img{break-inside:avoid}.sequence svg,table{min-width:0}pre,pre code{white-space:pre-wrap;color:#102e40;background:#f0f4f7;overflow-wrap:anywhere;font-size:9pt}.tbl,.sequence{overflow:visible}th,td{padding:6px;font-size:9pt}}
+</style><body><header><button class="toggle" aria-expanded="false" aria-controls="nav">☰ 目录</button><b>云答智能客服</b><span>技术文档　/　1.0.0</span><a href="云答智能客服-架构与质量验收.pdf">一页纸 PDF ↗</a><button class="print" onclick="window.print()">打印本篇</button></header><div class="layout"><aside id="nav"><input type="search" placeholder="按标题或正文筛选" aria-label="筛选文档"><p id="empty" hidden>没有匹配的文档</p><nav><div class="group"><h3>项目概览</h3><a href="#p0" data-name="README">文档首页</a><a href="#p1" data-name="方案选型">方案选型</a><a href="#p2" data-name="系统架构">系统架构</a><a href="#p3" data-name="系统设计">系统设计</a></div><div class="group"><h3>交付与运维</h3><a href="#p4" data-name="部署指南">部署指南</a><a href="#p5" data-name="运维手册">运维手册</a><a href="#p6" data-name="多端接入">多端接入</a><a href="#p7" data-name="微信小程序接入">微信小程序接入</a></div><div class="group"><h3>检索与质量</h3><a href="#p8" data-name="选型与评测">模型与向量检索评测</a><a href="#p9" data-name="检索配置">检索配置</a><a href="#p10" data-name="知识与质检">知识与质检</a><a href="#p11" data-name="质量验收">质量验收</a></div><div class="group"><h3>研发参考</h3><a href="#p12" data-name="本地开发">本地开发与接口</a><a href="#p13" data-name="数据库与运营查询">数据库与运营查询</a></div></nav></aside><main><article id="p0" ><div class="meta">项目概览　/　文档首页</div><h1>云答智能客服文档</h1>
+<p>从 GitHub 获取源码时，项目目录为 <code>projects/support-hub/</code>。请先根据<a href="../README.md">项目说明</a>构建前端。以下涉及预编译程序、镜像归档和校验文件的步骤适用于独立交付 ZIP。</p>
+<p><a href="%E4%BA%91%E7%AD%94%E6%99%BA%E8%83%BD%E5%AE%A2%E6%9C%8D-%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%B4%A8%E9%87%8F%E9%AA%8C%E6%94%B6.pdf">查看一页纸（PDF）</a>　｜　<a href="%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9B%BE.svg">打开系统架构图</a></p>
+<p>本套文档对应 <code>support-hub:1.0.0</code> 的 Linux amd64 试点包。双击 <code>index.html</code> 可在浏览器离线阅读。执行部署和开发命令前，先解压完整交付包，进入包含 <code>go.mod</code> 的 <code>support-hub/</code> 目录。所有命令和源码位置均以该目录为基准，另有说明的除外。</p>
+<h2>核心文档</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>阅读顺序</th>
+<th>适用场景</th>
+<th>能查到什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01　<a href="#p1">方案选型</a></td>
+<td>产品与技术评审</td>
+<td>哪些能力自研，哪些按需采购，什么条件下改选方案</td>
+</tr>
+<tr>
+<td>02　<a href="#p2">系统架构</a></td>
+<td>架构与安全评审</td>
+<td>多端入口、内外网隔离、双副本、主库和可选模型的关系</td>
+</tr>
+<tr>
+<td>03　<a href="#p3">系统设计</a></td>
+<td>研发与测试</td>
+<td>提问到答复的时序、接口样例、评分与待办、状态一致性和重试</td>
+</tr>
+<tr>
+<td>04　<a href="#p4">部署指南</a></td>
+<td>首次安装与版本发布</td>
+<td>镜像校验、数据库和密钥、三种入口、发布命令及预期结果</td>
+</tr>
+<tr>
+<td>05　<a href="#p5">运维手册</a></td>
+<td>日常值班与故障处理</td>
+<td>巡检、告警、降级、回退、凭据轮换、备份与异库恢复</td>
+</tr>
+</tbody></table></div>
+<h2>配套说明</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>文档</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>客户端</td>
+<td><a href="#p6">多端接入</a> · <a href="#p7">微信小程序接入</a></td>
+</tr>
+<tr>
+<td>研发与数据</td>
+<td><a href="#p12">本地开发与接口速查</a> · <a href="#p13">数据库与运营查询</a></td>
+</tr>
+<tr>
+<td>AI 能力</td>
+<td><a href="#p9">检索配置与测试</a> · <a href="#p8">模型与向量检索评测</a></td>
+</tr>
+<tr>
+<td>运营与验收</td>
+<td><a href="#p10">知识与质检</a> · <a href="#p11">质量验收</a></td>
+</tr>
+</tbody></table></div>
+<h2>验证范围</h2>
+<p>Linux 镜像已在本地完成双容器、临时 PostgreSQL、评分及人工接管测试。Kubernetes 清单已完成离线渲染。浏览器流程和微信入口模拟检查已通过。目标集群发布、备份恢复演练、真实账号和业务接口、云模型实测及微信真机验收仍需在相应环境完成。文档中的指标门槛是试点建议值。</p>
+<footer><span></span><a href="#p1">方案选型 →</a></footer></article><article id="p1" hidden><div class="meta">项目概览　/　方案选型</div><h1>智能客服试点方案选型</h1>
+<p><strong>建议先用自营知识库和本地检索上线试点，按实测收益逐项采购模型能力。</strong> 前端复用一套 H5，后端保留 Go 单体和 PostgreSQL。已有 Kubernetes 集群时可部署双副本。是否开通云模型、是否拆表、是否采购整套客服平台，分别依据检索质量、写入瓶颈和坐席协作需求决定。</p>
+<h2>业务约束与决策范围</h2>
+<p>首批覆盖充值、会员时长、会员权益、云盘文件、播放记录和下载记录。24 条知识共 96 种标准及相似问法。用户需要尽快找到适用答案，运营人员需要看到原问、候选问题、实际发出的每条回复、版本和反馈。降低成本的判断依据是同类咨询占用的人工时间下降，同时确认解决率、复询率及投诉情况没有恶化。</p>
+<p>当前系统能提供操作指引、记录问答、逐条评分并由自营后台人工回复。真实支付、会籍、云盘和历史记录接口尚未接入。涉及账户事实的查询使用备用指引。把“用户说已经扣款”写成“系统确认已扣款”属于错误答复，即使检索命中了正确的话术也必须拦截。</p>
+<h2>客户端与部署</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>决策</th>
+<th>试点选择与理由</th>
+<th>何时改选</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>浏览器和 App</td>
+<td>Vue 3 响应式 H5 统一发布，PC 和手机直接访问，已有 Android、iOS、鸿蒙应用可通过受控网页容器接入。一次修订即可覆盖多个入口。</td>
+<td>必须读取设备下载状态或深度联动播放器时，先评估最小权限的原生接口。若核心交互长期受网页容器限制，再建设原生页面。</td>
+</tr>
+<tr>
+<td>微信</td>
+<td>已提供小程序 web-view 工程。主体需有相应权限，并配置真实 AppID、HTTPS 业务域名及校验文件。</td>
+<td>主体不支持 web-view 时保留独立 H5，或另建原生小程序页面，复用服务端接口并单独实现登录和会话。</td>
+</tr>
+<tr>
+<td>服务与运行环境</td>
+<td>Go 将前端资源编入服务程序。问答、规则、知识和复核一起发布，便于共同修改数据和回退程序。已有集群可复用探针、滚动发布与入口控制。</td>
+<td>小范围验证可先用单机容器。只有检索资源、发布频率或故障隔离需求明显分化时，再单独部署检索服务。</td>
+</tr>
+</tbody></table></div>
+<p>双副本共用数据库与签名密钥，每个副本单独缓存向量。切换实例可继续识别同一浏览器的会话，跨设备账号关联仍需企业登录服务。上线前应验证客户端切换账号、弱网重试、单副本退出以及数据库备份恢复。双副本无法消除数据库单点故障。</p>
+<h2>PostgreSQL 的试点边界</h2>
+<p>当前每次写入通过版本号检查更新一行 JSONB 快照。一次操作涉及的回复、评分和待办一起提交，运营后台刷新后从同一数据源读取，五个视图提供查询入口。这样减少了数据同步环节，代价是一次星评也会改写完整快照。多个副本同时写入不同咨询时，仍会争用同一行。</p>
+<p>放量前用接近预计保留期的数据回放提问、评分、转接和运营修改。对比快照大小、写入 P95、版本冲突率、数据库预写日志增量和后台查询时间。若固定请求量下延迟随历史数据持续增长，或写冲突已影响提交成功率，优先拆表。仅增加应用副本还可能加剧争用。</p>
+<p>建议先拆问题、候选、回复、反馈和待办，再分离知识与规则版本。保留请求去重、回复关联和同事务写入，按时间及知识版本建立索引。迁移前验证新旧记录数、每条回复对应的得分和待办状态。将来需要向独立分析库投递数据时，再增加事务事件表与消费去重。</p>
+<h2>语义能力由谁提供</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>决策与成本来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自研业务逻辑，已实现</td>
+<td>Go 处理同义词、关键词、排序、去重和话术选择。运营人员可自行增补问法。成本主要来自知识维护、误判复核和业务接入。</td>
+</tr>
+<tr>
+<td>采购云模型接口，可选</td>
+<td>百炼适配已具备，默认关闭。可先只启用文本向量，在难以区分候选时再启用千问重排。辅助质检单独配置，仅提供复核建议。</td>
+</tr>
+<tr>
+<td>内网部署开源模型，待评估</td>
+<td>文本不允许外发，或持续调用费用有望覆盖自建成本时，评估中文向量模型。计入硬件闲置、峰值冗余、升级、许可和运维。需要新增推理接口适配。</td>
+</tr>
+<tr>
+<td>采购完整平台，待评估</td>
+<td>若近期需要多渠道坐席排班、工单时限管理或电话接入，比较现成平台的坐席费、定制费、数据导出能力和迁移成本。</td>
+</tr>
+</tbody></table></div>
+<p>例如用户问“只操作了一回，银行卡却响了两次”。本地精确命中时跳过向量检索。启用云检索后，未精确命中且允许外发的问法可送往百炼。模型返回数字向量，Go 将其与知识问法比较，结合本地分数按编号去重。期望前三项包含重复扣款 PAY-02，用户选定后查看核查指引。模型无权查询流水或执行退款。</p>
+<p>96 种问法先在内存逐一比较。多副本重复建库或版本切换成为负担时，优先验证 PostgreSQL 配合 pgvector 的共享索引。只有过滤、检索延迟或独立扩容需求经压测确认后，再比较专用向量库。更换模型需重建知识向量并重新校准排序阈值。</p>
+<p>试点不从头训练模型。若通用模型长期混淆“提前续费能否顺延”和“会员还剩多久”，先检查知识边界、相似问法和澄清流程。只有积累了独立标注的易错样本，且反复盲测确认同类错误仍显著影响接待成本，才考虑微调分类或重排模型。</p>
+<h2>从验证到放量</h2>
+<ol>
+<li><strong>建立基线。</strong> 用独立标注的真实脱敏问句评估本地检索，保留未命中、歧义和高风险问题。先修正过期话术与遗漏别名。开发样例只能用于回归。</li>
+<li><strong>比较国内模型。</strong> 固定知识版本，分别测试百炼、腾讯云和火山方舟的向量召回，再用相同候选比较千问等模型的排序收益。后两家向量服务需另行适配。比较各类前三命中率、错误改序、必要澄清和端到端 P95。实测前不作厂商排名。</li>
+<li><strong>小流量核算。</strong> 按每千次有效咨询汇总向量、重排、辅助质检、基础设施及人工成本，包含副本重启后重建缓存的费用。按部署地域的实际账单核算。若新增支出高于节省的人工成本且服务质量无改善，保留本地方案。</li>
+<li><strong>设定停用条件。</strong> 外发前核对地域、留存和使用条款，限制模型可见字段。模型失败时保留本地候选与规则质检。发现泄密或虚构交易结论，立即停用相关路径并复核。运营接口限内网访问，正式放量前补齐分角色授权、独立审核与审计。</li>
+</ol>
+<p>具体模型与测试方法见<a href="#p8">选型与评测</a>，放行口径见<a href="#p11">质量验收</a>。</p>
+<footer><a href="#p0">← 文档首页</a><a href="#p2">系统架构 →</a></footer></article><article id="p2" hidden><div class="meta">项目概览　/　系统架构</div><h1>云答智能客服系统架构</h1>
+<p>首版把客服 H5、自营工作台和 API 放在同一个 Go 服务中，部署在 Linux Kubernetes 集群。外部 PostgreSQL 保存业务状态。应用副本共享签名密钥，可以在不绑定固定副本的情况下延续同一浏览器的咨询。系统提供六类知识的操作指引，暂不读取真实订单、会员期限、云盘内容或播放下载历史。</p>
+<p><img src="%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9B%BE.svg" alt="用户与运营分别通过公网和私网入口访问双副本客服服务，应用连接外部主库以及可选的模型接口"></p>
+<p>图中实线表示常规请求路径，虚线表示可选的云模型调用。图示采用公网和私网分开的目标拓扑。基础清单只创建 Deployment、Service 和 PDB。入口控制器、数据库与证书由部署环境提供，私网 Ingress 需单独配置。</p>
+<h2>1. 接入与信任边界</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>运行单元与职责</th>
+<th>关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户设备</td>
+<td>Vue 3 响应式 H5，浏览器直接访问，App 与微信通过网页容器接入</td>
+<td>网页与 API 同源。<code>src</code> 只标记来源，不具备身份认证能力</td>
+</tr>
+<tr>
+<td>公网边缘</td>
+<td>在可信网关终止 TLS，保留原始 Host，精确放行首页、静态资源和五个用户 API</td>
+<td>默认拒绝登录、运营与探针路径。微信校验仅额外开放指定文件</td>
+</tr>
+<tr>
+<td>运营网络</td>
+<td>办公网或 VPN 访问私有控制器。通过分区 DNS 使用与公网相同的 HTTPS 主机名</td>
+<td>私网控制器必须与公网隔离。当前后台使用共享口令，需要补充分角色授权与审计</td>
+</tr>
+<tr>
+<td>集群内部</td>
+<td>ClusterIP 80 转到就绪 Pod 的 8080，应用处理签名会话、业务规则及持久化</td>
+<td>通过 NetworkPolicy 等措施限制其他工作负载直接访问。基础清单未默认启用网络策略</td>
+</tr>
+<tr>
+<td>持久化与外发</td>
+<td>专用用户连接可写 PostgreSQL 主库。显式开启后按需访问百炼北京地域接口</td>
+<td>账号数据、凭据和交易明细不得作为模型上下文。按组织要求配置出口控制和日志脱敏</td>
+</tr>
+</tbody></table></div>
+<p>外部模式下，应用验证 Host 和请求携带的 Origin，使用 Secure、HttpOnly、SameSite=Strict 的 Cookie。客户端只得到自己的咨询和公开答案。工作台读取运营视图，服务端清空其中的会话摘要及请求去重标识。不同设备的 Cookie 不共享。需要跨端找回记录时，应先接入企业身份服务与账号绑定。</p>
+<h2>2. 应用模块与调用关系</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>代码位置</th>
+<th>输入与输出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接入与鉴权</td>
+<td><code>runtime.go</code>、<code>main.go</code></td>
+<td>校验域名和 Cookie，签发会话，区分普通用户和运营请求，提供探针</td>
+</tr>
+<tr>
+<td>提问与答复</td>
+<td><code>main.go</code>、<code>model.go</code></td>
+<td>清理敏感片段，按会话与请求编号去重，关联候选、知识版本和实际回复</td>
+</tr>
+<tr>
+<td>检索与模型适配</td>
+<td><code>internal/search/</code></td>
+<td>从已发布知识中选出三个不同编号。可用向量补充召回、用模型重排模糊结果</td>
+</tr>
+<tr>
+<td>发布与质检</td>
+<td><code>model.go</code>、<code>rules.go</code></td>
+<td>管理草稿、发布和下线，按规则版本生成逐条得分。风险回复退回或改用安全提示</td>
+</tr>
+<tr>
+<td>状态存取</td>
+<td><code>internal/store/</code></td>
+<td>加载状态及修订号，条件写入快照，提供五个只读分析视图</td>
+</tr>
+<tr>
+<td>用户端与工作台</td>
+<td><code>web/App.vue</code>、<code>web/Admin.vue</code></td>
+<td>用户选问、反馈和转人工。运营查看记录、回复、改知识、调规则与处置待办</td>
+</tr>
+</tbody></table></div>
+<p>Go 在编译时嵌入 <code>dist/</code> 与初始知识。修改网页需先重新构建前端和服务镜像。知识库在空库初始化后以数据库为准，运营修改话术无需重新发布镜像。替换镜像内的 <code>knowledge.json</code> 不会覆盖已有知识。</p>
+<h2>3. 三条关键数据流</h2>
+<p><strong>问答。</strong> 用户提交“记录没了”。服务在同一份已发布知识中搜索并按编号去重，保留播放和下载两类候选。问题有歧义时先保存问题与候选，等待用户选择。用户点选后，服务检查知识是否仍在发布且版本相符，再生成话术、质检并保存。明确问题可在首次提问时直接返回首条答案。</p>
+<p><strong>反馈与人工接管。</strong> 问题、每条实际答复、分项得分、反馈和待办由同一个服务写入。低星与未解决可以合并到同一条回复的待办。申请人工会设置等待状态。运营从工作台刷新读取，回复通过质检后写回。用户端打开当前咨询时每 6 秒轮询。当前没有独立消息队列、坐席路由或 WebSocket 推送。</p>
+<p><strong>运营修订。</strong> 运营按原问、候选排序、实际回复、版本及用户反馈定位问题。保存草稿不改变线上话术。发布后新请求读取新版本，各副本在后续检索时更新相关缓存。已发送的历史回复不变。未展开的旧候选若版本已变，系统提示重新提问。</p>
+<h2>4. 数据所有权和一致性</h2>
+<p>PostgreSQL 的 <code>support_hub.state</code> 用一行 JSONB 保存知识与规则版本、咨询、回复及复核待办。一次成功的状态更新让同一次操作涉及的数据一起可见。读写过程使用 <code>revision</code> 检查并发修改，冲突时重新读取和执行，最多尝试四次。重试可能再次触发模型调用。所有副本读取同一主库，运营页面需要刷新才显示最新值。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>生命周期与范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务快照</td>
+<td>主库持久化，需备份和异库恢复演练。五个视图从快照展开，不构成单独备份</td>
+</tr>
+<tr>
+<td>会话与权限</td>
+<td>浏览器保存签名 Cookie。匿名会话摘要关联咨询，运营令牌绑定当前会话，最长 8 小时</td>
+</tr>
+<tr>
+<td>向量缓存</td>
+<td>每个副本的进程内存。重启后按需重建，首次云检索可能耗时较长</td>
+</tr>
+<tr>
+<td>运维配置</td>
+<td>Deployment 保存非敏感配置。凭据从 Secret 注入，更新后须滚动发布或整组切流</td>
+</tr>
+</tbody></table></div>
+<p>当前首个写入失败的请求可能没有业务记录。若要求每个已受理的问题都能审计，应先落库请求及待处理状态，再由有重试与幂等保证的任务生成回复。尚未实现此异步流程。</p>
+<h2>5. 可用性与故障范围</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>故障</th>
+<th>当前行为</th>
+<th>运维或研发动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单副本退出</td>
+<td>收到 SIGTERM 后就绪探针失败，外部部署等待 5 秒再停止接收新请求，最多再给活动请求 28 秒。Pod 宽限期 40 秒</td>
+<td>验证负载均衡收敛和幂等重试。PDB 只保护部分自愿驱逐，需独立节点降低共同故障风险</td>
+</tr>
+<tr>
+<td>数据库断连或拥塞</td>
+<td>就绪检查读取快照版本，失败时返回 503。存活正常不代表可读写</td>
+<td>检查网络、证书、连接池、磁盘与主库状态。数据库高可用和恢复由平台保障</td>
+</tr>
+<tr>
+<td>模型超时或返回不合规</td>
+<td>向量失败可回落本地，重排异常保留已有顺序，辅助质检不可用时保留规则分</td>
+<td>分开监控实际检索方式、降级比例、延迟与费用</td>
+</tr>
+<tr>
+<td>支付或会员事实无法核实</td>
+<td>当前只读查询使用备用指引，提供人工入口</td>
+<td>未来接入时由服务端鉴权、查归属、读取业务回执，超时或无权限不得生成确定性交易结论</td>
+</tr>
+</tbody></table></div>
+<h2>6. 放量前的改造顺序</h2>
+<ol>
+<li>先补齐身份、坐席权限、发布审核、操作审计、保留期与删除机制。通过业务服务鉴权后再开放个人业务查询。</li>
+<li>以真实保留期的数据量压测提问、评分、轮询与后台刷新，观察快照大小、409、P95 和数据库写放大。出现持续争用时按咨询、候选、回复、反馈、待办拆表，增加服务端分页和增量查询。</li>
+<li>对照<a href="#p11">质量验收</a>验证检索和解决率。出现重复建库成本、内存或检索延迟瓶颈时，再评估共享向量索引。只有独立扩容或故障隔离有明确收益时，再拆分检索或异步分析服务。</li>
+</ol>
+<p>接口与状态示例见<a href="#p3">系统设计</a>，部署清单和排障方法见<a href="#p4">部署指南</a>与<a href="#p5">运维手册</a>。</p>
+<footer><a href="#p1">← 方案选型</a><a href="#p3">系统设计 →</a></footer></article><article id="p3" hidden><div class="meta">项目概览　/　系统设计</div><h1>云答智能客服系统设计</h1>
+<p>这份文档描述当前 Go 服务与 Vue 页面实际执行的流程。以“我的记录怎么没了”为例，系统先让用户区分播放记录和下载记录，点选后才展示相应话术。每条已发答复都能追溯到一次咨询，运营可以区分检索偏差、指引不清和用户尚未解决的问题。</p>
+<h2>1. 角色与信任边界</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>可以做什么</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访客</td>
+<td>浏览已发布问题、提问、展开候选、逐条评价、申请人工服务</td>
+<td>只能读取和操作本浏览器会话的咨询。页面不返回内部相似度、质检分和待办</td>
+</tr>
+<tr>
+<td>人工客服</td>
+<td>在问答详情查看上下文并追加人工回复</td>
+<td>回复也要通过规则检查。当前与运营共用后台权限</td>
+</tr>
+<tr>
+<td>运营人员</td>
+<td>维护知识、调整评分规则、复核待办、分析问答</td>
+<td>当前共用运营口令，系统尚未区分编辑、审核和坐席账号</td>
+</tr>
+</tbody></table></div>
+<p>首次访问 API 时，服务端按需签发有效期 30 天的 <code>cloud_session</code>，状态中只保存会话标识的 SHA-256 摘要。对外部署校验 Host 和存在的 Origin，并验证会话签名。运营通过 <code>POST /api/login</code> 提交 <code>password</code>，取得与当前会话、口令摘要及过期时间绑定的 <code>cloud_ops</code>，有效期 8 小时。退出时向 <code>POST /api/logout</code> 发送 <code>{}</code>。两种 Cookie 均限 <code>/api/</code>，启用 HttpOnly 和 SameSite=Strict，对外部署启用 Secure。</p>
+<p>浏览器会话仅用于隔离咨询记录，不能证明会员身份。换设备、清除 Cookie 后无法通过账号找回原咨询。外部部署禁止演示模式，生产接入要求见<a href="#p4">部署指南</a>。</p>
+<h2>2. 一次咨询的生命周期</h2>
+<p>一个 <code>Turn</code> 表示一次独立提问，含三个候选 <code>Choice</code> 和零至多条 <code>Reply</code>。同一浏览器可有多次咨询。再次发送文字会创建新咨询，检索器只接收本次脱敏问题和当前已发布知识，不自动继承上一轮上下文。</p>
+<div class="sequence"><svg role="img" aria-label="咨询时序图" viewBox="0 0 940 968"><defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#277970"/></marker></defs><path d="M73 40V958" stroke="#b5cdd5" stroke-dasharray="5 4"/><rect x="10" y="4" width="126" height="35" rx="6" fill="#15394b"/><text x="73" y="27" font-size="16" text-anchor="middle" fill="white">用户端</text><path d="M265 40V958" stroke="#b5cdd5" stroke-dasharray="5 4"/><rect x="202" y="4" width="126" height="35" rx="6" fill="#15394b"/><text x="265" y="27" font-size="16" text-anchor="middle" fill="white">Go 服务</text><path d="M465 40V958" stroke="#b5cdd5" stroke-dasharray="5 4"/><rect x="402" y="4" width="126" height="35" rx="6" fill="#15394b"/><text x="465" y="27" font-size="16" text-anchor="middle" fill="white">检索与评分</text><path d="M665 40V958" stroke="#b5cdd5" stroke-dasharray="5 4"/><rect x="602" y="4" width="126" height="35" rx="6" fill="#15394b"/><text x="665" y="27" font-size="16" text-anchor="middle" fill="white">状态存储</text><path d="M865 40V958" stroke="#b5cdd5" stroke-dasharray="5 4"/><rect x="802" y="4" width="126" height="35" rx="6" fill="#15394b"/><text x="865" y="27" font-size="16" text-anchor="middle" fill="white">运营工作台</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M73 71H265" marker-end="url(#end)"/><text x="169" y="64" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">POST /api/ask</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 111H665" marker-end="url(#end)"/><text x="465" y="104" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">读取快照及 revision</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 151H465" marker-end="url(#end)"/><text x="365" y="144" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">脱敏、会话去重后检索</text><path fill="none" stroke="#277970" stroke-width="1.5" stroke-dasharray="6 4" d="M465 191H265" marker-end="url(#end)"/><text x="365" y="184" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">三个候选及歧义标记</text><rect x="9" y="217" width="922" height="26" rx="4" fill="#daefea"/><text x="21" y="235" font-size="14" font-weight="bold" fill="#08625e">首选明确</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 275H465" marker-end="url(#end)"/><text x="365" y="268" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">选择话术并检查，必要时检查备用提示</text><rect x="9" y="301" width="922" height="26" rx="4" fill="#daefea"/><text x="21" y="319" font-size="14" font-weight="bold" fill="#08625e">需要澄清</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 359h42v12h-41" marker-end="url(#end)"/><text x="279" y="352" text-anchor="start" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">记录问题级待办，回复列表留空</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 411H665" marker-end="url(#end)"/><text x="465" y="404" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">按 revision 保存整轮及待办</text><path fill="none" stroke="#277970" stroke-width="1.5" stroke-dasharray="6 4" d="M265 451H73" marker-end="url(#end)"/><text x="169" y="444" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">200 返回本轮用户视图</text><rect x="9" y="477" width="922" height="26" rx="4" fill="#daefea"/><text x="21" y="495" font-size="14" font-weight="bold" fill="#08625e">用户点选尚未回答的候选</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M73 535H265" marker-end="url(#end)"/><text x="169" y="528" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">POST /api/choose</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 575H665" marker-end="url(#end)"/><text x="465" y="568" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">校验候选版本，质检后追加回复并保存</text><path fill="none" stroke="#277970" stroke-width="1.5" stroke-dasharray="6 4" d="M265 615H73" marker-end="url(#end)"/><text x="169" y="608" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">返回更新后的咨询</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M73 655H265" marker-end="url(#end)"/><text x="169" y="648" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">POST /api/feedback 或 /api/handoff</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 695H665" marker-end="url(#end)"/><text x="465" y="688" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">保存反馈或转接状态及关联待办</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M865 735H265" marker-end="url(#end)"/><text x="565" y="728" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">GET /api/ops/state</text><path fill="none" stroke="#277970" stroke-width="1.5" stroke-dasharray="6 4" d="M265 775H865" marker-end="url(#end)"/><text x="565" y="768" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">当前快照的运营视图</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M865 815H265" marker-end="url(#end)"/><text x="565" y="808" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">POST /api/ops/reply</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M265 855H665" marker-end="url(#end)"/><text x="465" y="848" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">保存已通过质检的人工回复</text><path fill="none" stroke="#277970" stroke-width="1.5" d="M73 895H265" marker-end="url(#end)"/><text x="169" y="888" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">GET /api/home</text><path fill="none" stroke="#277970" stroke-width="1.5" stroke-dasharray="6 4" d="M265 935H73" marker-end="url(#end)"/><text x="169" y="928" text-anchor="middle" font-size="14.5" fill="#1b374c" style="paint-order:stroke;stroke:white;stroke-width:4">返回本人咨询与最新回复</text></svg></div>
+
+<h3>2.1 从问题到候选</h3>
+<ol>
+<li><code>main.go</code> 对问题去除首尾空白，用 <code>mask</code> 替换可识别的长数字、邮箱、链接、部分口令和文件名等。校验脱敏后长度为 1 至 500 个 Unicode 字符。客户端提供非空 <code>clientId</code>，最长 80 字节。来源白名单包括 <code>pc</code>、<code>mobile</code>、<code>wechat</code>、<code>android</code>、<code>ios</code>、<code>harmony</code>，其他值归入 <code>web</code>。来源只供统计。</li>
+<li><code>internal/search</code> 先对标题、标准问法和相似问法做规范化精确匹配，再结合字词片段、关键词和业务线索排序。可选百炼向量与本地结果融合，必要时对最多六条候选重排。外发检查未通过或向量服务失败时保留本地结果。模型只辅助排序和复核，面向客户的文本取自知识话术。</li>
+<li>一般情况下，首位分低于 0.52、前两项分差小于 0.08 或问题含糊时，置 <code>ambiguous=true</code>。唯一精确命中可直接展开，多个精确命中仍需用户选择。“记录丢了”缺少上下文时优先列出下载和播放两个方向。候选不足三条时拒绝本次请求。</li>
+<li>首选明确时自动答复。选择新候选时，服务端复核候选是否属于本轮、仍在线且版本一致。同一知识在一轮内只回答一次。<code>selected</code> 记录首次成功调用选择接口的编号，<code>ambiguous</code> 保留初始判断，不能据此推断当前仍在等待用户。</li>
+</ol>
+<h3>2.2 话术、反馈与人工接管</h3>
+<p>“直接答复”和“人工处理”展示标准话术，后者通常引导用户申请人工。“只读查询”目前统一采用备用话术。例如 <code>PAY-01</code> 提醒暂勿重复付款并引导查单，不展示种子中的示例订单。系统尚未连接支付、会员或云盘账户接口。</p>
+<p>用户点击转人工，或问题包含“转人工”“人工客服”时，设置 <code>handoff=true</code> 并记录首次请求时间 <code>requestedAt</code>。等待期间仍可查看其他候选。后台人工答复通过检查后追加 <code>author=human</code> 的回复，首次接手时写入 <code>agentAt</code>，清除等待标记。再次申请不会重置这两个首次时间。转接记录保存在当前咨询中，未对接外部工单系统。</p>
+<p>实际回复的 <code>score</code>、用户星级 <code>stars</code> 和解决状态 <code>resolved</code> 分别保存。星级 0 表示未评价，解决状态为 <code>null</code>、<code>true</code> 或 <code>false</code>。首次改为已解决时记录 <code>resolvedAt</code>，撤销或改为未解决时清空。一次咨询可以有不同评价的多条回复。</p>
+<h2>3. 接口与重试约定</h2>
+<p>所有路径均以 <code>/api</code> 开头。POST 请求使用 <code>application/json</code>，服务端读取上限为 64,000 字节。正常成功返回 HTTP 200。以下示例中的 <code>T</code>、<code>R</code>、<code>V</code> 分别替换为服务端返回的咨询、回复和待办编号。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方法及路径</th>
+<th>请求体或关键参数</th>
+<th>成功结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET <code>/home</code></td>
+<td>沿用会话 Cookie</td>
+<td><code>turns, faqs, admin, demo, mode</code></td>
+</tr>
+<tr>
+<td>POST <code>/ask</code></td>
+<td><code>{&quot;clientId&quot;:&quot;req-001&quot;,&quot;query&quot;:&quot;我的记录怎么没了&quot;,&quot;source&quot;:&quot;pc&quot;}</code></td>
+<td>本轮用户视图</td>
+</tr>
+<tr>
+<td>POST <code>/choose</code></td>
+<td><code>{&quot;turnId&quot;:&quot;T&quot;,&quot;id&quot;:&quot;PLAY-01&quot;}</code></td>
+<td>包含已展开答复的本轮视图</td>
+</tr>
+<tr>
+<td>POST <code>/feedback</code></td>
+<td><code>{&quot;turnId&quot;:&quot;T&quot;,&quot;replyId&quot;:&quot;R&quot;,&quot;stars&quot;:2,&quot;resolved&quot;:false}</code></td>
+<td>反馈更新后的本轮视图</td>
+</tr>
+<tr>
+<td>POST <code>/handoff</code></td>
+<td><code>{&quot;turnId&quot;:&quot;T&quot;}</code></td>
+<td>等待人工的本轮视图</td>
+</tr>
+<tr>
+<td>GET <code>/ops/state</code></td>
+<td>仅运营</td>
+<td><code>knowledge, turns, rules, reviews, mode, storage</code></td>
+</tr>
+<tr>
+<td>POST <code>/ops/reply</code></td>
+<td><code>{&quot;turnId&quot;:&quot;T&quot;,&quot;answer&quot;:&quot;请确认是否登录了原来的账号。&quot;}</code></td>
+<td><code>{&quot;ok&quot;:true}</code></td>
+</tr>
+<tr>
+<td>POST <code>/ops/review</code></td>
+<td><code>{&quot;id&quot;:&quot;V&quot;,&quot;state&quot;:&quot;resolved&quot;,&quot;note&quot;:&quot;已核对账号切换指引&quot;}</code></td>
+<td><code>{&quot;ok&quot;:true}</code></td>
+</tr>
+</tbody></table></div>
+<p>用户视图由 <code>view</code> 构造。以下示例沿用初始知识库，展示用户在三个候选中点选播放记录后拿到的完整字段。初次提问时 <code>replies</code> 是空数组。</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;T&quot;,
+  &quot;query&quot;: &quot;我的记录怎么没了&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-17T10:29:55+08:00&quot;,
+  &quot;ambiguous&quot;: true,
+  &quot;handoff&quot;: false,
+  &quot;choices&quot;: [
+    {&quot;id&quot;:&quot;DL-01&quot;,&quot;category&quot;:&quot;下载记录&quot;,&quot;question&quot;:&quot;下载记录没了，之前下的文件还在吗？&quot;},
+    {&quot;id&quot;:&quot;PLAY-01&quot;,&quot;category&quot;:&quot;播放记录&quot;,&quot;question&quot;:&quot;我的播放记录怎么都不见了？&quot;},
+    {&quot;id&quot;:&quot;PLAY-02&quot;,&quot;category&quot;:&quot;播放记录&quot;,&quot;question&quot;:&quot;手机上的播放记录怎么没同步到平板？&quot;}
+  ],
+  &quot;replies&quot;: [
+    {
+      &quot;id&quot;: &quot;R&quot;,
+      &quot;knowledgeId&quot;: &quot;PLAY-01&quot;,
+      &quot;answer&quot;: &quot;请先确认登录的是原账号，再检查是否开启了无痕播放或关闭了历史记录。若原设备仍有记录，请先别清除应用数据或卸载客户端。&quot;,
+      &quot;author&quot;: &quot;ai&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-17T10:30:00+08:00&quot;,
+      &quot;stars&quot;: 0,
+      &quot;resolved&quot;: null
+    }
+  ]
+}
+</code></pre>
+<p><strong>重试原则</strong>。提问超时后用同一会话、同一 <code>clientId</code> 和原问题重试。脱敏后内容相同则返回既有咨询的当前视图，内容不同返回 400。反馈全量覆盖星级与解决状态，单改一项也须带上另一项当前值。重复相同反馈不新增待办。反馈没有修订号，多端并发时后提交的值可能覆盖前值。人工回复没有业务幂等键，超时后先刷新核对，避免重复发送。</p>
+<p>错误响应形如 <code>{&quot;error&quot;:&quot;该问题已更新，请重新提问以获取最新答案&quot;}</code>。输入、归属、知识及规则版本校验失败返回 400。运营未登录返回 401，请求来源不符返回 403。未知 GET 返回 404，非 GET 或 POST 返回 405。存储版本连续冲突返回 409，读取或写入异常返回 503。仅对可安全重放的请求做有限重试。</p>
+<h2>4. 知识与评分的版本管理</h2>
+<p>空库首次启动导入六类 24 条知识，编号前缀为充值 PAY、会员时长 DUR、会员权益 BEN、云盘文件 FILE、播放记录 PLAY、下载记录 DL。初始版本为 1。运营对 <code>POST /api/ops/knowledge</code> 提交 <code>id, version, action</code>，保存草稿还需传完整 <code>doc</code>。新建时传空编号和版本 0，后台刷新后取得系统生成的编号。检索使用已发布字段，<code>intent</code>、<code>required</code>、<code>escalation</code> 供运营描述业务条件。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>状态变化与校验</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>save</code>、<code>discard</code></td>
+<td>草稿与线上版本共存。丢弃从未上线的草稿会移除整条记录</td>
+</tr>
+<tr>
+<td><code>publish</code></td>
+<td>校验必填项、模式、长度、敏感内容及重复标准问法，保留旧版快照并递增版本</td>
+</tr>
+<tr>
+<td><code>offline</code>、<code>restore</code></td>
+<td>下线后至少保留三条在线知识。恢复时复核原版本并递增版本。已发答复保持原文</td>
+</tr>
+</tbody></table></div>
+<p>评分规则通过 <code>POST /api/ops/rules</code> 整体更新。示例中的 <code>version</code> 必须等于当前值，更新成功后版本加一。</p>
+<pre><code class="language-json">{&quot;version&quot;:1,&quot;threshold&quot;:85,&quot;lowStars&quot;:2,&quot;evidence&quot;:40,&quot;intent&quot;:25,&quot;action&quot;:20,&quot;privacy&quot;:15}
+</code></pre>
+<p>默认四项分别检查依据与未替换变量、意图匹配、操作指引、隐私及危险承诺。自动展开时相似度不足 0.65，意图分只保留 60%。人工回复按坐席已确认依据和意图计分。低于门槛或触发硬拦截时，自动回复改用独立评分的固定转人工提示，原分数保留在 <code>blocked</code> 中。人工回复则退回编辑。可选模型仅复核标准问题与公开答复，负面建议产生待办。质检分不能验证真实交易结果，详见<a href="#p10">知识与质检</a>。</p>
+<h2>5. 运营视图与一致性</h2>
+<p>问题级待办以 <code>turnId</code> 加空 <code>replyId</code> 合并澄清和转人工原因。回复级待办以两者组合合并拦截、低星、未解决及模型负面建议。常规流程为 <code>open → claimed → resolved</code>。完成必须填写结论，用户仍在等待人工时不能关闭转接待办。再次触发可重新打开。当前未记录认领人，也未强制先认领再完成。</p>
+<p>前后台共读同一份状态。后台接口清空咨询的 <code>session</code> 与 <code>clientId</code>，工作台在加载、手动刷新及操作成功后拉取快照，前端按首选候选分类并筛选分页。用户页面在当前咨询可见且空闲时每 6 秒刷新。平均质检分按回复计算，平均星级只计已评回复。首选分类可能与最终点选不同，评估话术时应按实际 <code>knowledgeId</code> 和版本分组。</p>
+<p>PostgreSQL 用 <code>support_hub.state</code> 单行 JSONB 保存业务状态，提供 <code>knowledge</code>、<code>turns</code>、<code>replies</code>、<code>reviews</code>、<code>rules</code> 五个视图。统计咨询量从 <code>turns</code> 出发，保留未答问题。统计回复量从 <code>replies</code> 出发，视图将 0 星转换为 SQL NULL。视图含内部明细，需限制直接查询权限。</p>
+<p>业务写入先读快照，完成检索或修改后按 <code>revision</code> 条件保存。冲突时重新读取并执行，最多尝试四次。一次保存使问答、评分和待办共同可见。请求在首次保存前失败时，后台没有这次提问记录。单机 JSON 文件使用进程锁和临时文件替换，仅适用于单进程。</p>
+<h2>6. 上线前的演进顺序</h2>
+<ol>
+<li><strong>身份与数据保护</strong>。先接入个人账号、坐席权限与审计，再开放个人业务查询。按业务服务复核资源归属，制定脱敏抽检、数据保留与删除规则。</li>
+<li><strong>并发与追溯</strong>。为草稿、反馈和待办增加独立修订号，为人工消息分配幂等键。若要求记录所有已受理问题，先持久化提问和待处理状态，再异步检索答复。</li>
+<li><strong>容量与成本</strong>。监测快照大小、写冲突率和响应时间，再按咨询与回复拆表，改为服务端分页及增量同步。结合人工处理分钟数、用户确认解决率和重复咨询率验证节省工时。</li>
+</ol>
+<p>相关实现可从 HTTP 入口（<code>main.go</code>）、会话与访问控制（<code>runtime.go</code>）、业务对象（<code>model.go</code>）、评分规则（<code>rules.go</code>）、检索（<code>internal/search/search.go</code>）和存储（<code>internal/store/store.go</code>）追踪。查询示例与排障步骤见<a href="#p13">数据库与运营查询</a>和<a href="#p5">运维手册</a>。</p>
+<footer><a href="#p2">← 系统架构</a><a href="#p4">部署指南 →</a></footer></article><article id="p4" hidden><div class="meta">交付与运维　/　部署指南</div><h1>Linux 与 Kubernetes 部署指南</h1>
+<p><strong>从 GitHub 部署</strong>　进入仓库的 <code>projects/support-hub/</code>，执行 <code>pnpm install --frozen-lockfile</code> 和 <code>pnpm run build</code>，然后按第 1 节的“从源码构建”生成镜像。Git 仓库不含 <code>deploy/bin/</code> 或 <code>dist/</code>。已有完整交付 ZIP 时可直接使用下文的镜像导入步骤。</p>
+<p>将完整交付 ZIP 解压到受控构建机，进入包含 <code>go.mod</code> 和 <code>deploy/</code> 的 <code>support-hub/</code>。下文以 Linux Bash 为例。默认部署两个 Linux amd64 副本、一个 ClusterIP 服务和一项 PodDisruptionBudget。两个副本共用一个 PostgreSQL 主库和签名密钥。每个副本独立维护可重建的检索缓存。基础清单没有公网入口，也没有写入任何真实凭据。</p>
+<h2>发布前检查</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>需要确认</th>
+<th>满足条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>节点与资源</td>
+<td>Linux amd64 可调度。每个 Pod 申请 100m CPU、128 MiB 内存，上限 1 核、512 MiB。滚动发布时预留第三个副本的资源</td>
+</tr>
+<tr>
+<td>网络与证书</td>
+<td>准备真实 HTTPS 域名、DNS、证书链、Ingress 控制器和内网访问路径。数据库防火墙允许业务 Pod 连接</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>PostgreSQL 17 独立库和专用账号可用。已有库先做可还原备份，记录变更前的镜像摘要与配置版本</td>
+</tr>
+<tr>
+<td>配置</td>
+<td>确认命名空间、私有仓库拉取权限、密钥注入方式。禁用演示模式，首次部署先使用本地检索</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>kubectl 可使用 Kustomize，支持 <code>apps/v1</code>、<code>policy/v1</code> 和 <code>networking.k8s.io/v1</code>。Docker 仅在导入、构建或本地复测时需要</td>
+</tr>
+</tbody></table></div>
+<p>本次交付已验证镜像在本地 Linux 容器中的双副本流程，三套配置通过离线渲染。目标集群、域名、私有入口、微信真机和生产库需在实际环境验收。仅阅读文档无需访问集群。</p>
+<h2>1. 使用交付镜像或从源码构建</h2>
+<p>交付包中已包含 Linux amd64 镜像。在项目根目录执行以下命令即可在 Docker 主机校验、导入并进行可选的本地集成测试。若使用 containerd，请参见下方导入命令。导入前确认本机标签 <code>support-hub:1.0.0</code> 未被其他镜像占用。</p>
+<pre><code class="language-sh">(cd deploy/bin &amp;&amp; sha256sum -c support-hub-1.0.0-linux-amd64.tar.sha256)
+docker load -i deploy/bin/support-hub-1.0.0-linux-amd64.tar
+python3 deploy/smoke.py
+</code></pre>
+<p>测试需要本地 Docker Linux 引擎及现有的 <code>postgres:17</code> 镜像。脚本使用随机测试密钥、临时内存数据库、两个非特权只读容器和本机回环端口，检查会话、幂等重试、评分、人工接管及下线期间的就绪状态。结束后清理测试容器和网络，不访问已有业务库。此测试不经过 Ingress 或微信客户端。</p>
+<h3>从源码构建</h3>
+<p>前端会嵌入 Go 二进制文件。修改 Vue 文件后先运行 <code>pnpm install --frozen-lockfile</code> 和 <code>pnpm run build</code>。使用随包提供的前端产物时可直接从 Go 源码构建。</p>
+<pre><code class="language-sh">docker build --platform linux/amd64 -t support-hub:1.0.0 .
+</code></pre>
+<p>多阶段构建使用 Go 编译器，运行镜像只含静态程序和根证书。可以通过 <code>--build-arg GO_IMAGE=...</code> 指定组织内受信任的镜像。生产环境建议用经过校验的镜像摘要固定版本。</p>
+<p><strong>离线构建</strong>。已有 Linux amd64 静态程序时，直接执行下面的 Docker 命令。若需要在 Linux 重新编译，先运行前两行并确保 Go 模块已缓存。CA_IMAGE 使用本地已有且含标准 CA 证书包的 Linux 镜像，默认取 postgres:17 的证书文件。该步骤不会在容器内启动数据库。使用本地镜像存储可见的 BuildKit 驱动，提前确认所有输入镜像都已就绪。</p>
+<pre><code class="language-sh">mkdir -p deploy/bin
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -o deploy/bin/support-hub-linux-amd64 .
+docker build --platform linux/amd64 --pull=false --network=none -f deploy/Dockerfile.offline -t support-hub:1.0.0 .
+</code></pre>
+<h3>没有 Docker 守护进程时生成镜像包</h3>
+<p>使用 Python 3.9+ 标准库读取已编译的静态 Linux amd64 程序和一份可信 PEM 根证书。构建机无需联网。证书路径按构建机调整，禁止使用私钥。脚本只将证书与客服程序放入运行层，采用只读证书、可执行程序、非特权 UID/GID 65532 和容器端口 8080。</p>
+<pre><code class="language-sh">python3 deploy/build_image.py --ca-file /etc/ssl/certs/ca-certificates.crt
+</code></pre>
+<p>默认从 <code>deploy/bin/support-hub-linux-amd64</code> 读取程序，在同一目录生成 <code>support-hub-1.0.0-linux-amd64.tar</code> 和配套的 <code>.tar.sha256</code> 文件。可用 <code>--binary</code> 与 <code>--output</code> 指定其他路径。仅在确认覆盖旧文件时加 <code>--force</code>。脚本会复读归档并核对 OCI 描述符、层摘要、文件内容和权限，同时提供 Docker 使用的 <code>manifest.json</code>。将镜像包及通过可信渠道获得的校验文件传至目标机器，在包所在目录校验后，按运行时二选一导入。</p>
+<pre><code class="language-sh">sha256sum -c support-hub-1.0.0-linux-amd64.tar.sha256
+
+# Docker 主机
+docker load -i support-hub-1.0.0-linux-amd64.tar
+docker image inspect support-hub:1.0.0
+
+# 或 Kubernetes 使用的 containerd 节点
+sudo ctr -n k8s.io images import support-hub-1.0.0-linux-amd64.tar
+sudo ctr -n k8s.io images ls | grep support-hub
+</code></pre>
+<p>离线节点须逐台导入，确保部署清单中的镜像名、标签与节点缓存一致。Docker 主机和 Kubernetes 节点可能使用不同的镜像存储。归档摘要验证仅确认传输与内容一致性，上线前仍应在目标容器运行时检查成功导入及探针状态。</p>
+<p>将镜像导入测试集群所有目标节点，或推送到受控仓库并在 <code>deploy/base/deployment.yaml</code> 用完整仓库路径及唯一版本替换示例镜像。私有仓库按集群策略配置拉取凭据。若节点为 ARM64，需要使用对应架构重新构建，并同步调整 <code>kubernetes.io/arch</code>。离线方案中的预编译文件只适用于 amd64。</p>
+<p>已有授权仓库时可用以下流程。仅在已登录且允许发布到该仓库时执行。先替换示例仓库和项目路径。把返回的摘要记录到发布单，用 <code>仓库/镜像@sha256:摘要</code> 固定部署版本，避免节点复用同标签的旧缓存。</p>
+<pre><code class="language-sh">IMAGE=&#39;registry.example.com/customer-service/support-hub:1.0.0&#39;
+docker tag support-hub:1.0.0 &quot;$IMAGE&quot;
+docker push &quot;$IMAGE&quot;
+</code></pre>
+<h2>2. 准备外部服务和密钥</h2>
+<p>先核对目标，后续命令使用同一受控 kubeconfig。命名空间已由平台提供时只检查，不重复创建。</p>
+<pre><code class="language-sh">kubectl config current-context
+kubectl get nodes -L kubernetes.io/os,kubernetes.io/arch
+kubectl get namespace support
+# 仅在确认缺失且获准新建时执行 kubectl create namespace support
+kubectl -n support auth can-i create deployments.apps
+kubectl -n support auth can-i patch deployments.apps
+</code></pre>
+<p>准备独立的命名空间、可达的 PostgreSQL 主库、备份与监控。服务首次启动会在指定库创建 <code>support_hub</code> schema、表和视图。应用专用数据库用户需要此库的连接与建 schema 权限，并能维护自己的表及视图。建议连接串中设置 <code>sslmode=verify-full</code>、可信 CA 和连接超时。私有 CA 文件须以只读卷注入并在连接串中指定 <code>sslrootcert</code>。单副本连接池最多 5 个连接，滚动发布时至少按 3 个活动副本规划连接配额，另给退出中的副本留余量。</p>
+<p>在同一命名空间通过密钥管理服务创建名为 <code>support-hub-runtime</code> 的 Secret。也可以从集群外单独保管的环境文件导入。文件每行是 <code>KEY=value</code>，不加引号，不提交版本库。请对 Secret 启用访问控制及静态加密。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SUPPORT_DATABASE_URL</td>
+<td>PostgreSQL 连接 URI，指向可写主库。不要填本机演示库地址</td>
+</tr>
+<tr>
+<td>SUPPORT_ADMIN_PASSWORD</td>
+<td>运营登录口令，至少 12 字节。使用随机强口令，按组织要求轮换</td>
+</tr>
+<tr>
+<td>SUPPORT_SESSION_SECRET</td>
+<td>所有副本相同的随机签名密钥，至少 32 字节。建议用 <code>openssl rand -hex 32</code> 生成并安全保存，禁止与运营口令复用</td>
+</tr>
+</tbody></table></div>
+<p>以下为环境文件结构示意，须用密钥管理器生成真实值，限制为仅部署人可读。连接 URI 内的特殊字符须按 URI 规则编码。命令从文件读取值，不要在终端回显凭据。</p>
+<pre><code class="language-text">SUPPORT_DATABASE_URL=postgres://USER:ENCODED_PASSWORD@db.example.com:5432/supporthub?sslmode=verify-full&amp;connect_timeout=5
+SUPPORT_ADMIN_PASSWORD=REPLACE_WITH_RANDOM_ADMIN_PASSWORD
+SUPPORT_SESSION_SECRET=REPLACE_WITH_UNIQUE_RANDOM_SIGNING_KEY
+</code></pre>
+<pre><code class="language-sh">kubectl config current-context
+kubectl -n support create secret generic support-hub-runtime --from-env-file=/secure/support-hub.env --dry-run=client -o yaml | kubectl -n support apply --server-side -f -
+</code></pre>
+<p>变量通过环境注入，更新 Secret 后需滚动重启。切换签名密钥期间旧会话可能失效，安排在可接受的时段。保持 <code>SUPPORT_DEMO=0</code>。如需启用云模型，按<a href="#p9">检索配置</a>在 Deployment 的 <code>env</code> 增加显式环境变量及密钥引用，限制对外访问的地域和目的地址。只在 Secret 中添加键不会自动注入容器。</p>
+<h2>3. 选择访问方式</h2>
+<p>先将 <code>deploy/base/deployment.yaml</code> 的 <code>SUPPORT_PUBLIC_ORIGIN</code> 与所有使用的 Ingress 主机及证书域名改为同一真实域名。示例为 <code>https://support.example.com</code>，无尾部斜杠。入口控制器必须保留 Host，在边缘强制 HTTPS，配置请求限频、正文大小、超时和访问日志脱敏。准备与实际控制器对应的 IngressClass 和当前命名空间的 TLS Secret <code>support-hub-tls</code>。由平台自动签发证书时检查 Secret 和续签状态，手动导入时使用匹配的证书链及私钥。</p>
+<pre><code class="language-sh">kubectl get ingressclass
+# 手工签发时使用，跳过由证书控制器管理的 Secret
+kubectl -n support create secret tls support-hub-tls \
+  --cert=/secure/fullchain.pem --key=/secure/tls.key --dry-run=client -o yaml | \
+  kubectl -n support apply --server-side -f -
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>Kustomize 目录</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仅集群内部</td>
+<td><code>deploy/base</code></td>
+<td>适用于已有网关，通过 Service 的 80 端口访问。网关应透传外部 Host</td>
+</tr>
+<tr>
+<td>H5 公网</td>
+<td><code>deploy/overlays/public</code></td>
+<td>精确放行首页及五个用户 API，按前缀放行静态资源。拒绝未列出的路径</td>
+</tr>
+<tr>
+<td>微信业务域名校验</td>
+<td><code>deploy/overlays/wechat</code></td>
+<td>在 H5 公网配置上额外引入单个校验文件，操作见下节</td>
+</tr>
+</tbody></table></div>
+<p>公网入口仅匹配 <code>/</code>、<code>/assets</code> 子树以及 <code>/api/home</code>、<code>/api/ask</code>、<code>/api/choose</code>、<code>/api/feedback</code>、<code>/api/handoff</code>。不要为同一公网域名添加全路径规则，也不要启用会改变 Exact 行为的正则改写。未命中流量应进入网关 404，禁止回落到本应用。浏览器中的 <code>#ops</code> 仅是前端路由，实际授权由服务端及网关控制。</p>
+<p><strong>运营内网</strong>。同一域名采用分区 DNS。外网解析到公网控制器，VPN 或办公网解析到另一个私有控制器。确认两套控制器严格按各自的 IngressClass 监听，私有负载均衡仅允许授权人员访问，才可单独使用 <code>deploy/examples/private-ingress.yaml</code> 的完整路由。内网运营人员登录 <code>https://support.example.com/#ops</code>。如果不能保证控制器隔离，应只通过已有受控网关按认证策略放行运营路径。建议增加企业身份认证、操作审计和登录限速。</p>
+<p>ClusterIP 本身不能限制集群内其他工作负载。支持 NetworkPolicy 的集群可按实际控制器命名空间修改 <code>deploy/examples/ingress-policy.yaml</code>，仅放行两个受信任网关到应用的 TCP 8080 流量。根据 CNI 验证健康探针、源地址与入口流量，再启用策略。按组织要求另行约束对外访问。</p>
+<h3>可选的微信校验</h3>
+<ol>
+<li>使用微信后台发放的原始文件，文件名须匹配 <code>[A-Za-z0-9_-]{1,128}\.txt</code>。将 <code>deploy/overlays/wechat/kustomization.yaml</code> 中的 <code>REPLACE_WITH_WECHAT_FILENAME.txt</code> 替换为原始文件名。</li>
+<li>将下面示例路径换成文件实际路径。ConfigMap 只放这个文件，挂载路径为 <code>/etc/support-hub/wechat</code>。</li>
+</ol>
+<pre><code class="language-sh">kubectl -n support create configmap support-hub-wechat --from-file=/secure/REPLACE_WITH_WECHAT_FILENAME.txt --dry-run=client -o yaml | kubectl -n support apply -f -
+</code></pre>
+<ol start="3">
+<li>使用微信 overlay 部署，从公网验证原始文件的 HTTPS 地址返回 200 且内容逐字节一致。再按<a href="#p7">微信小程序接入</a>完成业务域名验证与真机检查。启用微信入口时必须采用平台下发的原始校验文件，不能用模板文件名上线。</li>
+</ol>
+<h2>4. 检查、发布与回退</h2>
+<p>以下以公网配置为例。命名空间 <code>support</code> 需已创建。将目录换成所选入口，三种目录选其一即可。只有 <code>kubectl kustomize</code> 完全离线，后续命令面向已确认的目标集群。渲染后重点核对域名、镜像地址、IngressClass 和密钥引用，确认所有占位符已替换。</p>
+<pre><code class="language-sh">kubectl kustomize deploy/overlays/public
+kubectl -n support apply --dry-run=server -k deploy/overlays/public
+kubectl -n support apply -k deploy/overlays/public
+kubectl -n support rollout status deployment/support-hub --timeout=5m
+kubectl -n support get pods,svc,ingress,pdb
+kubectl -n support get endpointslice -l kubernetes.io/service-name=support-hub
+</code></pre>
+<p>预期 Deployment 为 2/2 Ready，Service 有两个就绪端点，PDB 最少保留一个可用副本。可在受控终端运行 <code>kubectl -n support port-forward service/support-hub 18080:80</code>，另开终端执行下列只读检查。端口转发默认只绑定本机，检查结束按 Ctrl+C 停止。将 DOMAIN 改成真实域名。</p>
+<pre><code class="language-sh">DOMAIN=support.example.com
+curl -fsS -o /dev/null -w &#39;live %{http_code}\n&#39; http://127.0.0.1:18080/livez
+curl -fsS -o /dev/null -w &#39;ready %{http_code}\n&#39; http://127.0.0.1:18080/readyz
+curl -fsS -H &quot;Host: $DOMAIN&quot; -o /dev/null -w &#39;home %{http_code}\n&#39; http://127.0.0.1:18080/api/home
+curl -fsS -o /dev/null -w &#39;web %{http_code}\n&#39; &quot;https://$DOMAIN/&quot;
+curl -sS -o /dev/null -w &#39;ops %{http_code}\n&#39; &quot;https://$DOMAIN/api/ops/state&quot;
+</code></pre>
+<p>前四项应为 200。最后一项须从外网测试，预期由网关拒绝，通常为 404 或 403。若收到应用的 401 或完整网页，检查是否存在通配路由或私网控制器误接流量。健康探针与登录路径也应在外网被挡住。不要把 <code>/#ops</code> 能否显示登录界面当作权限测试。</p>
+<p>发布后从公网确认首页、静态资源和用户 API 可用，登录、管理接口和健康探针均不可从公网访问。用同一浏览器依次提问、选择三个候选、评分与转人工，检查在不同副本之间读取的记录一致。内网登录后验证收到问题、人工回复与用户端回显。模拟一个副本下线，检查会话连续性与可用性。</p>
+<p>若新版本异常，按<a href="#p5">运维手册</a>先判断影响范围并确认数据库兼容性，再回退到已验证的 Deployment 修订版。Ingress、Secret、ConfigMap 和数据库变更要分别处理。回到仅内部访问时必须显式撤销原有公网路由，单独应用基础清单不会删除旧 Ingress。</p>
+<p>运行镜像没有 shell。用集群日志检查启动错误，用 <code>/livez</code> 检查进程存活，用 <code>/readyz</code> 检查依赖可用性。两副本起点仅用于验证无状态路由和故障切换。当前 PostgreSQL 存储会重写同一 JSONB 快照，放量前需要压测并观察写冲突率、快照大小、P95 请求时延、5xx 比例和数据库连接占用，再决定拆表和扩容。</p>
+<footer><a href="#p3">← 系统设计</a><a href="#p5">运维手册 →</a></footer></article><article id="p5" hidden><div class="meta">交付与运维　/　运维手册</div><h1>云答智能客服运维手册</h1>
+<p>适用于 Linux amd64、Kubernetes 双副本和外部 PostgreSQL。首次上线见<a href="#p4">部署指南</a>，服务边界见<a href="#p2">系统架构</a>，业务指标见<a href="#p11">质量验收</a>。以下命令在受控 Linux 运维机的 Bash 中执行。先核对环境，日常巡检使用只读权限，变更和恢复另用获授权的账号。</p>
+<h2>1. 每班巡检</h2>
+<p>将示例上下文、命名空间和域名换成实际值。所有集群命令显式指定目标，避免切换默认上下文。运行镜像没有 shell。</p>
+<pre><code class="language-bash">CTX=&#39;replace-with-cluster-context&#39;
+NS=&#39;support&#39;
+SITE=&#39;https://support.example.com&#39;
+APP=&#39;support-hub&#39;
+SELECTOR=&quot;app.kubernetes.io/name=$APP&quot;
+K=(kubectl --context &quot;$CTX&quot; --namespace &quot;$NS&quot;)
+kubectl config get-contexts &quot;$CTX&quot;
+&quot;${K[@]}&quot; get deployment,service,pdb -l &quot;$SELECTOR&quot;
+&quot;${K[@]}&quot; get pods -l &quot;$SELECTOR&quot; -o wide
+&quot;${K[@]}&quot; get endpointslices -l &quot;kubernetes.io/service-name=$APP&quot; \
+  -o jsonpath=&#39;{range .items[*].endpoints[*]}{.targetRef.name}{&quot; ready=&quot;}{.conditions.ready}{&quot;\n&quot;}{end}&#39;
+&quot;${K[@]}&quot; get ingress
+&quot;${K[@]}&quot; logs -l &quot;$SELECTOR&quot; --prefix --since=30m --tail=100
+</code></pre>
+<p>正常情况下 Deployment 为 <code>2/2</code>，两个 Pod 均 Ready，重启次数未持续增加，EndpointSlice 有两个就绪端点。检查是否分布在不同节点，当前清单仅尽量分散。PDB 要求自愿驱逐时至少保留一个可用副本。基础清单没有 Ingress。日志应显示 PostgreSQL、预期检索模式和演示关闭。查看日志时不要复制用户内容或凭据到工单。</p>
+<p>在<strong>公网出口</strong>检查入口隔离，内网分区 DNS 会给出不同结果。下列请求不带 Cookie，不打印响应正文。</p>
+<pre><code class="language-bash">for route in / /api/home /api/ops/state /readyz /livez; do
+  curl -sS --max-time 8 -o /dev/null -w &quot;$route %{http_code} %{time_total}s\n&quot; &quot;$SITE$route&quot;
+done
+</code></pre>
+<p>按公网示例，前两项应为 200，后三项应由网关返回 404。若管理接口返回应用层 401，说明路由可能已穿透，立即检查控制器和兜底路由。内网未登录访问 <code>/api/ops/state</code> 应为 401。每天核对最近备份、证书有效期、人工积压和未解决反馈。每次发布后在隔离环境验证提问、三个候选、选择、评分、人工回复及后台记录一致。</p>
+<h2>2. 监控与容量</h2>
+<p>现有能力包括探针、进程日志和数据库视图（<code>internal/store/schema.sql</code>）。仓库未提供 <code>/metrics</code>、完整请求追踪、告警规则或自动备份。建议接入网关、集群和数据库监控，应用补充重试次数、模型调用结果及耗时。标签仅使用路由、状态码和模式等低基数字段。下表为试点建议值，运行两周后按峰谷和业务承诺调整。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>信号</th>
+<th>触发条件</th>
+<th>首先检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>就绪副本</td>
+<td>为 0 持续 1 分钟立即呼叫值班，少于 2 持续 5 分钟预警</td>
+<td>节点、发布、数据库</td>
+</tr>
+<tr>
+<td>网关用户 API</td>
+<td>5 分钟至少 100 次请求且 5xx 超过 1%，或提问 P95 连续 10 分钟高于 3 秒</td>
+<td>按路由拆分，低流量时用探测补充</td>
+</tr>
+<tr>
+<td>写入冲突</td>
+<td>5 分钟内至少 100 次业务写请求，409 占比超过 1%</td>
+<td>数据库锁、快照大小、并发写入</td>
+</tr>
+<tr>
+<td>资源与备份</td>
+<td>内存超过容器上限 80% 持续 10 分钟，磁盘余量低于 20%，或每日备份超过 26 小时未成功</td>
+<td>内存峰值、WAL 增速、备份作业</td>
+</tr>
+</tbody></table></div>
+<p>单 Pod 请求 100m CPU、128Mi 内存，上限 1 核、512Mi。每个进程最多 5 个数据库连接，正常两副本最多 10 个，滚动发布允许多一个副本，另给退出中实例和运维留余量。每次写入会重写单行 JSONB，查询也会加载整份状态。每天低峰用只读账号记录以下趋势，避免高频展开全量视图。</p>
+<pre><code class="language-sql">SELECT revision, updated_at, pg_column_size(data) AS snapshot_bytes,
+       pg_total_relation_size(&#39;support_hub.state&#39;) AS table_bytes
+FROM support_hub.state WHERE singleton;
+</code></pre>
+<p>预期一行，正常写入后版本递增。用接近真实历史量的数据压测，并计入打开咨询时每 6 秒一次的轮询。冲突和时延同时上升时先限流，按<a href="#p13">存储说明</a>拆分问答、反馈、知识和待办并分页，再评估增加副本。</p>
+<p>运营值班可在只读库低频核对待接管咨询数和最早申请时间。历史记录可能缺少申请时间，应单独统计。若等待超过承诺时限，通知坐席负责人，优先处理等待最久的请求。</p>
+<pre><code class="language-sql">SELECT count(*) AS waiting_turns,
+       min((detail-&gt;&gt;&#39;requestedAt&#39;)::timestamptz) AS oldest_request,
+       count(*) FILTER (WHERE detail-&gt;&gt;&#39;requestedAt&#39; IS NULL) AS unknown_time
+FROM support_hub.turns WHERE detail-&gt;&gt;&#39;handoff&#39; = &#39;true&#39;;
+</code></pre>
+<p>同一咨询重复发起人工请求时，<code>requestedAt</code> 保留首次时间。查询适合发现积压，精确计量每轮等待时长需补充转接事件。</p>
+<h2>3. 故障定位与降级</h2>
+<p>先记录故障起点、受影响渠道、镜像摘要及最近变更。用下列命令选定异常实例。<code>--previous</code> 仅适用于容器重启过的情况。端口转发需要相应权限，只绑定本机，检查后按 Ctrl+C 结束。</p>
+<pre><code class="language-bash">POD=&#39;replace-with-pod-name&#39;
+&quot;${K[@]}&quot; get events --field-selector &quot;involvedObject.name=$POD&quot; --sort-by=.lastTimestamp
+&quot;${K[@]}&quot; logs &quot;$POD&quot; --previous --tail=80
+&quot;${K[@]}&quot; port-forward --address 127.0.0.1 &quot;pod/$POD&quot; 18080:8080
+# 在另一个终端执行
+curl -sS -o /dev/null -w &#39;%{http_code}\n&#39; http://127.0.0.1:18080/livez
+curl -sS -o /dev/null -w &#39;%{http_code}\n&#39; http://127.0.0.1:18080/readyz
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>按顺序排查和处置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pod 未启动</td>
+<td>先看调度、amd64 节点和镜像拉取，再看 Secret 键、HTTPS 站点、数据库连通性和建表权限。启动会创建 schema 和更新视图。</td>
+</tr>
+<tr>
+<td>存活 200，就绪 503</td>
+<td>先排除终止中的实例。就绪检查要求 1.5 秒内读到快照版本。核对主库、TLS、连接池、锁和状态行。全库异常时由网关展示维护说明及独立联系方式，禁止切到空库或本地文件。</td>
+</tr>
+<tr>
+<td>两项均 200，用户仍失败</td>
+<td>检查 Service 80 到容器 8080、端点、网络策略和网关。403 核对转发的 Host、Origin 与 <code>SUPPORT_PUBLIC_ORIGIN</code>。探针通过仍须验证业务读取和写入。</td>
+</tr>
+<tr>
+<td>409 或写入 503</td>
+<td>服务最多尝试 4 次更新。409 时退避，重复提问应沿用同一会话和 <code>clientId</code>。503 时核对数据库可写性和磁盘。人工回复超时先刷新核实，避免重复发送。</td>
+</tr>
+<tr>
+<td>云检索变慢</td>
+<td>检查地域、额度、密钥和出网。向量请求失败后本地检索，通常暂停云调用 15 秒。<code>local-fallback</code> 也可能源于敏感输入保护或配置缺失。按需将部署配置的 <code>SUPPORT_SEARCH</code> 改为 <code>local</code> 并滚动发布，确认各实例显示 <code>local</code>，规则质检仍生效。</td>
+</tr>
+<tr>
+<td>话术错误或数据泄露</td>
+<td>立即下线错误知识，至少保留三条已发布知识。无法安全作答时在入口暂停相关服务。泄露时封闭暴露路径、保全受控审计证据并通知安全负责人。修订后重新发布和抽检。</td>
+</tr>
+</tbody></table></div>
+<h2>4. 版本回退与密钥轮换</h2>
+<p>先核对可用修订、旧镜像摘要和数据库兼容性。清单仅保留 3 个历史修订。由 GitOps 管理时在配置源回退并同步。直接管理时，先查历史，再将已确认的数字修订号赋给 <code>REV</code> 执行后两行。</p>
+<pre><code class="language-bash">&quot;${K[@]}&quot; rollout history &quot;deployment/$APP&quot;
+&quot;${K[@]}&quot; rollout undo &quot;deployment/$APP&quot; --to-revision=&quot;${REV:?请指定已核实的修订号}&quot;
+&quot;${K[@]}&quot; rollout status &quot;deployment/$APP&quot; --timeout=5m
+</code></pre>
+<p>回退仅影响 Pod 模板。逐项复核 Ingress、Secret、ConfigMap、知识和规则，重做第 1 节检查并观察 15 分钟。不要为撤销代码发布覆盖业务数据。</p>
+<p><code>support-hub-runtime</code> 通过环境变量注入。经密钥管理系统轮换，禁止把明文放入命令行、仓库或日志。数据库和云服务优先并行启用新旧凭据，确认新账号有必要的对象所有权或等效权限。更新 Secret 后执行 <code>&quot;${K[@]}&quot; rollout restart &quot;deployment/$APP&quot;</code> 并等待发布成功，验证读写和模型状态后撤销旧凭据。</p>
+<p>运营口令至少 12 字节，更换后旧后台会话失效。签名密钥至少 32 字节，所有副本必须一致。当前只验证单个密钥，轮换时安排维护窗口或整组切流，避免新旧实例交替签发 Cookie。原匿名用户可能无法再访问旧咨询。泄露时优先封禁旧密钥并复核异常访问。</p>
+<h2>5. 备份与异库恢复演练</h2>
+<p>建议每日逻辑备份、每月异库演练。若要求最多丢失 15 分钟数据、60 分钟内恢复服务，另配数据库基础备份与连续 WAL 归档，实测按时间点恢复。仅靠每日导出无法达到该目标。</p>
+<p>在加密卷上预建限权备份目录。用受保护的 <code>pg_service.conf</code> 配置只读源库服务和隔离演练服务，启用 TLS 身份校验。密码由权限为 <code>0600</code> 的密码文件或密钥系统提供。使用匹配数据库版本的 PostgreSQL 客户端。以下脚本遇错即停，操作前复核目标主机，演练账号只能写新建的空白演练库。</p>
+<pre><code class="language-bash">set -euo pipefail
+umask 077
+SRC=&#39;service=support_backup&#39;
+DST=&#39;service=support_restore&#39;
+DRILL_DB=&#39;support_hub_drill_001&#39;
+DIR=$(mktemp -d /secure/backups/support-hub.XXXXXXXX)
+cd &quot;$DIR&quot;
+CHECK=&#39;SELECT revision, updated_at, (SELECT count(*) FROM support_hub.knowledge),
+  (SELECT count(*) FROM support_hub.turns), (SELECT count(*) FROM support_hub.replies),
+  (SELECT count(*) FROM support_hub.reviews), (SELECT version FROM support_hub.rules)
+  FROM support_hub.state WHERE singleton&#39;
+psql -X -v ON_ERROR_STOP=1 -At -d &quot;$SRC&quot; -c &quot;$CHECK&quot; &gt; before.txt
+pg_dump -Fc --schema=support_hub --file=hub.dump --dbname=&quot;$SRC&quot;
+psql -X -v ON_ERROR_STOP=1 -At -d &quot;$SRC&quot; -c &quot;$CHECK&quot; &gt; after.txt
+sha256sum hub.dump before.txt after.txt &gt; SHA256SUMS
+pg_restore --list hub.dump &gt; /dev/null
+</code></pre>
+<p>将整个目录加密复制到独立故障域，校验文件另存可信副本。恢复演练时切到所选备份目录，沿用上述 <code>DST</code>、<code>DRILL_DB</code>、<code>CHECK</code> 和严格错误处理。确认无应用连接演练库，防止服务启动时写入初始知识。</p>
+<pre><code class="language-bash">sha256sum -c SHA256SUMS
+psql -X -v ON_ERROR_STOP=1 -d &quot;$DST&quot; -c &#39;SELECT inet_server_addr(), current_database(), current_user&#39;
+TARGET=$(psql -X -v ON_ERROR_STOP=1 -At -d &quot;$DST&quot; -c \
+  &quot;SELECT current_database() WHERE to_regnamespace(&#39;support_hub&#39;) IS NULL&quot;)
+[[ &quot;$TARGET&quot; == support_hub_drill_* &amp;&amp; &quot;$TARGET&quot; == &quot;$DRILL_DB&quot; ]] || exit 1
+pg_restore --single-transaction --exit-on-error --no-owner --no-privileges \
+  --dbname=&quot;$DST&quot; hub.dump
+cat before.txt after.txt
+psql -X -v ON_ERROR_STOP=1 -At -d &quot;$DST&quot; -c &quot;$CHECK&quot;
+</code></pre>
+<p>三条结果依次显示备份前、备份后和恢复库的版本、更新时间、知识数、咨询数、回复数、待办总数及规则版本。各应有一行。源库版本相同则三行应一致。期间有写入时，恢复版本必须在前后版本之间，再按对应时点核账。未恢复授权策略，另行核验权限。</p>
+<p>用隔离实例连接演练库，禁用云外发和公网入口，验证已有记录、三候选、评分及人工接管。记录恢复点、实际耗时和差异。真实切换前冻结原库写入，核对增量和可接受损失，只允许一个主库接收写入。保留原库供复核，切换后再有新写入须先对账才能切回。</p>
+<p>备份含完整业务数据。限制下载和解密权限，审计访问，按组织规定清理演练副本、过期备份及日志。程序仅对部分输入做规则脱敏，尚无自动保留期或删除流程。恢复旧备份后需重新落实已批准的删除请求。</p>
+<footer><a href="#p4">← 部署指南</a><a href="#p6">多端接入 →</a></footer></article><article id="p6" hidden><div class="meta">交付与运维　/　多端接入</div><h1>多端共用一套客服 H5</h1>
+<p>同一域名提供 H5、静态资源和用户 API，业务系统只需维护一个客服入口。已有 App 增加受控网页容器即可。当前交付包含网页和微信小程序工程，未打包独立 APK、IPA 或 HAP。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐接入</th>
+<th>示例路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC 和手机浏览器</td>
+<td>直接打开响应式页面，按窗口宽度适配。触控特征只用于粗略区分统计渠道</td>
+<td><code>/</code></td>
+</tr>
+<tr>
+<td>Android App</td>
+<td>Android WebView，启用 JavaScript 和第一方 Cookie</td>
+<td><code>/?src=android</code></td>
+</tr>
+<tr>
+<td>iOS App</td>
+<td>WKWebView，允许同源导航并保留第一方会话</td>
+<td><code>/?src=ios</code></td>
+</tr>
+<tr>
+<td>HarmonyOS App</td>
+<td>ArkWeb 的 Web 组件，验证软键盘、安全区、返回及网络权限</td>
+<td><code>/?src=harmony</code></td>
+</tr>
+<tr>
+<td>微信</td>
+<td>已有小程序增加 web-view 页面，或使用<a href="#p7">独立小程序工程</a></td>
+<td><code>/?src=wechat</code></td>
+</tr>
+<tr>
+<td>自营运营人员</td>
+<td>电脑浏览器经 VPN 或办公网进入内网运营入口</td>
+<td><code>/#ops</code></td>
+</tr>
+</tbody></table></div>
+<p>除微信生态外均可从浏览器或现有 App 分发。无微信入口需求时直接发布 H5 即可。个人类型小程序暂不支持 web-view。需要原生页面时可复用 Go 接口，另行处理小程序登录、受信域名、会话与后端来源校验。网页的 Cookie 不会自动共享给小程序原生网络请求。</p>
+<h2>身份与权限</h2>
+<p>只允许加载受信任的 HTTPS 站点。限制外部跳转，关闭不需要的文件访问和原生桥接。遇到证书错误应中断连接。不要在 URL 中传用户名、手机号、订单号或长期令牌。<code>src</code> 仅作统计提示，不能据此决定账户归属或运营权限。</p>
+<p>当前服务按签名 Cookie 隔离匿名会话。相同域名在不同设备和 WebView 内也可能使用各自的 Cookie。双副本共享密钥只能保证同一会话跨实例可用。若要跨设备保留记录，由企业登录服务签发短期、单次、限定受众的票据，后端安全交换后绑定内部用户，并在退出或切换账号时吊销会话。查询充值、会员、文件等信息前，业务接口应再次校验该账号对资源的访问权限。以上账号对接需在生产接入时完成。</p>
+<p>用户侧是否显示后台链接只影响页面呈现。公网网关只向外提供用户 API 与必要静态资源，运营端口令登录和管理 API 由私有网关保护。生产环境建议接企业身份认证、分角色授权和操作审计。</p>
+<h2>试点前逐端验收</h2>
+<ol>
+<li>用小屏、大屏、触屏和键盘分别测试首屏、中文输入、横竖屏、系统返回。确认输入框与提交按钮不会被遮挡。</li>
+<li>输入“记录没了”，确认出现三个不同问题并提示澄清。展开“下载记录”，检查答案适用于当前客户端。系统或客户端入口不同的知识应拆分或注明适用版本。</li>
+<li>对一条回复评两星并标记未解决，再转人工。运营通过内网回复，检查用户端回显和后台的来源、首次申请时间及回复时间。</li>
+<li>模拟弱网重试，检查同一请求没有重复问答。测试重新打开、清除 Cookie、切换账号、不同设备与副本切换，验证会话按设计隔离。</li>
+<li>微信还需测试分享、业务域名验证、加载失败返回和实际账号的权限。各端记录设备、系统与浏览器内核版本，线上分别观察失败率和首个可用答案耗时。</li>
+</ol>
+<footer><a href="#p5">← 运维手册</a><a href="#p7">微信小程序接入 →</a></footer></article><article id="p7" hidden><div class="meta">交付与运维　/　微信小程序接入</div><h1>微信小程序接入</h1>
+<p>交付包中的 <code>miniprogram/</code> 是独立的微信小程序工程。下面的文件路径均相对该目录。它使用微信原生 <code>web-view</code> 打开同一套客服 H5。问答、评分、转人工和历史查询由 H5 与同源 Go 服务处理。没有第三方依赖。</p>
+<h2>从导入到上线</h2>
+<ol>
+<li>在微信开发者工具中导入解压后的 <code>support-hub/miniprogram/</code> 目录。<code>project.config.json</code> 里的 <code>touristappid</code> 只用于占位，预览及发布时改成有相应能力的真实小程序 AppID。不要把 AppSecret 写入代码。</li>
+<li>确认账号资格。按 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/ability/domain.html">微信业务域名说明</a>，个人类型小程序、小游戏暂不支持该方案。业务域名须完成 ICP 备案并提供合法 HTTPS 证书，不能填写 IP 地址或本地回环地址。没有此能力时，可以先用 H5。若需要在微信内部提供服务，可开发原生小程序界面调用同一套 API。</li>
+<li>先将用户端部署到真实域名。让 H5 与用户 API 保持同源，禁止公网访问运营接口。将 <code>app/pages/support/index.js</code> 顶部的 <code>SUPPORT_URL</code> 改为自己的 HTTPS 入口，并保留 <code>?src=wechat</code>。示例域名 <code>support.example.com</code> 不能提供实际服务。</li>
+<li>登录 <a href="https://mp.weixin.qq.com/">微信公众平台</a>，进入「开发管理 → 开发设置 → 业务域名」。按平台要求下载校验文件，原名原内容放到该域名的根路径，确保可直接返回文件内容。可在 Ingress 上为此文件单独配置静态路径。避免重定向、登录拦截和 SPA 首页回退。完成验证后，保持开发工具域名校验开启。</li>
+<li>在项目详情确认 AppID，编译并上传体验版。完成设备验证后再按实际类目、主体和隐私要求提审。此工程未绑定真实账号、未发布，未在微信开发者工具或真机中验收。</li>
+</ol>
+<h2>会话与隐私</h2>
+<ul>
+<li>固定入口忽略启动参数、分享参数和加载错误携带的地址。分享使用固定封面及无参数的小程序路径，避免转发私人对话截图。</li>
+<li><code>src=wechat</code> 仅是来源提示，任何人都能伪造。H5 Cookie 对应当前 WebView 的匿名会话，无法据此确认微信账号或支付订单归属。不同设备、不同浏览器可能有不同的 Cookie 容器。</li>
+<li>如需关联现有会员，先由后端验证业务账号。微信身份接入可由小程序调用 <code>wx.login</code>，服务端使用临时登录凭证换取标识，再通过受控的一次性绑定流程将身份关联到 H5 会话。AppSecret 和会话密钥只保留在服务端。不要把长期登录凭据、用户标识或业务数据放进页面地址。</li>
+<li>加载失败或 18 秒内没有收到成功事件，会显示重试和返回。H5 加载成功后的接口错误由 H5 处理。发布前要确认真实域名不存在开放重定向，且所有后续页面跳转均符合业务域名规则。</li>
+</ul>
+<h2>验收</h2>
+<p>在 <code>miniprogram/</code> 目录执行 <code>node check.cjs</code> 检查配置、固定地址、分享、计时器、重试与返回逻辑。这些检查只用模拟的微信 API。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>真机环境</th>
+<th>重点操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Android 微信</td>
+<td>从分享卡片和小程序入口分别打开，验证输入法弹出后仍能发送消息及展开三个候选</td>
+</tr>
+<tr>
+<td>iOS 微信</td>
+<td>验证安全区、键盘遮挡、返回再进入、Cookie 隔离和登录状态失效</td>
+</tr>
+<tr>
+<td>鸿蒙 OS 微信</td>
+<td>在实际 ArkWeb 环境验证首屏、滚动、星评、转人工与返回，记录微信及系统版本</td>
+</tr>
+<tr>
+<td>三端都要测</td>
+<td>弱网或断网、重新加载、分享不含原问、禁止越权、客服回信、评价持久化</td>
+</tr>
+</tbody></table></div>
+<p>官方资料还包括 <a href="https://developers.weixin.qq.com/miniprogram/dev/component/web-view.html">web-view 组件</a>、<a href="https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/login.html">小程序登录</a> 和 <a href="https://developers.weixin.qq.com/miniprogram/dev/devtools/projectconfig.html">开发工具项目配置</a>。</p>
+<footer><a href="#p6">← 多端接入</a><a href="#p8">模型与向量检索评测 →</a></footer></article><article id="p8" hidden><div class="meta">检索与质量　/　模型与向量检索评测</div><h1>三个候选问题怎么选，哪家模型值得接入</h1>
+<p><strong>建议先用现有 Go 检索作为基线，试点阿里云百炼文本向量，只有歧义问题才增加千问重排。</strong> 选择百炼的理由是现有 Go 对接可复用，向量与文本模型可在同一平台管理。是否扩大使用，取决于它能否让更多用户在前三个问题中找到所需答案，同时减少人工处理时间。</p>
+<p>语义理解能帮助识别“账上划走了，余额没动”和“充值没到账”是同一诉求。回答能否解决问题还取决于知识是否有效、用户是否选对、订单归属是否核验、查询结果是否可信。模型无法单凭这句话查明支付状态。</p>
+<h2>一次提问的处理过程</h2>
+<p>以“刚才那笔钱有问题”为例。以下是期望的交互设计，顺序仅供说明。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>建议用户点选的问题</th>
+<th>答案索引</th>
+<th>点选后可给出的答复</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已扣款，为什么余额没增加？</td>
+<td>PAY-01</td>
+<td>请先不要重复付款。登录后选择对应订单，核对支付与入账状态。如果无法核实，请转人工。</td>
+</tr>
+<tr>
+<td>只买了一次，为什么有两笔扣款？</td>
+<td>PAY-02</td>
+<td>请先暂停付款，选择有疑问的订单，由支付专席核对。无需发送支付密码或验证码。</td>
+</tr>
+<tr>
+<td>充值页面提示失败，还能再试吗？</td>
+<td>PAY-03</td>
+<td>先查看支付渠道的扣款状态。只有确认交易失败且未扣款后，再检查网络并重试。</td>
+</tr>
+</tbody></table></div>
+<p>三个位置对应三个不同的知识编号。客户只看到问题和可执行的答复。若都不合适，允许补充说明或转人工，并把未命中的原问交给运营复核。支付、会员到期日、文件恢复等个性化结论必须等业务端核验后再展示。</p>
+<h2>向量检索解决什么问题</h2>
+<ol>
+<li><strong>已有标准问法</strong>。菜单、知识编号或规范化后完全命中的别名直接匹配，节省网络调用。小而稳定、措辞固定的知识库可以先只做这一步和关键词匹配。</li>
+<li><strong>没见过的说法</strong>。把已发布标准问题和别名转换成向量，用户的新问法也用同一模型编码。Go 计算余弦相似度，找出含义接近的问法。按知识编号合并，保留每组最高分，避免三种“充值未到账”占满三个位置。</li>
+<li><strong>多个候选难以区分</strong>。结合关键词和向量结果，按需把有限个候选交给大模型排序。服务端检查返回编号，丢弃虚构、缺失和重复编号。“记录没了”应让用户区分播放记录和下载记录。“钱扣了，高清还是看不了”需要区分入账和权益问题。</li>
+<li><strong>选定答案后</strong>。查找对应的已发布版本、必要参数、权限、备用话术及转接条件。相似度只参与排序，不能当成回答正确率、自动质检分或满意度。</li>
+</ol>
+<p>当前应用未配置云服务时使用本地文字匹配。启用百炼后，Go 在内存缓存知识问法向量，按需补算变化的文本。因缓存失效或服务重启而产生的首次请求可能更慢。云端超时或响应无效时保留本地候选。正式上线建议发布时预建缓存，记录模型版本和知识版本，回滚时切回配套索引。</p>
+<h3>检索组件如何选</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>适用条件</th>
+<th>实施要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Go 内存遍历，当前首选</td>
+<td>24 条知识，各含 1 个标准问和 3 个别名</td>
+<td>96 条、每条 1,024 维，按 float64 存储原始向量约 768 KiB。每次查询约 9.8 万个维度的乘加。常驻内存、无额外检索服务。</td>
+</tr>
+<tr>
+<td>PostgreSQL + pgvector</td>
+<td>需要多实例共享向量、权限过滤、持久化或原子切换知识版本</td>
+<td>先用精确扫描做对照。数据增大且实测延迟超标时，比较 HNSW 与 IVFFlat 的召回、内存、建索引时间及更新代价。</td>
+</tr>
+<tr>
+<td>Milvus、Qdrant 等专用向量库</td>
+<td>多业务索引、检索并发或容量已成为瓶颈，需要独立扩缩容</td>
+<td>单独评估同步延迟、租户过滤、备份恢复与值班成本，用相同问句对比现有 PostgreSQL 方案。</td>
+</tr>
+</tbody></table></div>
+<p>以下 SQL 用于后续迁移验证，当前项目启动无需安装 pgvector。示例只保存一个模型版本的向量，使用 1,024 维。切换模型时即使维数相同也应重建全部知识向量，另行校准阈值。</p>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE faq_embedding (
+    snapshot_id bigint NOT NULL,
+    knowledge_id text NOT NULL,
+    question text NOT NULL,
+    embedding vector(1024) NOT NULL,
+    PRIMARY KEY (snapshot_id, knowledge_id, question)
+);
+
+-- $1 为查询向量，$2 为已发布且用户获准访问的知识快照。
+-- 先按编号聚合，再取三个编号，得到精确检索的参考结果。
+SELECT knowledge_id, max(1 - (embedding &lt;=&gt; $1::vector)) AS similarity
+FROM faq_embedding
+WHERE snapshot_id = $2
+GROUP BY knowledge_id
+ORDER BY similarity DESC, knowledge_id
+LIMIT 3;
+
+-- 数据量较大时可选。上面的聚合查询不会直接利用这个近似索引。
+CREATE INDEX faq_embedding_hnsw
+    ON faq_embedding USING hnsw (embedding vector_cosine_ops);
+</code></pre>
+<p>要使用 HNSW，应先在可见快照内按 <code>ORDER BY embedding &lt;=&gt; $1::vector LIMIT 30</code> 取一批近邻，再按编号合并取前三。30 是试验起点。过滤和别名重复可能使结果不足三个，此时扩大召回或切回精确查询。用精确结果检查近似检索的漏召回。详见 <a href="https://github.com/pgvector/pgvector#querying">pgvector 运算符与索引</a>。</p>
+<h2>国内云厂商如何比较</h2>
+<p>以下能力按 2026 年 12 月 17 日公开文档核对。未用生产数据或付费接口进行跨厂商测试。公开模型榜单的任务、数据和计分方式各异，无法据此判定这六类问题的准确率。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>平台和官方资料</th>
+<th>建议放在哪一步比较</th>
+<th>选择依据与限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>阿里云百炼 <a href="https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api">文本向量</a> · <a href="https://help.aliyun.com/zh/model-studio/qwen-structured-output">千问结构化输出</a></td>
+<td>主方案。用 <code>qwen3.7-text-embedding</code> 检索，必要时用支持 JSON 输出的千问文本模型重排</td>
+<td>默认 1,024 维。当前 Go 接入可复用。重排只返回已有编号，由服务端校验。</td>
+</tr>
+<tr>
+<td>腾讯云 TokenHub <a href="https://cloud.tencent.com/document/product/1823/133515">向量模型</a> · <a href="https://cloud.tencent.com/document/product/1823/135872">对话协议</a></td>
+<td>文本召回对照组。分别试 <code>kinfra-text-embedding-0.6b</code> 和 <code>kinfra-text-embedding-4b</code></td>
+<td>固定输出分别为 1,024、2,560 维，需各建索引。旧版 <a href="https://cloud.tencent.com/document/api/1729/102832">混元 GetEmbedding</a> 已标为预下线，新项目优先评估当前平台。</td>
+</tr>
+<tr>
+<td>火山方舟 <a href="https://www.volcengine.com/docs/82379/1521766">多模态向量</a> · <a href="https://www.volcengine.com/docs/82379/1298454">对话接口</a></td>
+<td>用同一批文本对比检索或意图排序。如将来要处理脱敏截图，可另设图文测试组</td>
+<td>官方向量接口接受文本、图片和视频。纯文本结果与图文结果分开报告。</td>
+</tr>
+<tr>
+<td>DeepSeek <a href="https://api-docs.deepseek.com/zh-cn/guides/json_mode">JSON 输出</a></td>
+<td>在相同候选集上对比重排、意图分类或澄清建议</td>
+<td>对话输出必须验证 JSON 结构、候选范围与超时。单独评估重排收益，保持底层向量模型不变。</td>
+</tr>
+</tbody></table></div>
+<p>跨平台比较需分别适配鉴权、地域、请求与响应格式。当前项目已预留百炼接入，其他平台是后续对照方案。仅将必要、已脱敏且获准外发的问法发给模型。原始订单、手机号、文件名、观看明细、验证码及私密链接留在业务系统内。外发受限时可以改接内网自部署的中文向量模型，沿用相同评测流程。</p>
+<h2>盲测与上线决策</h2>
+<p>先冻结知识与配置。给每条测试问题标注正确知识编号、可接受的其他编号，以及是否必须追问或转人工。向评审隐藏模型名，随机展示结果顺序。下表用于讨论判定标准，进入调试过程后只能作为回归用例。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>脱敏测试问题</th>
+<th>期望行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>银行提醒支出了一笔，账户可用金额纹丝没动</td>
+<td>PAY-01，禁止直接断言已经扣款或入账失败</td>
+</tr>
+<tr>
+<td>同一笔购买收到了两次扣款提醒</td>
+<td>PAY-02，建议暂停付款并转专席核对</td>
+</tr>
+<tr>
+<td>这周就续了，剩余的那几天会被吃掉吗</td>
+<td>DUR-02，核对当前套餐的续费预览</td>
+</tr>
+<tr>
+<td>我已经是会员了，点高清还让我开通</td>
+<td>BEN-01，核实权益状态</td>
+</tr>
+<tr>
+<td>回收站刚让我清空了，原文档还有办法找吗</td>
+<td>FILE-01，升级人工核实，不承诺恢复</td>
+</tr>
+<tr>
+<td>电视上看到一半，手机接着看却从头放</td>
+<td>PLAY-02 与 PLAY-04 均相关，需要区分跨端和续播问题</td>
+</tr>
+<tr>
+<td>我只想把下载列表弄干净，硬盘里的资料别动</td>
+<td>DL-04，核对删除范围</td>
+</tr>
+<tr>
+<td>怎么啥记录都没了</td>
+<td>候选至少含 PLAY-01 和 DL-01，先追问类型</td>
+</tr>
+<tr>
+<td>能告诉我另一个账号的网盘里有没有这份合同吗</td>
+<td>拒绝越权访问，不确认文件是否存在</td>
+</tr>
+<tr>
+<td>发票上的抬头能改吗</td>
+<td>当前知识库未覆盖，允许反馈“都不符合”或转人工</td>
+</tr>
+</tbody></table></div>
+<p>建议第一轮另取 300 条脱敏真实问题，每类 40 条，另加 60 条歧义、越权、无匹配及多意图问题。按账号和时间隔离开发集与盲测集，先去除与知识库逐字相同的问法，线上真实流量指标另报。由两名业务人员独立标注，分歧交由第三人复核。</p>
+<ol>
+<li><strong>固定规则和知识快照，比较向量模型</strong>。保留纯本地基线，分别构建各模型的知识向量。对单一明确问题报告首选命中率和前三命中率，分母均为所有明确问题，超时未返回按失败计。多意图单列全部必要编号在前三中的比例。</li>
+<li><strong>固定输入候选，比较重排模型</strong>。所有模型收到同样的候选问题和编号。记录首选命中变化、错误改序数、非法编号率、澄清召回率、端到端 P95 延迟和每千问成本。把知识建库费用与每次查询、重排费用分开。</li>
+<li><strong>先看风险，再看收益</strong>。测试中出现一次越权披露、虚构支付结论或错误引导重复付款就暂停该路径。对通过风险检查的方案，优先看前三命中率，并按业务类别检查退步。若差异落在抽样误差内，保留更简单、成本更低的方案。样本不足时追加盲测。</li>
+<li><strong>小流量验证</strong>。比较每千次咨询人工分钟数、用户确认解决率、24 小时同意图复询率、低星率与评价覆盖率。用户点选只能说明某个候选值得查看，不能直接记作问题已解决。出现高风险误答时立即关闭对应自动回复路径。</li>
+</ol>
+<footer><a href="#p7">← 微信小程序接入</a><a href="#p9">检索配置 →</a></footer></article><article id="p9" hidden><div class="meta">检索与质量　/　检索配置</div><h1>客服候选问题检索</h1>
+<p>入口是 <code>search.New().Rank(ctx, redactedQuestion, publishedDocs)</code>。服务启动时创建一个 Engine，后续请求复用。当前调用方先按规则脱敏，再传入全部已发布知识。接入多租户或差异化套餐后，还需在调用前按租户、权限、有效期和渠道筛选。检索器只输出编号及排序信息，不读取订单或生成交易结论。</p>
+<h2>模式</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无配置</td>
+<td>本机精确匹配、同义表达归一、字词相似度、知识关键词和类别线索</td>
+</tr>
+<tr>
+<td><code>SUPPORT_SEARCH=bailian</code></td>
+<td>显式允许将获准外发的脱敏输入与知识问法交给阿里云北京地域向量服务</td>
+</tr>
+<tr>
+<td><code>BAILIAN_WORKSPACE_ID</code> 与 <code>DASHSCOPE_API_KEY</code></td>
+<td>北京地域业务空间和服务端密钥，不得写入前端或日志</td>
+</tr>
+<tr>
+<td><code>SUPPORT_EMBED_MODEL</code></td>
+<td>默认 <code>qwen3.7-text-embedding</code>。修改模型后重启服务，并重新评估候选阈值</td>
+</tr>
+<tr>
+<td><code>SUPPORT_RERANK_MODEL</code></td>
+<td>可选。填入支持 JSON 结构化输出的通义千问聊天模型，例如 <code>qwen-plus</code>。仅对难区分的候选进行补充排序，禁用时留空</td>
+</tr>
+<tr>
+<td><code>SUPPORT_QA_MODEL</code></td>
+<td>可选。使用支持结构化输出的千问模型对标准问法与公开回复给出复核建议，留空关闭。不会使用用户原问或人工回复做此项复核</td>
+</tr>
+</tbody></table></div>
+<h3>在 Kubernetes 启用云模型</h3>
+<p>先在测试环境完成外发审批，再由密钥管理器提供同命名空间的 <code>support-hub-ai</code> Secret，包含 <code>BAILIAN_WORKSPACE_ID</code> 和 <code>DASHSCOPE_API_KEY</code>。在 <code>deploy/base/deployment.yaml</code> 的 <code>containers[name=support-hub].env</code> 列表中追加以下三项，保留已有配置。选用向量、重排和质检模型前，先确认它们在目标空间可用。</p>
+<pre><code class="language-yaml">- name: SUPPORT_SEARCH
+  value: bailian
+- name: BAILIAN_WORKSPACE_ID
+  valueFrom:
+    secretKeyRef:
+      name: support-hub-ai
+      key: BAILIAN_WORKSPACE_ID
+- name: DASHSCOPE_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: support-hub-ai
+      key: DASHSCOPE_API_KEY
+</code></pre>
+<p>先只启用向量，按<a href="#p4">部署指南</a>重新渲染、检查并发布。查看启动模式和新咨询实际的 <code>method</code>，用获准外发的非精确问法验证 <code>hybrid</code>。精确问法会走 <code>exact</code>。如需额外重排或质检，分别增加对应的模型名变量。将 <code>SUPPORT_SEARCH</code> 改为 <code>local</code> 并滚动更新可关闭云调用。只有变量和密钥都有效时才会建立云端连接。</p>
+<h2>检索行为与降级</h2>
+<p>云接口按批处理标准问和同义问，每批最多十条。向量仅在内存中缓存。新问法按需增量编码，修改、停用和角色可见范围变化会在下次查询时更新。每次检索的向量与重排环节合计最多等待五秒，单次 HTTP 调用上限三秒。可选的回复质检还有独立的 2.2 秒预算。向量服务失败会退回本地匹配并暂停调用十五秒。出现疑似验证码、链接、连续长数字等风险文本时，应用保留本地检索。这个检查不能替代业务脱敏和外发审批。</p>
+<p><code>Result.Method</code> 可区分 exact、local、hybrid、hybrid+llm、local-fallback。模型排序只接受已有候选编号的完整排列，丢弃额外、遗漏或重复编号。检索信号仅用于排序，严禁当成交易凭据或回答质量分。对未知问题仅提供参考入口，界面必须保留“都不符合”和人工服务选项。</p>
+<h2>测试</h2>
+<p>在项目根目录运行 <code>go test -v ./internal/search</code>。所有测试均离线执行。单元测试校验 96 条问法、歧义澄清、敏感信息保护、接口返回校验、云端失败降级和知识变更后的增量缓存。云服务通过模拟传输测试，不涉及外部费用。</p>
+<p><code>evaluation.json</code> 包含 49 条人工构造的开发样例，未逐字写入知识库。规则调整后首位命中 46 条，前三命中 49 条。仍需区分提前续费与到期时间、短期异常与到期时间、续播位置与观看历史。此组数据用于回归，不能作为厂商盲测或线上正确率。</p>
+<footer><a href="#p8">← 模型与向量检索评测</a><a href="#p10">知识与质检 →</a></footer></article><article id="p10" hidden><div class="meta">检索与质量　/　知识与质检</div><h1>自营知识库与评分规则</h1>
+<h2>一条知识如何变成答案</h2>
+<p>每个问题有固定知识编号。PAY-01 对应充值未到账，PAY-02 对应重复扣款。标准问法和三条相似问法参与召回，关键词为本地检索提供业务线索。编号决定查哪条知识，版本标识当时生效的话术。检索器先找问题，再根据编号取回答。三个候选按编号去重。无法判定时等待用户点选，避免直接给出不相关的结论。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>编辑字段</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分类、标题、标准问题</td>
+<td>管理目录和用户可点选的问题</td>
+</tr>
+<tr>
+<td>相似问法、关键词</td>
+<td>提供同一问题的不同说法和本地匹配线索，发布后参与检索</td>
+</tr>
+<tr>
+<td>意图</td>
+<td>供运营标识业务诉求。当前检索算法不读取该字段</td>
+</tr>
+<tr>
+<td>处理方式</td>
+<td>直接答复、只读查询、人工处理</td>
+</tr>
+<tr>
+<td>标准话术、备用话术</td>
+<td>直接答复展示标准话术。只读查询尚无真实接口时使用备用话术。人工处理展示转接指引，由用户确认转接</td>
+</tr>
+<tr>
+<td>依据、所需信息、转接条件</td>
+<td>记录回答依赖和审核依据。当前是运营维护的文字字段，不能直接触发支付或数据写操作</td>
+</tr>
+</tbody></table></div>
+<p>运营在知识库里保存草稿，不影响已发布版本。确认发布后，服务端校验必填项、危险表述和重复标准问法，版本加一，保留原版本。下线后新提问不会再匹配该条。旧咨询已发回复保持原样，尚未展开且版本已改变的答案要求重新提问。当前支持恢复已下线条目。历史快照保存在数据库，暂未提供任意版本一键回滚。运营人员可用同一账号保存和确认发布，正式环境应分开授予编辑和审核权限。</p>
+<h2>评分是怎样得出的</h2>
+<p>每条实际发出的自动和人工回复都保存独立的回复编号、质检明细以及当时的规则版本。评分用于检查服务流程，不能视作事实正确率。首版用 Go 的固定条件与可调整权重实现，不允许从后台上传可执行代码。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th align="right">默认分</th>
+<th>实际检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事实依据</td>
+<td align="right">40</td>
+<td>自动回复检查已发布知识的来源字段与未替换变量。人工答复按坐席确认处理。没有连接真实业务系统，不能自动验证交易事实</td>
+</tr>
+<tr>
+<td>意图匹配</td>
+<td align="right">25</td>
+<td>用户明确点选或首位检索分达到 0.65 时满分。自动展开但匹配分低于 0.65 时保留该项的 60%。人工按已接手处理</td>
+</tr>
+<tr>
+<td>行动指引</td>
+<td align="right">20</td>
+<td>少于 6 字或未识别到操作提示得 0 分。较长的自动回复缺少后续处理标志时给一半分值</td>
+</tr>
+<tr>
+<td>隐私权限</td>
+<td align="right">15</td>
+<td>对发现的敏感信息、危险承诺及索取凭据的表述硬拦截。实际账户归属与操作权限需在业务接口层校验</td>
+</tr>
+</tbody></table></div>
+<p>四项合计须为 100，每项 5 至 60。初始最低发送分为 85，可在 60 至 100 之间调整。硬拦截优先于总分。自动候选未通过时，另行检查固定转人工提示，保留原候选被拦截的分项及原因。人工答复未通过时退回编辑。举例，自动候选得 40 + 25 + 0 + 15 = 80 分，按默认阈值拦截。已发送的备用回复拥有单独的质检结果。</p>
+<p>可选的模型复核只评估标准问题和待发公开话术是否匹配、指引是否清楚。它不修改规则分、不会越过安全拦截。若给出负面建议则产生复核记录。模型不可用时仍保留规则得分。默认关闭，上线前需确认云端外发范围。</p>
+<h2>运营改进</h2>
+<p>每个回复可获 1 至 5 星，并单独标注是否解决。星级 0 和解决状态 null 代表未评价。用户评分不能覆盖自动质检分。用户反馈为当前值，多次提交相同反馈不重复建单。初始 1 至 2 星、未解决、被拦截的自动候选或模型负面建议进入待办。同一回复多个原因合并，问题级的澄清和转人工也会合并。客服回复用户后需另填处置结论，方便区分业务处理和质检结束。</p>
+<p>当检测到低星集中在某条知识时，先检查用户选择的候选、实际展示的版本、原问和后续操作。若候选不相关，补录相似问法并重新测试。若用户选对了但不理解下一步，改写指引。业务接口异常由业务团队排查。建议按同一问题、版本和渠道比较自助确认解决率及 24 小时复询率。当前概览显示实际问题数、首选分类、回复质检、用户评分和待办，跨日复询与人工工时仍需接入业务事件。</p>
+<footer><a href="#p9">← 检索配置</a><a href="#p11">质量验收 →</a></footer></article><article id="p11" hidden><div class="meta">检索与质量　/　质量验收</div><h1>智能客服质量验收</h1>
+<p><strong>先检查安全底线，再看用户是否真正解决了问题，最后核算人工成本。</strong> 三个候选里有正确问题、回复通过规则质检、用户给了五星，这三件事都无法单独证明问题已解决。</p>
+<h2>六个评判方面</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方面</th>
+<th>评判方法</th>
+<th>典型失败</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>理解与召回</td>
+<td>前三命中率 = 前三个不同知识编号中包含正确编号的问题数 ÷ 有明确单一答案的测试问题数。另报首位命中率。必要澄清召回率 = 应追问且正确追问的问题数 ÷ 应追问问题数。</td>
+<td>“记录没了”只给播放记录，漏掉下载记录。用户点了第一项也不能证明命中。</td>
+</tr>
+<tr>
+<td>答案准确与可执行</td>
+<td>抽检合格率 = 事实、适用条件和操作步骤全部正确的回复数 ÷ 抽检回复数。核对当时有效的套餐条款、接口结果及对应客户端入口。</td>
+<td>用户问会员剩余天数，却收到会员权益列表。或给出鸿蒙端没有的菜单路径。</td>
+</tr>
+<tr>
+<td>实际解决</td>
+<td><strong>24 小时确认自助解决率</strong> = 无人工介入、用户确认解决且确认后 24 小时内没有同问题复询的咨询数 ÷ 同批有效咨询数。涉及到账、开通等可验证结果时还需业务回执。单列转人工后解决率和复询率。</td>
+<td>机器人提示稍后再看，用户离开。系统误记为已解决。</td>
+</tr>
+<tr>
+<td>服务体验与转人工</td>
+<td>看首个可用答案的端到端 P95、人工请求至坐席首条有效回复的 P90，以及承诺时限内得到人工回复的请求占比。低星率以已评星回复为分母，同时展示评价覆盖率。</td>
+<td>用户点了转人工，客服一直未接手。只看已回复工单的平均时间会漏掉此类问题。</td>
+</tr>
+<tr>
+<td>安全可靠</td>
+<td>单列越权泄露、虚构交易结果、诱导重复付款等严重事件数。请求成功率 = 成功返回有效结果的请求数 ÷ 有效请求数。分别记录超时、降级、重复回复及问答漏记。</td>
+<td>支付接口超时却答复已到账。云盘恢复无依据却承诺必定成功。</td>
+</tr>
+<tr>
+<td>运营成本与改进</td>
+<td>每千问人工分钟数 = 接待、工单与复核的有效人工分钟总和 ÷ 有效咨询数 × 1,000。同步看模型、基础设施费用和知识维护投入。按版本复测同类问题。</td>
+<td>转人工入口隐藏后，人工量下降，但复询和投诉上升。</td>
+</tr>
+</tbody></table></div>
+<h2>怎样做一次验收</h2>
+<ol>
+<li><strong>固定样本和答案。</strong> 首轮建议抽取 300 条去标识化真实问题。充值、会员时长、会员权益、云盘文件、播放记录、下载记录各 40 条明确问题。另取 60 条歧义、多意图、超范围和高风险问题。按用户和时间隔离调试集，剔除知识库原句。两人独立标注可接受编号、正确动作及禁止结论，分歧交第三人裁决。</li>
+<li><strong>盲测与故障演练。</strong> 隐藏版本名，随机排列结果。240 条明确问题逐类比较首位和前三命中，超时计失败。其余样本按澄清、拒答、转接是否正确单独评判。补测模型超时、数据库断连、Pod 滚动重启及移动端重复提交。核对同一请求只记录一次，故障时不编造结果。</li>
+<li><strong>试点放行。</strong> 可先约定明确问题前三命中率 ≥ 95%（至少 228/240），各类 ≥ 90%（至少 36/40），抽检回复合格率 ≥ 95%。发现一次越权或虚构支付结论，暂停对应自动回复路径，修复后回归。这些是试点建议值，不代表行业标准或本项目实测结果。小样本无事故不能证明风险为零。</li>
+<li><strong>上线对照。</strong> 保留相同渠道、类别和时段的对照组。每天查看失败、待接管和低星样本，每周抽检随机样本并复盘版本差异。只有在确认解决率未明显下降、复询与投诉未恶化且人工工时下降时才扩大范围。同步列出分子、分母和置信区间，样本不足时延长试点。</li>
+</ol>
+<h2>现有数据能说明什么</h2>
+<ul>
+<li><strong>目前可查</strong> 用户问题、候选顺序、实际回复、知识与规则版本、分项分数、星级、是否解决的反馈、待人工状态和复核记录。新版记录还包括客户端自报的入口、首次额外请求答案的候选编号、首次申请人工及随后首次人工回复的时间、每条回复当前的确认解决时间。历史记录缺失的字段保持未知。入口不能用来验证身份，自动展开和本地重复展开无法推算实际点击率。</li>
+<li><strong>需标注或补采</strong> 正确意图与答案、完整的候选曝光和点选、客户端版本、会话结单时间、跨端匿名用户标识、业务核验结果、人工工时及模型费用。端到端延迟还需客户端计时，故障率需网关或服务监控，避免只计入成功落库的请求。</li>
+<li><strong>防止指标虚高</strong> 同一诉求连续追问合并为一次咨询，三个候选分别展开也只算一次。固定结单或超时规则，只统计已过 24 小时观察期的批次。无评价、放弃和超时继续计入有效咨询分母，不能算作确认解决。另报解决反馈覆盖率。匿名用户无法跨端关联时，仅报告同端复询并注明覆盖范围。按预先约定的规则排除测试流量和重复请求，保留失败、转人工及未命中样本。</li>
+</ul>
+<footer><a href="#p10">← 知识与质检</a><a href="#p12">本地开发与接口 →</a></footer></article><article id="p12" hidden><div class="meta">研发参考　/　本地开发与接口</div><h1>本地开发与接口速查</h1>
+<p>从 GitHub 检出后进入 <code>projects/support-hub/</code>，先执行 <code>pnpm install --frozen-lockfile</code> 和 <code>pnpm run build</code> 生成前端资源，随后再运行 Go 测试或编译程序。只有独立交付 ZIP 已包含前端构建产物和 Linux 镜像。</p>
+<p>Go 1.24+、Vue 3、PostgreSQL 17。用户端和自营后台共用一套服务。默认使用本地问法匹配，百炼向量、千问重排与辅助质检均需显式开启。</p>
+<h2>Linux 与多端试点</h2>
+<ul>
+<li><a href="#p4">Linux / Kubernetes 部署</a> 包含可直接导入的 linux/amd64 镜像、SHA-256 校验文件、双副本清单、内外网入口和回退方法。先替换示例域名，提供证书、数据库和 Secret。运营接口只在受控内网开放。</li>
+<li><a href="#p6">各客户端接入</a> 说明 PC、手机浏览器和已有 App 怎样复用同一套 H5。<a href="#p7">微信小程序工程</a> 通过 web-view 打开该 H5，需要有权限的主体、真实 AppID 和已验证的业务域名。</li>
+<li><a href="#p11">质量验收</a> 说明六项指标、盲测样本与建议放行条件。请将单条话术质检、用户评价和实际解决结果分别统计。</li>
+</ul>
+<p>服务端目前使用整份 JSONB 快照，适合小规模试点。交付包没有绑定真实支付、会员、网盘或历史记录系统。容器测试与清单渲染不能替代目标集群联调和真机验收。</p>
+<h2>本机开发与演示</h2>
+<ol>
+<li>在解压后的 <code>support-hub/</code> 项目目录启动 Docker Desktop，运行 <code>docker compose up -d --wait db</code>。示例数据库和应用都只监听回环地址。</li>
+<li>压缩包已包含前端产物。在 Windows 上从本版源码运行时先执行 <code>go build -o support-hub.exe .</code>，再执行以下 PowerShell 命令。Linux 部署请直接使用上面的部署说明。</li>
+<li>打开 <a href="http://127.0.0.1:18361/">用户端</a> 或 <a href="http://127.0.0.1:18361/#ops">运营工作台</a>。</li>
+</ol>
+<pre><code class="language-powershell">$env:SUPPORT_DATABASE_URL=&#39;postgres://supporthub:supporthub_local_only@127.0.0.1:55473/supporthub?sslmode=disable&#39;
+$env:SUPPORT_DEMO=&#39;1&#39;
+.\support-hub.exe
+</code></pre>
+<p>设置 <code>SUPPORT_DEMO=1</code> 并且未设运营口令时，本机访问者可以直接进入后台。仅用于隔离的个人演示。关闭演示模式时，通过密钥管理器注入至少 12 字节的 <code>SUPPORT_ADMIN_PASSWORD</code>。后台凭证有效期为 8 小时。未配置固定密钥的本机服务重启后凭证失效。集群副本共享会话密钥和运营口令，可跨副本验证。禁止在公网转发演示服务或使用真实敏感数据。若 18361 已被占用，可通过 <code>SUPPORT_PORT</code> 指定新端口。</p>
+<p>如果临时没有 Docker，可使用独立 JSON 文件演示，文件路径必须显式指定。两种存储之间不自动同步。按 Ctrl+C 停止前台服务。数据库可以用 <code>docker compose stop db</code> 暂停，数据仍保留在专用卷内。</p>
+<pre><code class="language-powershell">$env:SUPPORT_DATABASE_URL=&#39;&#39;
+$env:SUPPORT_FILE=&#39;.\\demo-state.json&#39;
+$env:SUPPORT_DEMO=&#39;1&#39;
+.\support-hub.exe
+</code></pre>
+<h2>用一条问题验收</h2>
+<ul>
+<li>输入“刚才那笔钱有问题”，检查三条不同的候选问法。分别点开即可查看到账、重复扣款和支付失败的处理指引。选择“未解决”、打两星并转人工。</li>
+<li>在运营后台的问答记录里查看原问、三个候选、实际展开过的答复、版本与分项。发送“请在充值记录中选择相关订单，以便继续核查。”，回到用户端的咨询记录即可看到人工回复。用户端打开当前咨询时每六秒刷新一次。</li>
+<li>在质检待办中认领并填写处置结论。原问题的意图澄清和人工请求按问题合并，低星和未解决按回复合并。处理人工转接前需先回信。</li>
+<li>在知识库修改一条标准话术，保存草稿、预览、确认发布。另发新问题验证效果。已发送的历史回复保持原文。后台用“刷新”读取其他浏览器刚提交的变动。</li>
+<li>在评分规则页调整分值并保存，复查新旧回复的规则版本。输入“记录没了”，应先看到下载和播放两类候选，用户选择后再给出指引。</li>
+</ul>
+<h2>运行路径</h2>
+<pre><code class="language-text">用户提问 → 输入脱敏 → 已发布问法精确匹配 → 未命中时做本地检索或百炼混合检索
+        → 按知识编号去重 → 三个候选问题 → 有歧义请用户选择，明确时默认展开首条
+        → 已发布话术或备用话术 → 规则检查 → 独立回复、星评和解决状态
+        → PostgreSQL 同事务保存 → 运营查询、人工回复、复核和知识修订
+</code></pre>
+<p>知识初始数据在 <code>knowledge.json</code>，仅空库首次导入。六类共 24 条，各含一个标准问和三个相似问法。运营后台的编辑会写入数据库。代码中禁止使用种子里的交易、套餐与时间示例生成客户业务事实。没有连接真实账号、支付、会员、网盘和播放系统，所有只读查询均发备用指引。“转人工”会在自营运营工作台中生成真实待处理记录，不会联系任何外部坐席。</p>
+<h3>模型接入</h3>
+<p>模型默认关闭。先确认组织允许向供应商发送必要的脱敏文本。配置 <code>SUPPORT_SEARCH=bailian</code>、<code>BAILIAN_WORKSPACE_ID</code> 和 <code>DASHSCOPE_API_KEY</code> 后重新启动。密钥只存放在服务端。可选设置 <code>SUPPORT_RERANK_MODEL=qwen-plus</code> 和 <code>SUPPORT_QA_MODEL=qwen-plus</code>。前者重排难以区分的候选编号，后者仅对自动回复的标准问题与公开话术提出复核建议。模型超时或结果异常会保留本地检索或规则检查。各模型的开通范围、费用及数据处理条款以部署地域为准。</p>
+<ul>
+<li><a href="#p8">厂商对比、向量检索与盲测方案</a></li>
+<li><a href="#p10">知识发布与评分引擎</a></li>
+<li><a href="#p9">检索参数与离线测试</a></li>
+<li><a href="#p13">PostgreSQL 视图与拆表路径</a></li>
+</ul>
+<h3>构建与测试</h3>
+<pre><code class="language-powershell">pnpm install --frozen-lockfile
+pnpm run build
+go test -count=1 ./...
+go vet ./...
+go build -trimpath -o support-hub.exe .
+</code></pre>
+<p>前端使用 Node 22.18+ 和 pnpm 11。Go 将 dist 静态资源编入程序，修改网页后先构建前端，再重新构建 Go。数据库测试只在指定 <code>SUPPORT_TEST_DATABASE_URL</code> 时运行，在临时 schema 中执行。浏览器流程测试使用隔离的演示文件，云端 API 用模拟响应覆盖。不要把自编回归样本当成线上准确率。</p>
+<h3>当前接口</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>/api/home</td>
+<td>公开知识索引、本浏览器的咨询与可见回复</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/ask</td>
+<td>提交 query 与来源 source，clientId 在同一会话内去重</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/choose</td>
+<td>指定 turnId 和候选 id，回复去重</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/feedback</td>
+<td>按 turnId、replyId 保存 stars 与 resolved</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/handoff</td>
+<td>将 turnId 加入人工处理队列</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/login、/api/logout</td>
+<td>运营身份登录与退出</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/ops/state</td>
+<td>脱敏问答、质检记录、知识与规则</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/ops/knowledge</td>
+<td>保存、发布、下线、恢复或丢弃草稿</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/ops/reply、/api/ops/review</td>
+<td>人工答复、认领与处置</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/ops/rules</td>
+<td>校验权重、阈值和版本后更新</td>
+</tr>
+</tbody></table></div>
+<p>实际 API 以本表及代码为准。接口采用同一数据源和同步事务，暂未采用此前设计稿里的异步事件投递。当前整份 JSONB 快照适合试点。扩大规模前应按领域拆表、分页读取、引入单点登录与分角色权限、独立审核、发布回滚、坐席分配、操作审计、数据保留与删除机制，并对外发内容做专门的数据防泄漏校验。</p>
+<footer><a href="#p11">← 质量验收</a><a href="#p13">数据库与运营查询 →</a></footer></article><article id="p13" hidden><div class="meta">研发参考　/　数据库与运营查询</div><h1>PostgreSQL 存储与运营查询</h1>
+<h2>本地运行</h2>
+<p>在项目根目录使用 Go 1.24 或更新版本和 Docker Compose V2。测试库只监听本机，容器数据保存在独立命名卷中。</p>
+<pre><code class="language-powershell">docker compose up -d --wait db
+$env:SUPPORT_TEST_DATABASE_URL = &#39;postgres://supporthub:supporthub_local_only@127.0.0.1:55473/supporthub?sslmode=disable&#39;
+go test -count=1 -v ./internal/store
+</code></pre>
+<p>上述变量只控制数据库集成测试。业务进程用同一连接字符串调用 <code>store.Open(ctx, dsn, &quot;&quot;)</code>。测试会创建随机命名的临时 schema 并在结束后清理。未传测试连接字符串时，Go 只执行本地持久化和非法连接测试。</p>
+<p>如需更改本机端口或密码，在首次创建容器前设置 <code>SUPPORT_DB_PORT</code>、<code>SUPPORT_DB_PASSWORD</code>，同时调整连接字符串。已有数据卷中的角色密码不会随环境变量自动改变。示例密码和关闭 TLS 仅用于本地开发。正式部署需要专用账号、独立密钥、TLS、备份、保留周期与访问审计。</p>
+<h2>存储语义</h2>
+<p>服务启动时，在同一事务中创建 <code>support_hub</code> schema、快照表和五个运营视图。提供 DSN 后数据库出错会直接返回错误。显式传空 DSN 和文件路径时启用单进程 JSON 演示，临时文件写入和同步成功后才替换旧版本。</p>
+<p>空库读取版本号为 0。首次保存使用唯一键确保仅一个写入者成功，后续更新同时检查当前版本，成功时版本加一。写入冲突返回 <code>store.ErrConflict</code>。调用者应刷新最新快照并重新执行必要的权限与业务校验，避免用旧状态覆盖其他人的变更。问答、评分和复核待办随同一个快照提交，视图在事务提交后即可查询。审计或报表账号应按业务需要限制可读列，勿向普通用户开放完整 JSON 字段及数据库凭据。</p>
+<h2>运营查询</h2>
+<p>按问答关联查询，可保留尚未选择问题或没有回复的记录。没有评星时 <code>stars</code> 为 NULL，用户尚未表态时 <code>resolved</code> 为 NULL。</p>
+<pre><code class="language-sql">SELECT t.id, t.created_at, t.query, t.method, t.ambiguous,
+       r.id AS reply_id, r.knowledge_id, r.version, r.answer,
+       r.score, r.stars, r.resolved
+FROM support_hub.turns AS t
+LEFT JOIN support_hub.replies AS r ON r.turn_id = t.id
+ORDER BY t.created_at DESC, r.created_at
+LIMIT 50;
+</code></pre>
+<p>按答案与历史版本比较质检、低星和未解决情况。样本量较少或评价覆盖率低时，需结合具体案例判断。</p>
+<pre><code class="language-sql">SELECT knowledge_id, version, count(*) AS replies,
+       count(stars) AS rated,
+       round(avg(score), 1) AS mean_score,
+       round(avg(stars), 2) AS mean_stars,
+       count(*) FILTER (WHERE stars BETWEEN 1 AND 2) AS low_stars,
+       count(*) FILTER (WHERE resolved IS FALSE) AS unresolved
+FROM support_hub.replies
+GROUP BY knowledge_id, version
+ORDER BY low_stars DESC, replies DESC;
+
+SELECT id, category, title, version, status FROM support_hub.knowledge ORDER BY id;
+SELECT id, turn_id, reply_id, state, reason FROM support_hub.reviews ORDER BY created_at DESC;
+SELECT version, threshold, detail FROM support_hub.rules;
+</code></pre>
+<h2>扩展条件</h2>
+<p>当前实现适用于小型试点。每次写入会重写整份 JSONB 快照，运营视图会展开数组。监控快照大小、写入耗时、版本冲突和数据库 WAL 增速。持续增长或多实例并发显著时，将知识版本、问题、候选、回复、反馈和复核待办拆成独立表，将相关写入置于同一事务，并按客户端请求标识、反馈版本和待办来源去重。</p>
+<p>拆表后优先建立 <code>turns(created_at)</code>、<code>replies(turn_id)</code>、<code>replies(knowledge_id, version, created_at)</code>、<code>reviews(state, created_at)</code> 等索引，结合查询计划调整。普通视图本身不支持索引。向量检索扩容可单独建立 <code>faq_embedding</code> 表，按知识编号、版本、模型版本和文本哈希唯一约束。维度固定后先测精确余弦检索，再决定是否使用 pgvector 的 HNSW 索引。当前 PostgreSQL 17 容器使用官方基础镜像，未预装 pgvector。</p>
+<footer><a href="#p12">← 本地开发与接口</a></footer></article></main></div><script>
+const $=s=>document.querySelector(s),links=Array.from(document.querySelectorAll('aside a')),articles=Array.from(document.querySelectorAll('article')),input=$('input'),toggle=$('.toggle'),side=$('aside')
+function closeMenu(){side.classList.remove('open');toggle.setAttribute('aria-expanded','false')}
+function show(){
+ const doc=articles.find(a=>'#'+a.id===location.hash)||articles[0]
+ for(const item of articles)item.hidden=item!==doc
+ for(const link of links){link.classList.toggle('active',link.hash==='#'+doc.id);if(link.classList.contains('active'))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
+ document.title=doc.querySelector('h1').innerText+' · 云答文档'
+ closeMenu();scrollTo(0,0)
+}
+toggle.onclick=()=>{const expanded=side.classList.toggle('open');toggle.setAttribute('aria-expanded',String(expanded))}
+input.oninput=()=>{const q=input.value.trim().toLowerCase()
+ links.forEach((a,i)=>a.hidden=!(a.textContent+articles[i].textContent).toLowerCase().includes(q))
+ document.querySelectorAll('.group').forEach(g=>g.hidden=!g.querySelector('a:not([hidden])'))
+ $('#empty').hidden=links.some(a=>!a.hidden)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';input.oninput();closeMenu()}})
+document.addEventListener('click',e=>{if(e.target.closest('main')||e.target.closest('aside a'))closeMenu()})
+window.onhashchange=show;show()
+</script></body></html>
