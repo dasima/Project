@@ -19,7 +19,7 @@
 .chat-mode :where(button,a) {touch-action:manipulation}
 .chat-mode :where(#chatSide,#chatWindow,.chat-menu) {user-select:none}
 .chat-mode :where(textarea,.chat-turn,#chatNote) {user-select:text}
-.chat-mode :where(#transcript,.recent-list,.chat-menu,textarea,.code-block pre) {scrollbar-width:thin;scrollbar-color:#dcdce0 transparent}
+.chat-mode :where(#transcript,.recent-list,.quick-options,.model-options,.chat-menu,textarea,.code-block pre) {scrollbar-width:thin;scrollbar-color:#dcdce0 transparent}
 .chat-home,.chat-brand,.chat-icon,.chat-profile,.side-link,.sidebar-label,.thread-item,.thread-item>button,.chat-mark,
 .chat-bar,.chat-bar-title,.chat-tools,.mode-label,.compose-tools,#chooseModel,#chatSend,.starters,.starters button,
 .response-name,.response-foot,.response-foot button,.chat-menu button,.menu-label,.code-head,#searchThreads button {
@@ -43,8 +43,10 @@
 #chatSide .active-model {color:#5643c5;background:#eeebfb}
 .active-model>svg:last-child,.developer-link>svg:last-child {margin-left:auto}
 .quick-models {margin:1px 0}
+.quick-options {position:relative;overflow:auto;max-height:clamp(118px,calc(100dvh - 470px),272px)}
+.quick-options .side-link {height:36px}
 .sidebar-label {padding:0 10px;font-size:12px;color:#85858d;line-height:26px;margin:22px 0 4px;justify-content:space-between}
-.sidebar-label button {padding:4px;border-radius:6px}
+.sidebar-label button {display:flex;align-items:center;gap:3px;padding:1px 4px;border-radius:6px;color:#696a72}
 .sidebar-label button:hover {background:#e8e8ea}
 .recent-list {overflow:auto;flex:1;min-height:40px;padding-bottom:10px}
 .no-chats {color:#9999a1;font-size:13px;padding:6px 11px}
@@ -168,7 +170,14 @@
   position:fixed;z-index:24;padding:6px;background:#fff;overflow:auto;width:min(210px,calc(100vw - 16px));
   border:1px solid #e6e6ea;box-shadow:0 6px 28px #17172c13,0 2px 6px #11111c08;border-radius:15px;
 }
-.chat-menu.model-menu {width:min(310px,calc(100vw - 16px))}
+.chat-menu.model-menu {display:flex;flex-direction:column;overflow:hidden;width:min(324px,calc(100vw - 16px))}
+.model-menu [hidden] {display:none}
+.model-menu .menu-label {flex:none}
+.model-search {display:flex;align-items:center;gap:8px;margin:0 5px 6px;flex:none;color:#797981;background:#f4f4f6;padding:0 10px;border-radius:8px}
+.model-search input {width:100%;flex:1;border:none;padding:7px 0;color:var(--text);font-size:13px;background:transparent;box-shadow:none}
+.model-search:focus-within {outline:1px solid #cbc6ec}
+.model-options {overflow:auto;min-height:0;max-height:410px;overscroll-behavior:contain}
+.model-options p {padding:16px;text-align:center;color:var(--soft)}
 .chat-menu.scope-menu {width:min(275px,calc(100vw - 16px))}
 .chat-menu button,#searchThreads button {width:100%;text-align:left;gap:11px;padding:8px 11px;min-height:36px;line-height:1.5;border-radius:9px}
 .chat-menu button:is(:hover,:focus-visible),#searchThreads button:hover {background:#f3f3f6}
@@ -224,4 +233,12 @@
   .chat-bar {min-height:44px}
   #chatNote {display:none}
   #chatPrompt {min-height:30px;margin-bottom:4px}
+}
+@media(max-height:710px) {
+  .chat-home {height:53px}
+  .chat-links .side-link,.quick-options .side-link {height:31px}
+  .sidebar-label {margin-top:11px}
+  .quick-options {max-height:clamp(108px,calc(100dvh - 391px),210px)}
+  .chat-account {padding:4px 0}
+  .chat-profile {margin-top:0;padding-block:5px}
 }

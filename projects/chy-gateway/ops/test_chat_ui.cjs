@@ -5,6 +5,9 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
+const catalog = require("../config/accounts.local.json");
+const expected = catalog.models.map(m => m.model_id).filter(id => id !== "chy-mock");
+const families = {"OpenAI":"gpt","Anthropic":"claude","DeepSeek":"deepseek","通义千问":"qwen","MiniMax":"minimax","xAI":"grok"};
 
 async function check(browser, preview) {
   const page = await browser.newPage({viewport: {width: 1280, height: 850}});
@@ -44,7 +47,17 @@ async function check(browser, preview) {
   const initial = await wallet();
   await click("#chooseModel");
   const ids = await page.locator(".model-menu [data-model]").evaluateAll(bs => bs.map(b=>b.dataset.model));
-  assert.equal(new Set(ids).size, 8);
+  assert.deepEqual([...ids].sort(), [...expected].sort());
+  const shortcuts = await page.locator(".quick-options [data-model]").evaluateAll(bs => bs.map(b=>b.dataset.model));
+  for (const prefix of Object.values(families)) {
+    assert(shortcuts.some(id => id.startsWith(prefix)), "missing shortcut for " + prefix);
+  }
+  for (const [term,prefix] of Object.entries(families)) {
+    await page.fill(".model-search input",term);
+    const results = await page.locator(".model-options [data-model]:visible").evaluateAll(bs => bs.map(b=>b.dataset.model));
+    assert.deepEqual(results.sort(),expected.filter(id => id.startsWith(prefix)).sort());
+  }
+  await page.fill(".model-search input","");
   await page.keyboard.press("Escape");
   for (const [i,id] of ids.entries()) {
     await click("#chooseModel");
@@ -57,15 +70,15 @@ async function check(browser, preview) {
       assert.equal(requests[i].messages.length, 2*i+1);
     }
   }
-  await page.waitForFunction(initial => state.history.length === 8 && state.history.every(r=>r.amount>0)
-    && initial-state.balance.available_micro === state.history.reduce((s,r)=>s+r.amount,0), initial);
+  await page.waitForFunction(({initial, count}) => state.history.length === count && state.history.every(r=>r.amount>0)
+    && initial-state.balance.available_micro === state.history.reduce((s,r)=>s+r.amount,0), {initial,count:ids.length});
   const delta = initial - await wallet();
   await page.reload();
   await page.waitForSelector(".chat-turn");
-  assert.equal(await page.locator(".chat-turn").count(), 8);
+  assert.equal(await page.locator(".chat-turn").count(), ids.length);
   await click("[data-chat=context]");
   await click('[data-scope="1"]');
-  await send("上一个问题是什么", 9);
+  await send("上一个问题是什么", ids.length+1);
   if (!preview) assert.equal(requests.at(-1).messages.length, 1);
   await click("[data-chat=temporary]");
   await send("临时测试消息14", 1);
@@ -79,12 +92,26 @@ async function check(browser, preview) {
     await click(".chat-profile");
     await page.waitForSelector(".metrics");
     assert((await page.locator("#root").innerText()).includes(lastId));
+    await click('[data-page="verify"]');
+    await click(".verify-picker summary");
+    assert.equal(await page.locator(".verify-menu input:checked").count(), ids.length);
     await click(".back-chat");
   }
   await click(".chat-links a[href='#models']");
+  for (const [name,prefix] of Object.entries(families)) {
+    await click('[data-filter="' + name + '"]');
+    const cards = await page.locator(".card [data-converse]").evaluateAll(bs=>bs.map(b=>b.dataset.converse));
+    assert.deepEqual(cards.sort(),ids.filter(id=>id.startsWith(prefix)).sort());
+    assert.equal(await page.locator(".card .logo svg title").count(),cards.length);
+  }
+  await click('[data-filter="全部模型"]');
   await click('[data-converse="claude-haiku-5-5"]');
   assert.match(await page.locator("#chooseModel").innerText(), /Haiku/);
   await page.setViewportSize({width:390,height:844});
+  await click("#chooseModel");
+  await page.fill(".model-search input","grok");
+  await page.press(".model-search input","Enter");
+  assert.match(await page.locator("#chooseModel").innerText(), /Grok/);
   await click("#chooseModel");
   await click('.model-menu [data-model="gpt-6.3-astra"]');
   assert.match(await page.locator("#chooseModel").innerText(), /6.3/);
@@ -99,7 +126,7 @@ async function check(browser, preview) {
   }
   assert.deepEqual(blocked, []);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({mode, models:ids.length, eight_turns_micro:delta, ok:true}));
+  console.log(JSON.stringify({mode, models:ids.length, providers:Object.keys(families).length, all_turns_micro:delta, ok:true}));
   await page.close();
 }
 

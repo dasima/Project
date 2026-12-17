@@ -104,6 +104,14 @@ func TestModelGroupIsolationPostgresRedis(t *testing.T) {
 	b := addModel(channel("openai"), provider.Group{Name: group, Upstream: "model-b", RPM: 2, Concurrent: 1})
 	c := addModel(openAI, provider.Group{Name: "independent-" + uuid.NewString(), Upstream: "model-c"})
 	d := addModel(channel("deepseek"), provider.Group{Name: group, Upstream: "model-d", RPM: 2, Concurrent: 1})
+	// A slow request on one channel must leave all other vendors usable,
+	// even when their configured group names are identical.
+	otherModels := make(map[string]string)
+	for vendor, upstream := range map[string]string{
+		"qwen": "qwen3.7-plus", "minimax": "MiniMax-M4", "xai": "grok-4.6",
+	} {
+		otherModels[vendor] = addModel(channel(vendor), provider.Group{Name: group, Upstream: upstream, RPM: 2, Concurrent: 1})
+	}
 
 	started, release := make(chan struct{}), make(chan struct{})
 	unblock := sync.OnceFunc(func() { close(release) })
@@ -197,6 +205,13 @@ func TestModelGroupIsolationPostgresRedis(t *testing.T) {
 	cardinality(deep+"all:rpm", 1) // A local duplicate never reached the provider.
 	cardinality(deep+"all:active", 0)
 	cardinality(deep+"p:"+projects[0]+":gen:rpm", 2)
+	for vendor, alias := range otherModels {
+		check(0, alias, uuid.NewString(), 200)
+		prefix := "chy:rl:{" + vendor + ":" + group + "}:"
+		cardinality(prefix+"all:rpm", 1)
+		cardinality(prefix+"all:active", 0)
+		cardinality(prefix+"p:"+projects[0]+":gen:rpm", 1)
+	}
 	check(0, "/v1/balance", "", 200)
 	check(0, "/v1/models", "", 200)
 
@@ -214,8 +229,8 @@ func TestModelGroupIsolationPostgresRedis(t *testing.T) {
 	check(0, c, uuid.NewString(), 200)
 	check(0, c, uuid.NewString(), 429) // Project-only RPM exhausted.
 	check(1, c, uuid.NewString(), 200)
-	if calls.Load() != 6 {
-		t.Fatalf("expected six upstream calls, got %d", calls.Load())
+	if want := int32(6 + len(otherModels)); calls.Load() != want {
+		t.Fatalf("expected %d upstream calls, got %d", want, calls.Load())
 	}
 	for range 64 {
 		busy, err := settle.ProcessOne(ctx, db)
@@ -227,7 +242,7 @@ func TestModelGroupIsolationPostgresRedis(t *testing.T) {
 		}
 	}
 	// Only successfully completed calls incur a charge of 2 + 3*2 micro.
-	for i, completed := range []int64{3, 2} {
+	for i, completed := range []int64{3 + int64(len(otherModels)), 2} {
 		var balance int64
 		err := db.QueryRow(ctx, `SELECT balance_micro,held_micro FROM chy.wallets WHERE project_id=$1`, projects[i]).Scan(&balance, &held)
 		if err != nil || held != 0 || balance != opening-8*completed {

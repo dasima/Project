@@ -1,6 +1,6 @@
 # 客户端接入指南
 
-若要先通过界面试用模型、调试 SSE 或查看账单，请打开[本地开发者控制台](console.md)。[模型目录](model-catalog.md)列出预置的 GPT、Claude 与 DeepSeek 模型 ID。下文仍使用兼容别名演示 HTTP 接入。
+若要先通过界面试用模型、调试 SSE 或查看账单，请打开[本地开发者控制台](console.md)。[模型目录](model-catalog.md)列出预置的 GPT、Claude、DeepSeek、通义千问、MiniMax 与 Grok 模型 ID。下文仍使用兼容别名演示 HTTP 接入。
 
 先用 `GET /v1/models` 确认项目能使用哪些模型，再选择协议。这里的模型名是网关公开的别名，真实的供应商模型和账号由运营方配置。新项目需完成模型授权和入账，具体接口见 [OpenAPI 3.1](../spec/openapi.json)。
 
@@ -8,6 +8,9 @@
 |---|---|---|---|
 | OpenAI 模型 | `POST /v1/chat/completions` | `chy-gpt` | Chat Completions 文本子集 |
 | DeepSeek 模型 | `POST /v1/chat/completions` | `chy-deepseek` | 同上 |
+| 通义千问 | `POST /v1/chat/completions` | `qwen3.7-plus` | 纯文本 JSON 或 SSE |
+| MiniMax | `POST /v1/chat/completions` | `minimax-m4` | 上游 ID 的大小写由路由配置控制 |
+| Grok | `POST /v1/chat/completions` | `grok-4.6` | 由 xAI 渠道提供 |
 | Claude 文本对话 | `POST /v1/chat/completions` | `chy-claude` | 开头的 system 文本会转换为原生 system |
 | Claude Code 与客户端工具 | `POST /v1/messages` | `chy-claude` | Anthropic Messages 子集，支持 JSON 与 SSE |
 | 估算上下文 | `POST /v1/messages/count_tokens` | `chy-claude` | 返回 `input_tokens`，不产生回复或余额扣款 |

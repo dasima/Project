@@ -29,7 +29,7 @@
 }
 ```
 
-[本地配置](../config/accounts.local.json)使用 `mock/gpt`、`mock/claude`、`mock/deepseek` 及回归测试组 `mock/demo`，每组共享限额为 600 RPM、30 并发。[生产模板](../config/accounts.production.json)保留上述三个业务组名，真实渠道关闭，`group_limits` 为空。跨项目总上限须按获批额度填写。若上游另设每分钟 Token 数（TPM）、组织总限额或日预算，需要另行控制，当前两个阈值无法覆盖这些约束。
+[本地配置](../config/accounts.local.json)使用 `mock/gpt`、`mock/claude`、`mock/deepseek`、`mock/qwen`、`mock/minimax`、`mock/grok` 及回归测试组 `mock/demo`，每组共享限额为 600 RPM、30 并发。[生产模板](../config/accounts.production.json)按实际供应商和模型组隔离。Grok 对应 `xai/grok`，千问默认别名对应 `qwen/qwen`。相同上游的公开别名与完整模型名共用一组。模板中，真实渠道关闭，`group_limits` 为空。跨项目总上限须按获批额度填写。若上游另设每分钟 Token 数（TPM）、组织总限额或日预算，需要另行控制，当前两个阈值无法覆盖这些约束。
 
 ## 3. 请求流程和失败处理
 

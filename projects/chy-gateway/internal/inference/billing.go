@@ -18,6 +18,28 @@ type call struct {
 	input                    request.Input
 }
 
+func (s *Server) requestHash(c call) []byte {
+	return digest(s.HMACKey, append([]byte(c.protocol+"\x00"+c.beta+"\x00"), c.input.Canonical...))
+}
+
+// A circuit can open between the first attempt and a duplicate request.
+// Preserve the original 409 and request ID without creating another hold.
+func lookupDuplicate(ctx context.Context, db interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, c call, hash []byte) (string, fault) {
+	var prev []byte
+	var original string
+	err := db.QueryRow(ctx, `SELECT request_id::text,request_hash FROM chy.requests
+   WHERE tenant_id=$1 AND project_id=$2 AND idempotency_key=$3`, c.tenant, c.project, c.idem).Scan(&original, &prev)
+	if err != nil {
+		return c.id, busy
+	}
+	if hmac.Equal(hash, prev) {
+		return original, fault{409, "duplicate_request", "请求已受理，请查询原请求。"}
+	}
+	return original, fault{409, "idempotency_conflict", "幂等键已绑定其他请求参数。"}
+}
+
 // Commit the idempotency claim and the conditional hold as one unit. A
 // duplicate waits for the winner and reads its ID in the next statement.
 func (s *Server) reserve(ctx context.Context, c call) (string, fault) {
@@ -26,7 +48,7 @@ func (s *Server) reserve(ctx context.Context, c call) (string, fault) {
 		return c.id, busy
 	}
 	defer tx.Rollback(ctx)
-	hash := digest(s.HMACKey, append([]byte(c.protocol+"\x00"+c.beta+"\x00"), c.input.Canonical...))
+	hash := s.requestHash(c)
 	var amount int64
 	err = tx.QueryRow(ctx, `INSERT INTO chy.requests(request_id,tenant_id,project_id,key_id,model_id,price_id,idempotency_key,
  request_hash,stream,reserved_micro,hold_until)
@@ -34,17 +56,7 @@ func (s *Server) reserve(ctx context.Context, c call) (string, fault) {
  ON CONFLICT(project_id,idempotency_key) DO NOTHING RETURNING reserved_micro`,
 		c.id, c.tenant, c.project, c.key, c.model, c.price, c.idem, hash, c.input.Stream, c.input.Estimate, c.input.MaxTokens, c.sellIn, c.sellOut).Scan(&amount)
 	if errors.Is(err, pgx.ErrNoRows) {
-		var prev []byte
-		var original string
-		err = tx.QueryRow(ctx, `SELECT request_id::text,request_hash FROM chy.requests
-   WHERE tenant_id=$1 AND project_id=$2 AND idempotency_key=$3`, c.tenant, c.project, c.idem).Scan(&original, &prev)
-		if err != nil {
-			return c.id, busy
-		}
-		if hmac.Equal(hash, prev) {
-			return original, fault{409, "duplicate_request", "请求已受理，请查询原请求。"}
-		}
-		return original, fault{409, "idempotency_conflict", "幂等键已绑定其他请求参数。"}
+		return lookupDuplicate(ctx, tx, c, hash)
 	}
 	if err != nil {
 		return c.id, busy

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -50,12 +51,12 @@ func TestLocalDemoUsage(t *testing.T) {
 			if !strings.Contains(data, `"finish_reason":"length"`) || strings.Count(stream, `"content":`) != 2 {
 				t.Fatal(data, stream)
 			}
-			decoded, err = chatStream(strings.NewReader(stream+"data: [DONE]\n\n"), request(protocol, true), sink)
+			decoded, err = (compatible{}).decodeStream(strings.NewReader(stream+"data: [DONE]\n\n"), request(protocol, true), sink)
 		} else {
 			if !strings.Contains(data, `"stop_reason":"max_tokens"`) || strings.Count(stream, "event: content_block_delta") != 2 {
 				t.Fatal(data, stream)
 			}
-			decoded, err = anthropicStream(strings.NewReader(stream+"event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"), request(protocol, true), sink)
+			decoded, err = (anthropicAdapter{}).decodeStream(strings.NewReader(stream+"event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"), request(protocol, true), sink)
 		}
 		if err != nil || decoded != expected {
 			t.Fatal(decoded, err)
@@ -74,7 +75,20 @@ func TestLocalDemoExamples(t *testing.T) {
 		"帮我算一下，收入 100 元、成本 65 元，毛利率是多少？": "毛利是 100 − 65 = 35 元。毛利率等于毛利除以收入，即 35 ÷ 100 × 100% = 35%。",
 		"为什么流式响应适合长文本？":                  "流式响应会在生成过程中逐段返回文本。用户可以先读开头，无需等待整篇内容生成完毕，也可以在中途停止。",
 	}
-	for _, model := range []string{"gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "deepseek-flash", "deepseek-v4-pro"} {
+	var catalog struct {
+		Models []struct {
+			ID string `json:"model_id"`
+		} `json:"models"`
+	}
+	data, err := os.ReadFile("../../config/accounts.local.json")
+	if err != nil || json.Unmarshal(data, &catalog) != nil || len(catalog.Models) < 2 {
+		t.Fatalf("cannot read local model fixtures: %v", err)
+	}
+	for _, entry := range catalog.Models {
+		model := entry.ID
+		if model == "chy-mock" {
+			continue
+		}
 		for prompt, answer := range examples {
 			body := raw(map[string]any{"messages": []map[string]string{{"role": "user", "content": prompt}}, "max_tokens": 128})
 			var response chatResponse

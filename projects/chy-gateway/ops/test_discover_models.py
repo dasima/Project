@@ -23,6 +23,12 @@ def page(*ids, **extra):
     return Response(json.dumps({"data": [{"id": i} for i in ids], **extra}).encode())
 
 
+def dashscope_page(number, total, *ids, size=2):
+    output = {"total": total, "page_no": number, "page_size": size,
+              "models": [{"model": mid} for mid in ids]}
+    return Response(json.dumps({"success": True, "output": output}).encode())
+
+
 class DiscoveryTest(unittest.TestCase):
     def setUp(self):
         self.accounts = {a["provider"]: a for a in cli.read_accounts(cli.DEFAULT_CONFIG)}
@@ -95,6 +101,75 @@ class DiscoveryTest(unittest.TestCase):
         self.assertEqual(req.get_header("X-api-key"), self.key)
         self.assertEqual(req.get_header("Anthropic-version"), "2023-06-01")
         self.assertIsNone(req.get_header("Authorization"))
+
+    def test_minimax_and_xai_upstream_names(self):
+        for provider, endpoint, ids in (
+            ("minimax", "https://api.minimax.cn/v1/models",
+             ["MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3.1-Flash"]),
+            ("xai", "https://api.x.ai/v1/models", ["grok-4.6"]),
+        ):
+            with self.subTest(provider=provider), patch.dict(
+                    os.environ, {"CHY_PROVIDER_" + provider.upper() + "_KEY": self.key}):
+                self.opener.open.return_value = page(*ids)
+                rc, report = self.invoke("--provider", provider, "--live", "--require-listed")
+                self.assertEqual(rc, 0)
+                self.assertEqual(report["accounts"][0]["provider_model_ids"], sorted(ids))
+                req = self.opener.open.call_args.args[0]
+                self.assertEqual(req.full_url, endpoint)
+                self.assertEqual(req.get_header("Authorization"), "Bearer " + self.key)
+                self.assertEqual(req.get_method(), "GET")
+        with patch.dict(os.environ, {"CHY_PROVIDER_MINIMAX_KEY": self.key}):
+            self.opener.open.return_value = page("minimax-m4")
+            rc, report = self.invoke("--provider", "minimax", "--live", "--require-listed")
+            self.assertEqual(rc, 1)
+            self.assertFalse(any(r["listed"] for r in report["accounts"][0]["routes"]))
+
+    def test_dashscope_numbered_pages(self):
+        self.opener.open.side_effect = [
+            dashscope_page(1, 3, "qwen4-max", "qwen3.7-plus"),
+            dashscope_page(2, 3, "qwen3.8-flash")]
+        with patch.dict(os.environ, {"CHY_PROVIDER_QWEN_KEY": self.key}):
+            rc, report = self.invoke("--provider", "qwen", "--live", "--require-listed")
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(report["accounts"][0]["provider_model_ids"]), 3)
+        self.assertEqual(self.opener.open.call_count, 2)
+        for n, call in enumerate(self.opener.open.call_args_list, 1):
+            req = call.args[0]
+            self.assertEqual(req.full_url, f"https://dashscope.aliyuncs.com/api/v1/models?page_no={n}&page_size=100")
+            self.assertEqual(req.get_header("Authorization"), "Bearer " + self.key)
+            self.assertEqual(req.get_method(), "GET")
+
+    def test_dashscope_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"CHY_PROVIDER_QWEN_KEY": self.key}):
+            path = Path(tmp) / "test.json"
+            account = self.accounts["qwen"]
+            account["qwen_workspace"] = "ws-example"
+            path.write_text(json.dumps({"accounts": [account]}), encoding="utf-8")
+            self.opener.open.return_value = dashscope_page(1, 0)
+            rc, _ = self.invoke("--config", str(path), "--live")
+            self.assertEqual(rc, 0)
+            req = self.opener.open.call_args.args[0]
+            self.assertEqual(req.full_url, "https://ws-example.cn-beijing.maas.aliyuncs.com/api/v1/models?page_no=1&page_size=100")
+            for bad in ("a.b", "a@fake.example/path", "-a", "a-", "ws_A", "a"*64, None):
+                account["qwen_workspace"] = bad
+                path.write_text(json.dumps({"accounts": [account]}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    cli.read_accounts(path)
+            with self.assertRaises(ValueError):
+                cli.fetch("xai", self.key, 2, self.opener, "ws-test")
+            self.opener.open.assert_called_once()
+
+    def test_dashscope_incomplete_or_ambiguous_catalog(self):
+        for pages in [
+            [dashscope_page(1, 5, "one")],
+            [dashscope_page(1, 3, "a", "b"), dashscope_page(2, 4, "c", "d")],
+            [dashscope_page(1, 3, "a", "b"), dashscope_page(2, 3, "b")],
+            [dashscope_page(2, 1, "a")], [dashscope_page(1, -1)],
+            [dashscope_page(1, 1, self.key)], [Response(b'{"success":false,"output":{}}')],
+        ]:
+            self.opener.open.side_effect = pages
+            with self.assertRaises(ValueError):
+                cli.fetch("qwen", self.key, 2, self.opener)
 
     def test_broken_or_ambiguous_pages_are_never_published(self):
         for pages in [

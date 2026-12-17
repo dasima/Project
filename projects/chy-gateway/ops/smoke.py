@@ -5,6 +5,7 @@ import datetime as dt
 import http.client
 import json
 import os
+from pathlib import Path
 import sys
 import time
 import uuid
@@ -15,10 +16,7 @@ API_KEY = "chy_local_only_demo_key"
 ADMIN = "local-admin-token"
 FINANCE = "local-finance-token"
 MODEL = "chy-mock"
-MOCK_MODELS = {
-    MODEL, "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5",
-    "claude-sonnet-5-5", "claude-haiku-5-5", "deepseek-flash", "deepseek-v4-pro"
-}
+LOCAL_CONFIG = Path(__file__).resolve().parents[1] / "config" / "accounts.local.json"
 PORTS = {"api": 8080, "admin": 8081, "finance": 8082, "prometheus": 9090,
          "api_metrics": 19090, "admin_metrics": 19091, "finance_metrics": 19092,
          "worker_metrics": 19093}
@@ -27,6 +25,16 @@ PORTS = {"api": 8080, "admin": 8081, "finance": 8082, "prometheus": 9090,
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def expected_models():
+    config = json.loads(LOCAL_CONFIG.read_bytes())
+    require(all(a["provider"] == "mock" for a in config["accounts"]), "Expected only mock accounts")
+    models = {m["model_id"] for m in config["models"]}
+    routed = {r["model_id"] for a in config["accounts"] if a["enabled"] for r in a["routes"]}
+    require(MODEL in models and models == routed and len(models) == len(config["models"]),
+            "Unexpected mock route configuration")
+    return models
 
 
 def call(service, path, token=None, *, body=None, method=None, idem=None,
@@ -181,7 +189,9 @@ def main():
     for service in ("api", "admin", "finance", "worker"):
         wait_for(lambda: call(service + "_metrics", "/readyz", text=True), service + " not ready", 60)
     models, _ = call("api", "/v1/models", API_KEY)
-    require({model["id"] for model in models["data"]} == MOCK_MODELS, "Unexpected local mock catalog")
+    expected = expected_models()
+    require(len(models["data"]) == len(expected) and {model["id"] for model in models["data"]} == expected,
+            "Unexpected local mock catalog")
     start, _ = call("api", "/v1/balance", API_KEY)
     require(start["project_id"] == DEMO and start["held_micro"] == 0, "Expected an idle local fixture")
     print("OK  readiness, catalog and demo wallet")

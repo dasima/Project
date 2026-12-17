@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"chy/gateway/internal/router"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -52,7 +53,7 @@ func TestLoadCatalog(t *testing.T) {
 	const local = "../../config/accounts.local.json"
 	const prod = "../../config/accounts.production.json"
 	out, err := Load(local, true, true)
-	if err != nil || len(out) != 1 || out["local-mock"].Provider != "mock" || len(out["local-mock"].Groups) != 9 {
+	if err != nil || len(out) != 1 || out["local-mock"].Provider != "mock" || len(out["local-mock"].Groups) < 16 {
 		t.Fatalf("local catalog: %v", err)
 	}
 	for alias, group := range out["local-mock"].Groups {
@@ -62,7 +63,7 @@ func TestLoadCatalog(t *testing.T) {
 			}
 			continue
 		}
-		if group.Upstream != "demo."+alias || !strings.HasPrefix(alias, group.Name+"-") || group.RPM <= 0 || group.Concurrent <= 0 {
+		if group.Upstream != "demo."+alias || !strings.HasPrefix(alias, group.Name) || group.RPM <= 0 || group.Concurrent <= 0 {
 			t.Fatalf("incorrect simulated route for %q: %+v", alias, group)
 		}
 	}
@@ -134,11 +135,61 @@ func TestProductionCatalogRoutes(t *testing.T) {
 		{"openai-main", "chy-gpt", "gpt-6.3-astra"},
 		{"anthropic-main", "chy-claude", "claude-sonnet-5-5"},
 		{"deepseek-main", "chy-deepseek", "deepseek-flash"},
+		{"qwen-main", "chy-qwen", "qwen3.7-plus"},
+		{"minimax-main", "chy-minimax", "MiniMax-M4"},
+		{"xai-main", "chy-grok", "grok-4.6"},
 	} {
 		groups := out[tc.channel].Groups
-		if groups[tc.alias].Upstream != tc.upstream || groups[tc.upstream] != groups[tc.alias] {
+		if groups[tc.alias].Upstream != tc.upstream || groups[strings.ToLower(tc.upstream)] != groups[tc.alias] {
 			t.Errorf("%s has inconsistent alias %s", tc.channel, tc.alias)
 		}
+	}
+	local, err := Load("../../config/accounts.local.json", true, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ id, channel, upstream, group string }{
+		{"deepseek-v4-pro", "deepseek-main", "deepseek-v4-pro", "deepseek"},
+		{"deepseek-flash", "deepseek-main", "deepseek-flash", "deepseek"},
+		{"qwen4-max", "qwen-main", "qwen4-max", "qwen"},
+		{"qwen3.7-plus", "qwen-main", "qwen3.7-plus", "qwen"},
+		{"qwen3.8-flash", "qwen-main", "qwen3.8-flash", "qwen"},
+		{"minimax-m4", "minimax-main", "MiniMax-M4", "minimax"},
+		{"minimax-m4-highspeed", "minimax-main", "MiniMax-M4-Highspeed", "minimax"},
+		{"minimax-m3.1-flash", "minimax-main", "MiniMax-M3.1-Flash", "minimax"},
+		{"grok-4.6", "xai-main", "grok-4.6", "grok"},
+	} {
+		if out[tc.channel].Groups[tc.id].Upstream != tc.upstream || local["local-mock"].Groups[tc.id].Name != tc.group {
+			t.Errorf("missing or incorrect route in catalog: %s", tc.id)
+		}
+	}
+}
+
+func TestProviderScopeAndWorkspace(t *testing.T) {
+	c := fixtureCatalog(t)
+	a := &c.Accounts[0]
+	a.Provider, a.Secret, a.QwenWorkspace = "qwen", "CHY_PROVIDER_QWEN_FIXTURE", "ws-example123"
+	t.Setenv(a.Secret, "offline-fixture")
+	out, err := Load(saveCatalog(t, c), false, true)
+	if err != nil || out[a.Name].QwenWorkspace != a.QwenWorkspace || out[a.Name].Key != "offline-fixture" {
+		t.Fatalf("workspace configuration was not loaded: %v", err)
+	}
+	for _, bad := range [][2]string{
+		{"qwen", "bad.example"}, {"qwen", "bad/path"}, {"qwen", "bad@host"},
+		{"minimax", "ws-example123"}, {"xai", "ws-example123"}, {"other", ""},
+	} {
+		a.Provider, a.QwenWorkspace = bad[0], bad[1]
+		if _, err := Load(saveCatalog(t, c), false, false); err == nil {
+			t.Errorf("accepted invalid provider/workspace %v", bad)
+		}
+	}
+	a.Provider, a.Secret = "xai", "CHY_PROVIDER_MINIMAX_KEY"
+	if _, err := Load(saveCatalog(t, c), false, false); err == nil {
+		t.Fatal("accepted shared credentials across xAI and MiniMax")
+	}
+	c.Accounts = c.Accounts[:1]
+	if _, err := Load(saveCatalog(t, c), false, false); err == nil {
+		t.Fatal("accepted a MiniMax environment variable for xAI without another account")
 	}
 }
 
@@ -240,6 +291,10 @@ func TestCatalogPostgres(t *testing.T) {
 		}
 	}
 	path := "../../config/accounts.local.json"
+	demo, err := Load(path, true, false)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for range 2 {
 		if err = Sync(ctx, db, path, true); err != nil {
 			t.Fatal(err)
@@ -248,7 +303,7 @@ func TestCatalogPostgres(t *testing.T) {
 	var prices, routes int
 	if err = db.QueryRow(ctx, `SELECT
   (SELECT count(*) FROM chy.prices WHERE model_id='chy-mock' AND input_per_million_micro=10000000 AND output_per_million_micro=30000000),
-  (SELECT count(*) FROM chy.routes r JOIN chy.channels c USING(channel_id) WHERE c.name='local-mock' AND r.enabled AND c.enabled)`).Scan(&prices, &routes); err != nil || prices != 1 || routes != 9 {
+  (SELECT count(*) FROM chy.routes r JOIN chy.channels c USING(channel_id) WHERE c.name='local-mock' AND r.enabled AND c.enabled)`).Scan(&prices, &routes); err != nil || prices != 1 || routes != len(demo["local-mock"].Groups) {
 		t.Fatalf("prices=%d routes=%d err=%v", prices, routes, err)
 	}
 	tenant, project := uuid.NewString(), uuid.NewString()
@@ -293,4 +348,39 @@ func TestCatalogPostgres(t *testing.T) {
 	c.Grants = []projectGrant{}
 	sync()
 	version(2, false)
+}
+
+func TestLoadRoutingSnapshot(t *testing.T) {
+	c := fixtureCatalog(t)
+	c.Routing = router.Config{}
+	c.Accounts[0].Routes[0].Weight = nil
+	accounts, policy, err := LoadRuntime(saveCatalog(t, c), false, false)
+	a := &c.Accounts[0]
+	if err != nil || policy != (router.Config{}) || accounts[a.Name].Groups[a.Routes[0].Model].Weight != 1 {
+		t.Fatalf("legacy routing defaults: %v", err)
+	}
+	c.Routing = router.Config{Strategy: "weighted", FailureThreshold: 2, CooldownSeconds: 10}
+	weight := 7
+	a.Routes[0].Weight = &weight
+	accounts, policy, err = LoadRuntime(saveCatalog(t, c), false, false)
+	if err != nil || policy != c.Routing || accounts[a.Name].Groups[a.Routes[0].Model].Weight != 7 {
+		t.Fatalf("routing snapshot not loaded: %v", err)
+	}
+	for _, v := range []int{-1, 0, 1000001} {
+		weight = v
+		if _, err := Load(saveCatalog(t, c), false, false); err == nil {
+			t.Errorf("accepted weight %d", v)
+		}
+	}
+	weight = 1
+	for _, invalid := range []router.Config{
+		{Strategy: "unknown"}, {FailureThreshold: 1}, {CooldownSeconds: 1},
+		{FailureThreshold: -1, CooldownSeconds: 30}, {FailureThreshold: 1, CooldownSeconds: 86401},
+		{FailureThreshold: 1001, CooldownSeconds: 1},
+	} {
+		c.Routing = invalid
+		if _, err := Load(saveCatalog(t, c), false, false); err == nil {
+			t.Errorf("accepted invalid routing %+v", invalid)
+		}
+	}
 }

@@ -15,12 +15,24 @@ ENDPOINTS = {
     "openai": "https://api.openai.com/v1/models",
     "anthropic": "https://api.anthropic.com/v1/models",
     "deepseek": "https://api.deepseek.com/models",
+    "qwen": "https://dashscope.aliyuncs.com/api/v1/models",
+    "minimax": "https://api.minimax.cn/v1/models",
+    "xai": "https://api.x.ai/v1/models",
 }
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "accounts.production.json"
 MAX_RESPONSE = 4 << 20
 MAX_PAGES = 50
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
 SECRET_REF = re.compile(r"CHY_PROVIDER_[A-Z][A-Z0-9_]{0,100}")
+WORKSPACE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+
+
+def endpoint(vendor, workspace=""):
+    if workspace == "":
+        return ENDPOINTS[vendor]
+    if vendor != "qwen" or not isinstance(workspace, str) or not WORKSPACE.fullmatch(workspace):
+        raise ValueError("invalid Qwen workspace")
+    return f"https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v1/models"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -54,6 +66,7 @@ def read_accounts(path):
                 or owners.setdefault(key_ref, vendor) != vendor):
             raise ValueError("invalid channel")
         names.add(name)
+        endpoint(vendor, account.get("qwen_workspace", ""))
         for known in ENDPOINTS:
             if key_ref.startswith("CHY_PROVIDER_" + known.upper() + "_") and known != vendor:
                 raise ValueError("credential belongs to a different provider")
@@ -63,12 +76,16 @@ def read_accounts(path):
     return accounts
 
 
-def fetch(vendor, key, timeout, opener):
+def fetch(vendor, key, timeout, opener, workspace=""):
     """Accept complete lists only. Never trust URLs or redirects supplied by a server."""
+    base = endpoint(vendor, workspace)
     models, seen = set(), set()
+    total = None
     params = {"limit": 100} if vendor == "anthropic" else {}
-    for _ in range(MAX_PAGES):
-        url = ENDPOINTS[vendor] + ("?" + urlencode(params) if params else "")
+    for number in range(1, MAX_PAGES + 1):
+        if vendor == "qwen":
+            params = {"page_no": number, "page_size": 100}
+        url = base + ("?" + urlencode(params) if params else "")
         req = Request(url, headers={"Accept": "application/json"}, method="GET")
         if vendor == "anthropic":
             req.add_unredirected_header("X-Api-Key", key)
@@ -82,19 +99,38 @@ def fetch(vendor, key, timeout, opener):
         if len(raw) > MAX_RESPONSE:
             raise ValueError("response too large")
         body = json.loads(raw, object_pairs_hook=unique_fields)
-        if not isinstance(body, dict) or not isinstance(body.get("data"), list) or "error" in body:
+        if not isinstance(body, dict) or "error" in body:
             raise ValueError("invalid model list")
-        for item in body["data"]:
-            mid = item.get("id") if isinstance(item, dict) else None
+        items, field = body.get("data"), "id"
+        if vendor == "qwen":
+            # DashScope's list API uses numbered pages, separate from Chat Completions.
+            output = body.get("output")
+            if body.get("success") is not True or not isinstance(output, dict):
+                raise ValueError("invalid DashScope response")
+            count, page, size = (output.get(k) for k in ("total", "page_no", "page_size"))
+            items, field = output.get("models"), "model"
+            if (not all(type(x) is int for x in (count, page, size)) or page != number
+                    or not 1 <= size <= 100 or not 0 <= count <= MAX_PAGES * size
+                    or (total is not None and count != total) or not isinstance(items, list)
+                    or len(items) != min(size, count - len(models))):
+                raise ValueError("invalid DashScope pagination")
+            total = count
+        if not isinstance(items, list):
+            raise ValueError("invalid model list")
+        for item in items:
+            mid = item.get(field) if isinstance(item, dict) else None
             if (not isinstance(mid, str) or not re.fullmatch(r"[!-~]{1,512}", mid)
-                    or key in mid):
+                    or key in mid or (vendor == "qwen" and mid in models)):
                 raise ValueError("invalid model ID")
             models.add(mid)
+        if vendor == "qwen":
+            if len(models) == total:
+                return sorted(models)
+            continue
         more = body.get("has_more", False)
         if more is False:
             return sorted(models)
-        # OpenAI and DeepSeek currently return a single page. Do not guess a
-        # cursor protocol if either API changes.
+        # Only Anthropic uses this cursor protocol.
         cursor = body.get("last_id")
         if (vendor != "anthropic" or more is not True or not isinstance(cursor, str)
                 or not NAME.fullmatch(cursor) or cursor in seen or not body["data"]
@@ -117,7 +153,7 @@ def inspect_account(account, live, timeout, opener):
             status = "invalid_key"
         else:
             try:
-                listed = fetch(vendor, key, timeout, opener)
+                listed = fetch(vendor, key, timeout, opener, account.get("qwen_workspace", ""))
                 status = "ok"
             except HTTPError as exc:
                 status = "http_" + str(exc.code)

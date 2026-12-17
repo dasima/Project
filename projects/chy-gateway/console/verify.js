@@ -148,7 +148,7 @@ const verificationView = (() => {
 
   return function draw(root) {
     const runId = ++draws;
-    const models = [...new Set((state.models || []).map(m => m.id).filter(text))].slice(0, 8);
+    const models = [...new Set((state.models || []).map(m => m.id).filter(text))];
     if (!chosen && models.length) chosen = new Set(models);
     if (chosen) chosen = new Set([...chosen].filter(id => models.includes(id)));
     const report = valid(state.report) ? state.report : null;
@@ -233,8 +233,9 @@ const verificationView = (() => {
       samples = Number(counts.value);
       all.textContent = chosen.size === models.length ? '清空' : '全选';
       find('[data-selected]').textContent = chosen.size + ' / ' + models.length;
-      find('[data-plan]').textContent = '共 ' + (samples * chosen.size) + ' 次模拟请求';
-      run.disabled = running || !chosen.size;
+      const total = samples * chosen.size;
+      find('[data-plan]').textContent = '共 ' + total + ' 次模拟请求' + (total > 100 ? '，单批最多 100 次' : '');
+      run.disabled = running || !chosen.size || total > 100;
       counts.disabled = all.disabled = running;
       boxes.forEach(box => box.disabled = running);
     }

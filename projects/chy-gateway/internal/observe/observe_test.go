@@ -119,6 +119,21 @@ func TestQuotaMetrics(t *testing.T) {
 	}
 }
 
+func TestChatProviderLabels(t *testing.T) {
+	for _, name := range []string{"deepseek", "qwen", "minimax", "xai", "unregistered"} {
+		expected := name
+		if name == "unregistered" {
+			expected = "other"
+		}
+		labels := map[string]string{"provider": expected, "model": "chat-test", "result": "success"}
+		before := sample(t, "chy_provider_calls_total", labels)
+		Provider(name, "chat-test", "success", time.Second, time.Millisecond, 10, 5)
+		if sample(t, "chy_provider_calls_total", labels) != before+1 {
+			t.Errorf("missing distinct provider label for %q", name)
+		}
+	}
+}
+
 func TestProvider(t *testing.T) {
 	l := map[string]string{"provider": "openai", "model": "test-tiny"}
 	first := sample(t, "chy_provider_first_output_seconds", l)

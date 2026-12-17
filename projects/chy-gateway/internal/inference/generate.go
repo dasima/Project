@@ -12,6 +12,7 @@ import (
 	"chy/gateway/internal/observe"
 	"chy/gateway/internal/provider"
 	"chy/gateway/internal/request"
+	"chy/gateway/internal/router"
 )
 
 var idemRE = regexp.MustCompile(`^[a-zA-Z0-9._:-]{8,128}$`)
@@ -57,11 +58,23 @@ func (s *Server) generate(ctx context.Context, w http.ResponseWriter, r *http.Re
 		fail(w, native, false, id, f)
 		return
 	}
-	a := routes[0]
-	if int64(in.MaxTokens) > a.output || in.Estimate+int64(in.MaxTokens) > a.window {
+	// Limits belong to the public model and are identical on every channel.
+	if int64(in.MaxTokens) > routes[0].output || in.Estimate+int64(in.MaxTokens) > routes[0].window {
 		fail(w, native, false, id, bad)
 		return
 	}
+	c := call{identity: p, id: id, idem: key, protocol: op, beta: beta, input: in}
+	a, selection := s.selectRoute(routes, in.Estimate, int64(in.MaxTokens))
+	if selection == nil {
+		original, problem := id, busy
+		if op != "count" {
+			original, problem = lookupDuplicate(ctx, s.DB, c, s.requestHash(c))
+		}
+		fail(w, native, false, original, problem)
+		return
+	}
+	defer selection.Cancel()
+	c.route = a
 	// Admission must precede any financial or provider side effect. The lease
 	// spans the whole response, including streaming and final accounting.
 	lease, f := s.acquire(ctx, modelPool(p, a, op), id)
@@ -70,7 +83,6 @@ func (s *Server) generate(ctx context.Context, w http.ResponseWriter, r *http.Re
 		return
 	}
 	defer lease.release()
-	c := call{identity: p, route: a, id: id, idem: key, protocol: op, beta: beta, input: in}
 	if op != "count" {
 		original, f := s.reserve(ctx, c)
 		if f.status != 0 {
@@ -84,10 +96,10 @@ func (s *Server) generate(ctx context.Context, w http.ResponseWriter, r *http.Re
 		}
 	}
 	lease.dispatched = true
-	s.dispatch(r.Context(), w, c)
+	s.dispatch(r.Context(), w, c, selection)
 }
 
-func (s *Server) dispatch(parent context.Context, w http.ResponseWriter, c call) {
+func (s *Server) dispatch(parent context.Context, w http.ResponseWriter, c call, selection *router.Selection) {
 	ctx, cancel := context.WithTimeout(parent, 180*time.Second)
 	defer cancel()
 	var data []byte
@@ -95,7 +107,7 @@ func (s *Server) dispatch(parent context.Context, w http.ResponseWriter, c call)
 	var delay time.Duration
 	var reference string
 	stream, native, count := c.input.Stream, c.protocol != "chat", c.protocol == "count"
-	sent := false
+	sent, writeFailed := false, false
 	rc := http.NewResponseController(w)
 	start := time.Now()
 	u, err := provider.Call(ctx, s.Client, c.account, provider.Request{
@@ -116,13 +128,19 @@ func (s *Server) dispatch(parent context.Context, w http.ResponseWriter, c call)
 			w.Header().Set("X-Accel-Buffering", "no")
 			sent = true
 		}
-		if _, e := w.Write(raw); e != nil {
-			return e
+		_, e := w.Write(raw)
+		if e == nil {
+			e = rc.Flush()
 		}
-		return rc.Flush()
+		if e != nil {
+			writeFailed = true
+		}
+		return e
 	})
+	elapsed := time.Since(start)
+	selection.Report(routeResult(err, u.Known || count, writeFailed || parent.Err() != nil), elapsed)
 	o := classify(err, u, count)
-	observe.Provider(c.account.Provider, c.model, o.result, time.Since(start), delay, u.Input, u.Output)
+	observe.Provider(c.account.Provider, c.model, o.result, elapsed, delay, u.Input, u.Output)
 	if !count {
 		if err = s.finish(c, u, o, first, reference); err != nil {
 			slog.Error("usage commit unconfirmed", "request_id", c.id)

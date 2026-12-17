@@ -3,12 +3,13 @@ import json
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_preview
 import check_demo_ledger
 import console
+import smoke
 
 CHAT_SCRIPTS = ("chat-markdown.js", "chat-transport.js", "chat.js")
 
@@ -65,10 +66,27 @@ class ConsoleTests(unittest.TestCase):
         report = json.loads((console.WEB / "sample.json").read_bytes())
         rows = [dict(r, model_id=r["model"], tries=1, debits=1, debit_micro=r["charged_micro"])
                 for r in report["requests"]]
-        self.assertEqual(check_demo_ledger.check(report, rows)["verified"], 24)
+        self.assertGreater(len(rows), 0)
+        self.assertEqual(check_demo_ledger.check(report, rows)["verified"], len(rows))
         for change in ({"debits": 2}, {"cost_micro": 0}, {"charged_micro": 1}, {"settlement_status": "review"}):
             with self.assertRaises(ValueError):
                 check_demo_ledger.check(report, [dict(rows[0], **change), *rows[1:]])
+
+    def test_console_allows_full_current_mock_catalog(self):
+        chosen = sorted(smoke.expected_models() - {"chy-mock"})
+        self.assertTrue({"deepseek-v4-pro", "minimax-m4", "qwen4-max", "grok-4.6"} <= set(chosen))
+        handler = Mock()
+        with patch.object(console.subprocess, "run") as run:
+            run.return_value.stdout = b'{"mode":"mock","summary":{}}'
+            console.Console.verify(handler, json.dumps({"models": chosen, "samples": 5}))
+            handler.answer.assert_called_with(200, {"mode": "mock", "summary": {}})
+            args = run.call_args.args[0]
+            self.assertEqual([args[i+1] for i, flag in enumerate(args) if flag == "--model"], chosen)
+            self.assertNotIn("--live", args)
+            for invalid in ([], ["absent"], [chosen[0], chosen[0]]):
+                console.Console.verify(handler, json.dumps({"models": invalid, "samples": 1}))
+                self.assertEqual(handler.answer.call_args.args[0], 400)
+            run.assert_called_once()
 
 
 if __name__ == "__main__":

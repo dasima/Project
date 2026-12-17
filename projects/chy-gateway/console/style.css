@@ -40,6 +40,9 @@ main{max-width:1520px;padding:28px 36px 50px;margin:auto}.collapsed #sidebar{dis
 .card{display:flex;flex-direction:column;padding:21px 21px 0;min-width:0}
 .card:hover{border-color:#cbc5f1;box-shadow:0 5px 16px #38308008}
 .provider{gap:12px;min-width:0}.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;flex-shrink:0;background:#f2f3f5;color:#131620}.logo.Anthropic{background:#fff0e9}.logo.DeepSeek{background:#eaf2ff}.logo svg{height:30px;width:30px}
+.logo.通义千问{background:#edf0ff}.logo.MiniMax{background:#fff0f3}.logo.xAI{background:#eeeff1}
+#filters{min-width:0;max-width:100%}
+#filters button{white-space:nowrap}
 .card-head{align-items:flex-start}.card-head .icon-btn{margin:-4px -6px 0 0;color:#b2b6c4}.icon-btn.marked,.icon-btn.star:hover{color:#db9626}.marked svg{fill:#ffcf69}
 .provider h2{font-weight:650;font-size:17px;line-height:1.4;overflow-wrap:anywhere}.provider small{font-size:12px;display:block;color:#808496;margin-top:2px}
 .id{display:flex;align-items:center;color:#777c90;font:12px/1.6 Consolas,monospace;gap:5px;margin-top:17px;overflow-wrap:anywhere}

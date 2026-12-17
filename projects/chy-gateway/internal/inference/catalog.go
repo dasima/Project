@@ -11,7 +11,8 @@ import (
 )
 
 type route struct {
-	model, price, id               string
+	model, price, id, channel      string
+	priority                       int32
 	window, output                 int64
 	sellIn, sellOut, buyIn, buyOut int64
 	account                        provider.Account
@@ -24,7 +25,7 @@ func (s *Server) routes(ctx context.Context, p identity, model string, native bo
 	rows, err := s.DB.Query(ctx, `SELECT m.model_id,m.context_limit,m.max_output_tokens,
  price.price_id::text,price.input_per_million_micro,price.output_per_million_micro,
  r.route_id::text,r.buy_input_per_million_micro,r.buy_output_per_million_micro,
- c.name,c.endpoint_ref,r.upstream_model
+ c.name,c.endpoint_ref,r.upstream_model,r.priority
  FROM chy.project_models pm JOIN chy.models m USING(model_id)
  JOIN chy.routes r USING(model_id) JOIN chy.channels c ON c.channel_id=r.channel_id
  JOIN LATERAL (SELECT * FROM chy.prices x WHERE x.model_id=m.model_id
@@ -42,15 +43,16 @@ func (s *Server) routes(ctx context.Context, p identity, model string, native bo
 	eligible := false
 	for rows.Next() {
 		var a route
-		var channel, name, upstream string
-		if rows.Scan(&a.model, &a.window, &a.output, &a.price, &a.sellIn, &a.sellOut, &a.id, &a.buyIn, &a.buyOut, &channel, &name, &upstream) != nil {
+		var name, upstream string
+		if rows.Scan(&a.model, &a.window, &a.output, &a.price, &a.sellIn, &a.sellOut, &a.id, &a.buyIn, &a.buyOut, &a.channel, &name, &upstream, &a.priority) != nil {
 			return nil, busy
 		}
 		eligible = true
-		if len(list) > 0 && list[len(list)-1].model == a.model {
+		// Listing is a projection, not a routing decision. Do not claim a probe.
+		if model == "" && len(list) > 0 && list[len(list)-1].model == a.model {
 			continue
 		}
-		acc, ok := s.Accounts[channel]
+		acc, ok := s.Accounts[a.channel]
 		if !ok || acc.Provider != name || (acc.Provider == "mock") != s.Dev {
 			continue
 		}
@@ -63,6 +65,10 @@ func (s *Server) routes(ctx context.Context, p identity, model string, native bo
 				continue
 			}
 			a.group = g
+		}
+		if model != "" && len(list) > 0 && (list[0].account.Provider != name || list[0].account.Model != upstream || list[0].group.Name != a.group.Name) {
+			// Reject an inconsistent database snapshot instead of silently switching models.
+			return nil, busy
 		}
 		acc.Model = upstream
 		a.account = acc

@@ -13,6 +13,11 @@ import time
 from urllib.parse import urlsplit
 import uuid
 
+if __package__:
+    from .discover_models import ENDPOINTS
+else:
+    from discover_models import ENDPOINTS
+
 DEMO_KEY = "chy_local_only_demo_key"
 DEMO_PROJECT = "10000000-0000-4000-8000-000000000003"
 LOCAL_CONFIG = Path(__file__).resolve().parents[1] / "config" / "accounts.local.json"
@@ -92,9 +97,21 @@ class Gateway:
             conn.close()
 
     def read(self, path):
-        status, _, data = self.call(path)
+        # Catalog, balances and settlement share a rolling read quota.
+        # Only retry safe reads, never the generation POST.
+        status, _, data = self.read_with_backoff(path, time.monotonic() + self.timeout)
         require(status == 200 and data, "preflight_http_" + str(status))
         return data
+
+    def read_with_backoff(self, path, deadline):
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise Invalid("read_quota_timeout")
+            result = self.call(path, timeout=remaining)
+            if result[0] != 429:
+                return result
+            time.sleep(min(2, remaining))
 
 
 def plan(args, catalog, visible):
@@ -115,7 +132,7 @@ def plan(args, catalog, visible):
                   for r in a["routes"] if r["model_id"] == name]
         require(len({(p, m) for p, m, _ in routes}) == 1, "missing_or_ambiguous_upstream")
         provider, upstream, _ = routes[0]
-        allowed = ("openai", "anthropic", "deepseek") if args.live else ("mock",)
+        allowed = ENDPOINTS if args.live else ("mock",)
         require(provider in allowed and upstream, "unexpected_provider_or_model")
         buy = sorted({pair for _, _, pair in routes})
         plans[name] = {"model": name, "provider": provider, "upstream_model": upstream,
@@ -138,7 +155,7 @@ def poll(api, rid, deadline):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise Invalid("settlement_timeout")
-        code, _, status = api.call("/v1/requests/" + rid, timeout=remaining)
+        code, _, status = api.read_with_backoff("/v1/requests/" + rid, deadline)
         if code != 200:
             raise Invalid("status_http_" + str(code))
         if status.get("settlement_status") not in ("pending", "held"):
@@ -357,13 +374,15 @@ def options(argv=None):
     parser.add_argument("--max-tokens", type=int, default=32)
     parser.add_argument("--budget-micro", type=int, help="Preflight estimate limit in micro-CNY")
     parser.add_argument("--timeout", type=float, default=60, help="HTTP socket timeout in seconds")
-    parser.add_argument("--settle-timeout", type=float, default=15, help="Settlement wait in seconds")
+    parser.add_argument("--settle-timeout", type=float, help="Settlement wait in seconds (local 70, live 15)")
     parser.add_argument("--overhead-micro", type=int, default=0, help="Allocated overhead per attempt")
     parser.add_argument("--fee-bps", type=int, default=0, help="Payment fee in basis points")
     parser.add_argument("--output", type=Path, help="Save a new JSON report (also written to stdout)")
     parser.add_argument("--reconcile", type=Path, help="Read an existing report offline")
     parser.add_argument("--invoice", type=Path, help="JSON file of matched cost per request")
     args = parser.parse_args(argv)
+    if args.settle_timeout is None:
+        args.settle_timeout = 15 if args.live else 70
     if args.output:
         require(not args.output.exists() and args.output.parent.is_dir(), "output_must_be_new_file")
     if args.reconcile or args.invoice:

@@ -57,7 +57,20 @@ func execute(client *http.Client, source string, r Request) (Usage, string, erro
 }
 
 func TestChatProviders(t *testing.T) {
-	for _, src := range []string{"openai", "deepseek"} {
+	endpoints := map[string]string{
+		"openai":   "https://api.openai.com/v1/chat/completions",
+		"deepseek": "https://api.deepseek.com/chat/completions",
+		"qwen":     "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+		"minimax":  "https://api.minimax.cn/v1/chat/completions",
+		"xai":      "https://api.x.ai/v1/chat/completions",
+	}
+	if len(ProductionProviders()) != len(endpoints)+1 {
+		t.Fatal("update adapter coverage when changing the set of production providers")
+	}
+	for _, src := range ProductionProviders() {
+		if src == "anthropic" {
+			continue // Native conversion is covered separately in anthropic_test.go.
+		}
 		t.Run(src, func(t *testing.T) {
 			for _, stream := range []bool{false, true} {
 				data := chatResult
@@ -65,18 +78,26 @@ func TestChatProviders(t *testing.T) {
 					data = ": keepalive\r\n\r\ndata: {\"choices\":[{\"delta\":{\"reasoning_content\":\"private\"}}]}\n\n" + finish + usage + end + end
 				}
 				client := fixture(t, data, func(r *http.Request, b document) {
-					uri, limit := "https://api.openai.com/v1/chat/completions", "max_completion_tokens"
-					if src == "deepseek" {
-						uri, limit = "https://api.deepseek.com/chat/completions", "max_tokens"
+					limit, unused := "max_tokens", "max_completion_tokens"
+					if src == "openai" || src == "minimax" {
+						limit, unused = unused, limit
 					}
-					if r.URL.String() != uri || r.Header.Get("Authorization") != "Bearer test-credential" || r.Header.Get("x-api-key") != "" || string(b[limit]) != "20" || (src == "openai" && b["max_tokens"] != nil) {
+					if r.URL.String() != endpoints[src] || r.Header.Get("Authorization") != "Bearer test-credential" || r.Header.Get("x-api-key") != "" || string(b[limit]) != "20" || b[unused] != nil || b["n"] != nil {
 						t.Fatal("incorrect upstream, credentials or output limit")
+					}
+					if src == "deepseek" && string(b["thinking"]) != `{"type":"disabled"}` {
+						t.Fatal("DeepSeek text mode missing")
+					}
+					if !stream && b["stream_options"] != nil {
+						t.Fatal("stream_options set for a nonstreaming request")
 					}
 					if stream && (r.Header.Get("Accept") != "text/event-stream" || string(b["stream_options"]) != `{"include_usage":true}` || string(b["stream"]) != "true") {
 						t.Fatal("missing streaming usage option")
 					}
 				})
-				u, out, err := execute(client, src, request("chat", stream))
+				req := request("chat", stream)
+				req.Body = []byte(strings.Replace(payload, `"max_tokens"`, `"n":1,"max_tokens"`, 1))
+				u, out, err := execute(client, src, req)
 				if err != nil || u != (Usage{3, 2, true}) {
 					t.Fatalf("stream=%t usage=%+v err=%v", stream, u, err)
 				}

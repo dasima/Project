@@ -20,6 +20,7 @@ import (
 	"chy/gateway/internal/control"
 	"chy/gateway/internal/inference"
 	"chy/gateway/internal/observe"
+	"chy/gateway/internal/router"
 	"chy/gateway/internal/settle"
 	"chy/gateway/internal/store"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -101,9 +102,13 @@ func run(parent context.Context, role string) error {
 		}
 		return store.Seed(boot, db, hmacKey)
 	case "api":
-		accounts, err := store.Load(cfgPath, dev, true)
+		accounts, routing, err := store.LoadRuntime(cfgPath, dev, true)
 		if err != nil {
 			return err
+		}
+		policy, err := router.New(routing)
+		if err != nil {
+			return fmt.Errorf("configuration: routing: %w", err)
 		}
 		opts, err := redis.ParseURL(env("CHY_REDIS_URL"))
 		if err != nil {
@@ -121,7 +126,7 @@ func run(parent context.Context, role string) error {
 		tr.ResponseHeaderTimeout = 90 * time.Second
 		tr.DisableCompression = true
 		client := &http.Client{Transport: tr, Timeout: 180 * time.Second}
-		inference.New(inference.Config{DB: db, Redis: cache, HMACKey: hmacKey, Accounts: accounts, Dev: dev, Client: client}).Register(mux)
+		inference.New(inference.Config{DB: db, Redis: cache, HMACKey: hmacKey, Accounts: accounts, Router: policy, Dev: dev, Client: client}).Register(mux)
 	case "admin":
 		c := control.Config{DB: db, Dev: dev, HMACKey: hmacKey, AdminToken: env("CHY_ADMIN_TOKEN"), Issuer: env("CHY_OIDC_ISSUER"), ClientID: env("CHY_OIDC_CLIENT_ID")}
 		if dev {

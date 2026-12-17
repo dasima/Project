@@ -1,20 +1,29 @@
 # 模型账号、价格和项目授权
 
-[生产模板](../config/accounts.production.json) 中三个账号均关闭，授权列表为空，预填了[八个候选模型 ID 和三个兼容别名](model-catalog.md)，采购价和销售价留空。直接同步该模板会停用已有生产渠道。请先导出当前配置，按环境维护一份完整快照。开发、测试和生产应使用独立数据库。
+[生产模板](../config/accounts.production.json) 中六个账号均关闭，授权列表为空，预填了[15 个候选模型 ID 和 6 个兼容别名](model-catalog.md)，采购价和销售价留空。直接同步该模板会停用已有生产渠道。请先导出当前配置，按环境维护一份完整快照。开发、测试和生产应使用独立数据库。
 
 | 公开别名 | 账号示例 | 适配器 | API Pod 从 Secret 读取的变量 |
 | --- | --- | --- | --- |
 | `chy-deepseek` | `deepseek-main` | `deepseek` | `CHY_PROVIDER_DEEPSEEK_KEY` |
 | `chy-gpt` | `openai-main` | `openai` | `CHY_PROVIDER_OPENAI_KEY` |
 | `chy-claude` | `anthropic-main` | `anthropic` | `CHY_PROVIDER_ANTHROPIC_KEY` |
+| `chy-qwen` | `qwen-main` | `qwen` | `CHY_PROVIDER_QWEN_KEY` |
+| `chy-minimax` | `minimax-main` | `minimax` | `CHY_PROVIDER_MINIMAX_KEY` |
+| `chy-grok` | `xai-main` | `xai` | `CHY_PROVIDER_XAI_KEY` |
 | `chy-mock` | `local-mock` | `mock` | 无，仅限本地联调 |
 
 OpenAI 账号使用获授权的模型 API。Claude Code 通过 Anthropic Messages 接口访问授权模型，详见[客户端接入](clients.md)。个人订阅、网页登录会话和客户端令牌均不能用作上游 API 凭证。供应商合同、支持地区和数据跨境处理条件须在上线前单独核实，代码只核查已录入的授权信息。
 
+## 供应商差异
+
+通义千问使用阿里云百炼华北 2（北京）地域。账号中的 `qwen_workspace` 留空时使用 `dashscope.aliyuncs.com`。使用专属域名时只填写业务空间 ID，例如 `ws-example123`，网关自动拼出 `ws-example123.cn-beijing.maas.aliyuncs.com`。限 1 至 63 位小写字母、数字或中划线，首尾必须是字母或数字。不能传入完整网址。切换业务空间时请使用配套密钥并新建渠道，同步后滚动更新 API。
+
+MiniMax 使用中国站 `api.minimax.cn`，上游 ID 区分大小写。Grok 对应 `xai`，使用 `api.x.ai`。不要混用不同供应商或地域的密钥。新渠道只提供 Chat Completions 文本和流式请求，Anthropic 原生接口仍只供 Claude 使用。
+
 ## 新增或修改账号
 
 1. 从已审核的生产快照复制出候选版本。`CHY_CONFIG` 指向该 JSON 文件。Kubernetes 中 `chy-accounts` ConfigMap 提供 `accounts.json`，`chy-providers` Secret 仅在 API 进程内注入。不要将密钥写入 JSON、数据库、命令行或日志。
-2. 在 `accounts` 中添加账号，使用唯一的 `name`。`provider` 只接受表中三个生产适配器，访问地址固定在适配器中。`secret_ref` 填 `CHY_PROVIDER_` 开头的环境变量名。每个独立账号使用独立变量。变更供应商或变量名时创建新渠道并停用旧渠道。
+2. 在 `accounts` 中添加账号，使用唯一的 `name`。`provider` 只接受表中六个生产适配器，访问地址固定在适配器中。`secret_ref` 填 `CHY_PROVIDER_` 开头的环境变量名。每个独立账号使用独立变量。变更供应商或变量名时创建新渠道并停用旧渠道。
 3. 将 `contract_ref` 设置为可追溯的合同编号。确认允许转售才设置 `resale_allowed=true`。`valid_until` 使用带时区的 RFC 3339 时间。`allowed_regions` 仅列入合同准许的两位大写地区代码。生产不接受通配符或 `DEMO`。入口必须覆盖来自终端的地区头，按已经核验的真实服务地区判定。无权限或不明确的地区拒绝服务。
 4. 在 `models` 确认公开别名、上下文上限 `context_limit`、最大输出 `max_output_tokens` 和输入输出销售价。将 `routes[].upstream_model` 填为供应商账号实际获准调用的模型 ID，补齐两项采购价。所有单价使用每百万 Token 的人民币微元整数，1 元等于 1,000,000 微元。`null` 表示未配置，零代表明确的免费定价。使用其他币种采购时，应先按照财务确认的汇率换算。
 5. `routes[].priority` 从小到大排序。多个渠道可指向同一公开别名，要求供应商及上游模型相同。各渠道可以有不同的采购价、合同、密钥和授权地区。检查完后才设置账号 `enabled=true`。
@@ -27,6 +36,39 @@ OpenAI 账号使用获授权的模型 API。Claude Code 通过 Anthropic Message
   "model_id": "chy-claude"
 }
 ```
+
+## 多账号路由与熔断
+
+`CHY_CONFIG` 指向完整配置。顶层 `routing` 对本实例内的模型生效，账号的每条 `routes[]` 分别设置优先级、权重和采购价。先按项目、地区、合同、模型、价格、本机已加载的账号和协议过滤，再跳过熔断或已有半开探测的渠道，只在可用的最小 `priority` 层内选一个账号。无论策略如何，网关都不会自动把 GPT 请求改成 Claude 或替换为其他模型。
+
+下面是配置片段，合并到原有 JSON 顶层，保留原有的模型、账号和授权数组。
+
+```json
+{
+  "routing": {
+    "strategy": "weighted",
+    "failure_threshold": 3,
+    "cooldown_seconds": 30
+  }
+}
+```
+
+假设已经有两个独立获准的 OpenAI 账号。为二者分别配置下表中的路由。两个账号都要有独立凭据、有效合同和完整采购单价。生产模板只预置了第一家渠道，第二个渠道需自行按授权添加。
+
+| 账号 name | routes[].model_id | upstream_model | priority | weight |
+| --- | --- | --- | ---: | ---: |
+| `openai-main` | `chy-gpt` | `gpt-6.3-astra` | 10 | 3 |
+| `openai-backup` | `chy-gpt` | `gpt-6.3-astra` | 10 | 1 |
+
+- 两条路由均可用且优先级相同时，`weighted` 下第一条每次被选中的概率为 75%，短期数量会波动。将第二条的 `priority` 改为 20 即可作为备用，第一条可用时不会选中第二条。权重可省略，默认 1，显式值范围为 1 至 1,000,000。
+- `priority` 同级按路由 ID 升序选择。`cost` 比较“预估输入 Token × 输入采购单价 + 最大输出 Token × 输出采购单价”，排序前不取整。同价时选路由 ID 最小者。选择结果不影响销售单价，最终成本和扣款分别按实际用量核算。
+- `latency` 优先为缺少样本的渠道采样。每次成功后，用本次调用总耗时的 25% 和原平均值的 75% 更新估计，样本保留 5 分钟。近期故障的渠道排在其他同级渠道之后。如果同级全都发生过故障，从最早故障的可用渠道开始。流式耗时包含客户端接收数据的时间。
+- 省略 `routing` 时选择 `priority` 且不开启熔断。新模板设为连续 3 次故障后冷却 30 秒。`failure_threshold` 可设为 1 至 1000，`cooldown_seconds` 可设为 1 至 86400，两个值同时为零时关闭熔断。未知策略和只配置一个正值的组合会被拒绝。
+- 健康状态按供应商、渠道名和真实上游模型隔离，共用同一上游的别名共享该渠道的状态。上游超时、429、5xx、账号鉴权失败、协议异常和用量缺失都计为故障。成功会清零连续故障计数。客户端取消、写回失败、普通参数错误、网关限流及余额不足不计为渠道故障。
+- 冷却结束后，该渠道再次被选中时只允许一个请求探测，成功后恢复，失败后重新冷却。若探测在出站前被拒绝，释放该名额。不会额外发送计费探测。每个 API 进程独立维护健康状态，重启后清空，多个 Pod 可以各自发起一次探测。Redis 分组限流仍跨实例生效。
+- 单个请求最多发起一次上游调用。所有候选都不可用时，新请求返回 503，不预留金额。已受理的幂等键返回 409 和原请求编号。`GET /v1/models` 返回去重后的授权目录，不触发健康探测。网关限流返回的 429 不会触发账号切换。
+
+优先级和采购价随 `sync` 写入数据库，策略、熔断参数和权重由 API 在启动时从同一份账号配置读取。变更请按下方步骤同步并重新发布，无需修改数据库结构。旧版进程会拒绝未知 JSON 字段，回滚到旧版镜像时请一并恢复旧版配置。
 
 ## 按供应商和模型组隔离
 
@@ -44,4 +86,4 @@ OpenAI 账号使用获授权的模型 API。Claude Code 通过 Anthropic Message
 
 ## 本地验证
 
-[本地配置](../config/accounts.local.json) 只允许 `mock`，地区限定为 `DEMO`。开发模式拒绝真实上游，生产模式拒绝 mock。开发环境初始化逻辑在同步后授予演示项目访问权。八个模拟模型按预设问答和关键词返回文本，使用不同的示例费率。保留的 `chy-mock` 固定返回 `OK`，输入和输出各为 1 Token，按示例价格共扣 40 微元。供应商可用性和实际费用需另行验收。
+[本地配置](../config/accounts.local.json) 只允许 `mock`，地区限定为 `DEMO`。开发模式拒绝真实上游，生产模式拒绝 mock。开发环境初始化逻辑在同步后授予演示项目访问权。15 个模拟模型按预设问答和关键词返回文本，使用不同的示例费率。保留的 `chy-mock` 固定返回 `OK`，输入和输出各为 1 Token，按示例价格共扣 40 微元。供应商可用性和实际费用需另行验收。

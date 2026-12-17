@@ -6,9 +6,18 @@ const sampleQuestions = ["用一句话解释什么是 API 网关。","帮我算�
 const sampleAnswers = ["API 网关是应用访问后端服务的统一入口，负责校验身份、分配请求、限制流量并记录用量。","毛利是 100 − 65 = 35 元。毛利率等于毛利除以收入，即 35 ÷ 100 × 100% = 35%。","流式响应会在生成过程中逐段返回文本。用户可以先读开头，无需等待整篇内容生成完毕，也可以在中途停止。"];
 const names = {
  "gpt-6.3-astra":"GPT-6.3 Astra", "claude-opus-5-5":"Claude Opus 5.5", "deepseek-v4-pro":"DeepSeek V4 Pro",
+ "qwen4-max":"Qwen4 Max", "minimax-m4":"MiniMax M4", "grok-4.6":"Grok 4.6",
  "gpt-6.2-astra":"GPT-6.2 Astra", "claude-sonnet-5-5":"Claude Sonnet 5.5", "deepseek-flash":"DeepSeek Flash",
- "gpt-6.2-sol":"GPT-6.2 Sol", "claude-haiku-5-5":"Claude Haiku 5.5"
+ "qwen3.7-plus":"Qwen3.7 Plus", "minimax-m4-highspeed":"MiniMax M4 Highspeed",
+ "gpt-6.2-sol":"GPT-6.2 Sol", "claude-haiku-5-5":"Claude Haiku 5.5",
+ "qwen3.8-flash":"Qwen3.8 Flash", "minimax-m3.1-flash":"MiniMax M3.1 Flash"
 };
+// Display metadata only. The selected public ID is always sent unchanged.
+const modelFamilies = new Map([
+ ["gpt","OpenAI"], ["claude","Anthropic"], ["deepseek","DeepSeek"],
+ ["qwen","通义千问"], ["minimax","MiniMax"], ["grok","xAI"]
+]);
+const providerOrder = [...modelFamilies.values(),"chy"];
 const navigation = {chat:["对话","MessageSquare"],models:["模型广场","Boxes"],play:["API 调试台","SquareTerminal"],keys:["API 密钥","KeyRound"],billing:["用量与账单","ReceiptText"],verify:["运营验证","ChartNoAxesCombined"],docs:["接入文档","BookOpen"]};
 const state = {mode:"offline",models:[],base:"http://127.0.0.1:8080",choice:"gpt-6.3-astra",stars:new Set(),filter:"全部模型",view:"grid",query:"",history:[],balance:null,report:null,keys:[],prompt:sampleQuestions[0],max:256,stream:true,protocol:"chat"};
 try { state.stars = new Set(JSON.parse(localStorage.getItem("chy-stars")||"[]")); } catch {}
@@ -16,8 +25,14 @@ function esc(v) {return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 function icon(name,size=18) {return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyphs[name]||""}</svg>`;}
 function money(n) {return n==null?"—":"¥"+(n/1e6).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:6});}
 function cost(m,dir) {return '¥'+(m[dir+"_per_million_micro"]/1e6).toLocaleString("zh-CN",{maximumFractionDigits:6});}
-function vendor(id){return /^(chy-)?gpt/.test(id)?"OpenAI":/^(chy-)?claude/.test(id)?"Anthropic":/^(chy-)?deepseek/.test(id)?"DeepSeek":"chy";}
+function vendor(id){
+ const family=String(id).toLowerCase().replace(/^chy-/,"").match(/^[a-z]+/)?.[0];
+ return modelFamilies.get(family)||"chy";
+}
 function nameOf(id){return Object.hasOwn(names,id)?names[id]:id;}
+function matchesModel(id,query){
+ return [id,nameOf(id),vendor(id)].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+}
 function logo(id){const v=vendor(id);return `<div class="logo ${v}">${marks[v]||icon("Box")}</div>`;}
 function brand(m){return `<div class="provider">${logo(m.id)}<div><h2>${esc(nameOf(m.id))}</h2><small>${vendor(m.id)}</small></div></div>`;}
 function showTitle(title,note,actions=""){return `<div class="page-head"><div><h1>${title}</h1><p>${note}</p></div>${actions}</div>`;}
@@ -106,7 +121,7 @@ function catalog(){
 function filterModels(){
  const chosen=state.filter;
  const matches=(m,f)=>f==="全部模型" || (f==="收藏"?state.stars.has(m.id):vendor(m.id)===f);
- const shown=state.models.filter(m=>matches(m,chosen)&&[m.id,nameOf(m.id),vendor(m.id)].join(" ").toLowerCase().includes(state.query.trim().toLowerCase()));
+ const shown=state.models.filter(m=>matches(m,chosen)&&matchesModel(m.id,state.query));
  $("#filters").innerHTML=["全部模型",...new Set(state.models.map(m=>vendor(m.id))),"收藏"].map(f=>`<button class="${chosen===f?"chosen":""}" data-filter="${f}">${f==="收藏"?icon("Star",15):""}${f}${f==="全部模型"?`<span>${state.models.length}</span>`:""}</button>`).join("");
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("chosen",b.dataset.view===state.view));
  const list=state.view==="list", html=shown.map(m=>modelCard(m,list)).join("");

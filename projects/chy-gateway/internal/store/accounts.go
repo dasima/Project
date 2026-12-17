@@ -9,16 +9,19 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
 	"chy/gateway/internal/provider"
+	"chy/gateway/internal/router"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type catalog struct {
+	Routing     router.Config      `json:"routing,omitempty"`
 	Accounts    []channelConfig    `json:"accounts"`
 	Models      []modelConfig      `json:"models"`
 	GroupLimits []groupLimitConfig `json:"group_limits,omitempty"`
@@ -26,18 +29,20 @@ type catalog struct {
 	active      map[string]bool
 }
 type channelConfig struct {
-	Name     string        `json:"name"`
-	Provider string        `json:"provider"`
-	Secret   string        `json:"secret_ref"`
-	Enabled  bool          `json:"enabled"`
-	Contract string        `json:"contract_ref"`
-	Regions  []string      `json:"allowed_regions"`
-	Resale   bool          `json:"resale_allowed"`
-	Until    *time.Time    `json:"valid_until"`
-	Routes   []routeConfig `json:"routes"`
-	groups   map[string]provider.Group
+	Name          string        `json:"name"`
+	Provider      string        `json:"provider"`
+	Secret        string        `json:"secret_ref"`
+	QwenWorkspace string        `json:"qwen_workspace,omitempty"`
+	Enabled       bool          `json:"enabled"`
+	Contract      string        `json:"contract_ref"`
+	Regions       []string      `json:"allowed_regions"`
+	Resale        bool          `json:"resale_allowed"`
+	Until         *time.Time    `json:"valid_until"`
+	Routes        []routeConfig `json:"routes"`
+	groups        map[string]provider.Group
 }
 type routeConfig struct {
+	Weight   *int   `json:"weight,omitempty"`
 	Model    string `json:"model_id"`
 	Upstream string `json:"upstream_model"`
 	Priority int32  `json:"priority"`
@@ -131,6 +136,9 @@ func uniqueFields(dec *json.Decoder, depth int) bool {
 func validRate(rate *int64) bool { return rate != nil && *rate >= 0 && *rate <= 9007199254740991 }
 
 func (c *catalog) validate(dev bool) error {
+	if err := c.Routing.Validate(); err != nil {
+		return fmt.Errorf("accounts: routing: %w", err)
+	}
 	if len(c.Models) == 0 || len(c.Accounts) == 0 || c.Grants == nil {
 		return errors.New("accounts: models, accounts and grants arrays required")
 	}
@@ -167,13 +175,22 @@ func (c *catalog) validate(dev bool) error {
 			return fmt.Errorf("accounts[%d]: duplicate name or invalid metadata", i)
 		}
 		channels[a.Name] = true
+		if a.QwenWorkspace != "" && (a.Provider != "qwen" || !provider.ValidateQwenWorkspace(a.QwenWorkspace)) {
+			return fmt.Errorf("accounts[%d]: invalid qwen_workspace or non-Qwen provider", i)
+		}
 		if dev {
 			if a.Provider != "mock" || a.Secret != "mock" {
 				return errors.New("accounts: development accepts only local mock accounts")
 			}
 		} else {
-			if (a.Provider != "deepseek" && a.Provider != "openai" && a.Provider != "anthropic") || !configSecret.MatchString(a.Secret) {
+			if !slices.Contains(provider.ProductionProviders(), a.Provider) || !configSecret.MatchString(a.Secret) {
 				return fmt.Errorf("accounts[%d]: unsupported provider or invalid secret reference", i)
+			}
+			// Keep the same credential scope as the provider catalog checker.
+			for _, owner := range provider.ProductionProviders() {
+				if owner != a.Provider && strings.HasPrefix(a.Secret, "CHY_PROVIDER_"+strings.ToUpper(owner)+"_") {
+					return fmt.Errorf("accounts[%d]: secret reference belongs to another provider", i)
+				}
 			}
 			if credentials[a.Secret] != "" && credentials[a.Secret] != a.Provider {
 				return errors.New("accounts: credential cannot be shared across providers")
@@ -196,6 +213,13 @@ func (c *catalog) validate(dev bool) error {
 			if !ok || seen[r.Model] || r.Priority < 0 {
 				return fmt.Errorf("accounts[%d]: duplicate or invalid route", i)
 			}
+			weight := 1
+			if r.Weight != nil {
+				weight = *r.Weight
+				if weight < 1 || weight > 1000000 {
+					return fmt.Errorf("accounts[%d]: weight must be between 1 and 1000000", i)
+				}
+			}
 			seen[r.Model] = true
 			// A disabled channel can retain a configured pool for reactivation.
 			group := r.Upstream
@@ -217,7 +241,7 @@ func (c *catalog) validate(dev bool) error {
 			upstreamGroups[pair] = group
 			rule := limits[key]
 			groups[r.Model] = provider.Group{
-				Name: group, Upstream: r.Upstream, RPM: int(rule.RPM), Concurrent: int(rule.Concurrent),
+				Name: group, Upstream: r.Upstream, Weight: weight, RPM: int(rule.RPM), Concurrent: int(rule.Concurrent),
 			}
 			if mappings[r.Model] != "" && mappings[r.Model] != pair {
 				return errors.New("accounts: public alias cannot mix upstream models")
@@ -242,25 +266,31 @@ func (c *catalog) validate(dev bool) error {
 // Load returns enabled accounts keyed by channel name. Only inference
 // processes resolve the API credential. The model comes from the selected route.
 func Load(path string, dev, withSecrets bool) (map[string]provider.Account, error) {
+	accounts, _, err := LoadRuntime(path, dev, withSecrets)
+	return accounts, err
+}
+
+// LoadRuntime reads accounts and the routing policy from one validated snapshot.
+func LoadRuntime(path string, dev, withSecrets bool) (map[string]provider.Account, router.Config, error) {
 	c, err := readCatalog(path, dev)
 	if err != nil {
-		return nil, err
+		return nil, router.Config{}, err
 	}
 	out := map[string]provider.Account{}
 	for _, a := range c.Accounts {
 		if !a.Enabled {
 			continue
 		}
-		p := provider.Account{Provider: a.Provider, Groups: a.groups}
+		p := provider.Account{Provider: a.Provider, Groups: a.groups, QwenWorkspace: a.QwenWorkspace}
 		if withSecrets && !dev {
 			p.Key = os.Getenv(a.Secret)
 			if strings.TrimSpace(p.Key) == "" || strings.TrimSpace(p.Key) != p.Key || strings.ContainsAny(p.Key, "\r\n\x00") {
-				return nil, fmt.Errorf("accounts: missing or invalid %s", a.Secret)
+				return nil, router.Config{}, fmt.Errorf("accounts: missing or invalid %s", a.Secret)
 			}
 		}
 		out[a.Name] = p
 	}
-	return out, nil
+	return out, c.Routing, nil
 }
 
 // Sync applies a whole environment's snapshot. An invalid grant or an
@@ -271,7 +301,7 @@ func Sync(ctx context.Context, db *pgxpool.Pool, path string, dev bool) error {
 		return err
 	}
 	return catalogTx(ctx, db, func(tx pgx.Tx) error {
-		providers := []string{"deepseek", "openai", "anthropic"}
+		providers := provider.ProductionProviders()
 		if dev {
 			providers = []string{"mock"}
 		}

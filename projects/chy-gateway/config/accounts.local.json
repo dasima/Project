@@ -1,4 +1,9 @@
 {
+  "routing": {
+    "strategy": "priority",
+    "failure_threshold": 3,
+    "cooldown_seconds": 30
+  },
   "accounts": [
     {
       "name": "local-mock",
@@ -16,6 +21,7 @@
           "model_id": "chy-mock",
           "upstream_model": "mock",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 0,
           "buy_output_per_million_micro": 0
         },
@@ -23,6 +29,7 @@
           "model_id": "gpt-6.3-astra",
           "upstream_model": "demo.gpt-6.3-astra",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 18000000,
           "buy_output_per_million_micro": 72000000
         },
@@ -30,6 +37,7 @@
           "model_id": "gpt-6.2-astra",
           "upstream_model": "demo.gpt-6.2-astra",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 10000000,
           "buy_output_per_million_micro": 40000000
         },
@@ -37,6 +45,7 @@
           "model_id": "gpt-6.2-sol",
           "upstream_model": "demo.gpt-6.2-sol",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 6000000,
           "buy_output_per_million_micro": 24000000
         },
@@ -44,6 +53,7 @@
           "model_id": "claude-opus-5-5",
           "upstream_model": "demo.claude-opus-5-5",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 25000000,
           "buy_output_per_million_micro": 100000000
         },
@@ -51,6 +61,7 @@
           "model_id": "claude-sonnet-5-5",
           "upstream_model": "demo.claude-sonnet-5-5",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 12000000,
           "buy_output_per_million_micro": 48000000
         },
@@ -58,6 +69,7 @@
           "model_id": "claude-haiku-5-5",
           "upstream_model": "demo.claude-haiku-5-5",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 4000000,
           "buy_output_per_million_micro": 16000000
         },
@@ -65,6 +77,7 @@
           "model_id": "deepseek-flash",
           "upstream_model": "demo.deepseek-flash",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 1000000,
           "buy_output_per_million_micro": 2000000
         },
@@ -72,8 +85,65 @@
           "model_id": "deepseek-v4-pro",
           "upstream_model": "demo.deepseek-v4-pro",
           "priority": 100,
+          "weight": 1,
           "buy_input_per_million_micro": 2000000,
           "buy_output_per_million_micro": 6000000
+        },
+        {
+          "model_id": "qwen4-max",
+          "upstream_model": "demo.qwen4-max",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 8000000,
+          "buy_output_per_million_micro": 32000000
+        },
+        {
+          "model_id": "qwen3.7-plus",
+          "upstream_model": "demo.qwen3.7-plus",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 3000000,
+          "buy_output_per_million_micro": 9000000
+        },
+        {
+          "model_id": "qwen3.8-flash",
+          "upstream_model": "demo.qwen3.8-flash",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 500000,
+          "buy_output_per_million_micro": 1600000
+        },
+        {
+          "model_id": "minimax-m4",
+          "upstream_model": "demo.minimax-m4",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 4000000,
+          "buy_output_per_million_micro": 16000000
+        },
+        {
+          "model_id": "minimax-m4-highspeed",
+          "upstream_model": "demo.minimax-m4-highspeed",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 5500000,
+          "buy_output_per_million_micro": 21000000
+        },
+        {
+          "model_id": "minimax-m3.1-flash",
+          "upstream_model": "demo.minimax-m3.1-flash",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 1500000,
+          "buy_output_per_million_micro": 5500000
+        },
+        {
+          "model_id": "grok-4.6",
+          "upstream_model": "demo.grok-4.6",
+          "priority": 100,
+          "weight": 1,
+          "buy_input_per_million_micro": 7000000,
+          "buy_output_per_million_micro": 28000000
         }
       ]
     }
@@ -150,6 +220,62 @@
       "max_output_tokens": 4096,
       "input_per_million_micro": 3000000,
       "output_per_million_micro": 9000000
+    },
+    {
+      "model_id": "qwen4-max",
+      "model_group": "qwen",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 12000000,
+      "output_per_million_micro": 48000000
+    },
+    {
+      "model_id": "qwen3.7-plus",
+      "model_group": "qwen",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 4000000,
+      "output_per_million_micro": 12000000
+    },
+    {
+      "model_id": "qwen3.8-flash",
+      "model_group": "qwen",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 800000,
+      "output_per_million_micro": 2400000
+    },
+    {
+      "model_id": "minimax-m4",
+      "model_group": "minimax",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 6000000,
+      "output_per_million_micro": 24000000
+    },
+    {
+      "model_id": "minimax-m4-highspeed",
+      "model_group": "minimax",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 8000000,
+      "output_per_million_micro": 32000000
+    },
+    {
+      "model_id": "minimax-m3.1-flash",
+      "model_group": "minimax",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 2000000,
+      "output_per_million_micro": 8000000
+    },
+    {
+      "model_id": "grok-4.6",
+      "model_group": "grok",
+      "context_limit": 32768,
+      "max_output_tokens": 4096,
+      "input_per_million_micro": 10000000,
+      "output_per_million_micro": 40000000
     }
   ],
   "group_limits": [
@@ -174,6 +300,24 @@
     {
       "provider": "mock",
       "model_group": "deepseek",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    },
+    {
+      "provider": "mock",
+      "model_group": "qwen",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    },
+    {
+      "provider": "mock",
+      "model_group": "minimax",
+      "rpm_limit": 600,
+      "concurrent_limit": 30
+    },
+    {
+      "provider": "mock",
+      "model_group": "grok",
       "rpm_limit": 600,
       "concurrent_limit": 30
     }

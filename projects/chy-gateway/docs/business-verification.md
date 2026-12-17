@@ -1,13 +1,13 @@
-# 模式一的稳定性、采购成本、计费与收益验证
+# 多模型网关的稳定性、采购成本、计费与收益验证
 
 [验证程序](../ops/verify_business.py)通过 chy 的 HTTP 接口执行一批小额文本请求，并从同一测试项目的请求状态和钱包独立复算扣款。只使用 Python 3.9 以上标准库。请在模块目录运行，使用专用项目，测试期间暂停该项目的其他消费和充值。每次测试用不同的输出文件名，程序拒绝覆盖已有报告。
 
 ## 1. 本地运行
 
-按[本地运行说明](local.md)启动 Compose，并确认 API 和 worker 已就绪。以下命令对本地三个演示别名各发出 3 次调用。
+按[本地运行说明](local.md)启动 Compose，并确认 API 和 worker 已就绪。以下命令对每家供应商各选一个模型，分别发出 3 次模拟调用。
 
 ```bash
-python -B ops/verify_business.py --model gpt-6.3-astra --model claude-sonnet-5-5 --model deepseek-v4-pro --samples 3 --output local-probes.json
+python -B ops/verify_business.py --model gpt-6.3-astra --model claude-sonnet-5-5 --model deepseek-v4-pro --model qwen3.7-plus --model minimax-m4 --model grok-4.6 --samples 3 --output local-probes.json
 ```
 
 默认目标为 `http://127.0.0.1:8080`，可通过 `CHY_API_PORT` 调整端口。未传 `--model` 时只测 `chy-mock`。本地模式只允许回环地址、内置演示密钥、演示项目和 `mock` 渠道。JSON 顶层的 `mode` 为 `mock`，模型名和价格均用于验证流程。**本地成功率、延迟和利润只能反映模拟链路，无法证明真实供应商的可用性、成本或盈利。**
@@ -39,7 +39,7 @@ python -B ops/check_demo_ledger.py local-probes.json
 python -B ops/verify_business.py --live --base-url "$CHY_BASE_URL" --config "$CHY_CONFIG" --model chy-gpt --model chy-claude --model chy-deepseek --samples 3 --interval 2 --max-tokens 32 --budget-micro 1000000 --fee-bps 60 --overhead-micro 10 --output live-probes.json
 ```
 
-每个模型顺序发一次，随后轮换，最多 100 次生成请求。固定消息内容为 `Reply only OK.`，每次使用全新的幂等键。`--samples` 默认 3，`--max-tokens` 默认 32、最大 1024，`--interval` 为额外等待秒数。`--timeout` 是单次 HTTP 套接字超时，默认 60 秒。`--settle-timeout` 默认等待异步结算 15 秒。计数、查账和探针都受项目限流约束。大样本应适当增加间隔或使用配置有独立额度的测试项目。
+每个模型顺序发一次，随后轮换，最多 100 次生成请求。固定消息内容为 `Reply only OK.`，每次使用全新的幂等键。`--samples` 默认 3，`--max-tokens` 默认 32、最大 1024，`--interval` 为额外等待秒数。`--timeout` 是单次 HTTP 套接字超时，默认 60 秒。`--settle-timeout` 在本地默认等待异步结算 70 秒，在真实项目默认 15 秒。模型目录、余额或结算查询遇到 HTTP 429 时在截止时间内每隔 2 秒重查。生成请求不会被重发。计数、查账和探针都受项目限流约束。大样本应适当增加间隔或使用配置有独立额度的测试项目。
 
 预检先核对公开模型、币种、销售价格和有效路由。对每次请求，按固定提示的网关预留估算和最大输出量，计算销售预留与所有候选采购估算的最大值。总和须同时满足预算和钱包余额。示例 `1000000` 表示 1 元。**预检预算只约束本次程序的计划值。** 模板估算、缓存价、推理 Token、调价及上游特殊计费规则可能导致实际账单偏离，应另在供应商账户设置硬性支出上限。
 

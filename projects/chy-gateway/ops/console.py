@@ -159,7 +159,8 @@ class Console(BaseHTTPRequestHandler):
             n = payload["samples"]
             known = {m["model_id"] for m in json.loads((ROOT / "config/accounts.local.json").read_bytes())["models"]}
             if (type(n) is not int or not 1 <= n <= 5 or not isinstance(chosen, list)
-                    or not 1 <= len(chosen) <= 8 or not set(chosen) <= known or len(set(chosen)) != len(chosen)):
+                    or not 1 <= len(chosen) <= len(known) or n * len(chosen) > 100
+                    or not set(chosen) <= known or len(set(chosen)) != len(chosen)):
                 raise ValueError()
         except (KeyError, TypeError, ValueError):
             return self.answer(400, {"error": "请选择本地模型，设置每个模型的验证次数。"})

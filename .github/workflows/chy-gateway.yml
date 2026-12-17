@@ -101,7 +101,8 @@ jobs:
           trap 'docker compose -p chy-ci down --volumes' EXIT
           docker compose -p chy-ci up --no-build -d
           python3 ops/smoke.py
-          python3 -B ops/verify_business.py --model gpt-6.3-astra --model claude-sonnet-5-5 --model deepseek-v4-pro --samples 2 --output "$RUNNER_TEMP/chy-check.json" > /dev/null
+          python3 -B ops/verify_business.py --model gpt-6.3-astra --model claude-sonnet-5-5 --model deepseek-v4-pro \
+            --model qwen3.7-plus --model minimax-m4 --model grok-4.6 --samples 2 --output "$RUNNER_TEMP/chy-check.json" > /dev/null
           COMPOSE_PROJECT_NAME=chy-ci python3 -B ops/check_demo_ledger.py "$RUNNER_TEMP/chy-check.json"
           python3 -B ops/drill.py --project chy-ci
 

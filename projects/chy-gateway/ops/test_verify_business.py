@@ -8,7 +8,7 @@ import uuid
 import verify_business as v
 
 
-class Fixture:
+class Fixture(v.Gateway):
     def __init__(self, outcome="ok"):
         self.outcome = outcome
         self.balance = 100_000
@@ -49,6 +49,8 @@ class Fixture:
                                   "choices": [{"message": {"content": "not-for-report"}}]}
         assert path == "/v1/requests/" + self.id
         self.status_reads += 1
+        if self.outcome == "read_quota" and self.status_reads == 1:
+            return 429, None, {}
         state = self.outcome if self.outcome in ("review", "released") else "settled"
         if self.outcome == "pending" and self.status_reads == 1:
             state = "pending"
@@ -106,6 +108,19 @@ class VerifyBusiness(unittest.TestCase):
         self.assertEqual(report["wallet"]["delta_micro"], 0)
         self.assertIsNone(report["summary"]["gross_margin"])
 
+    def test_read_quota_retries_only_the_order_lookup(self):
+        gateway = Fixture("read_quota")
+        report = v.verify(gateway, self.opts, self.catalog)
+        self.assertTrue(report["ok"])
+        self.assertEqual(len(gateway.keys), 3)
+        self.assertEqual(gateway.status_reads, 4)
+        self.assertEqual(report["wallet"]["delta_micro"], 120)
+        limited = Fixture("read_quota")
+        limited.id = str(uuid.uuid4())
+        with patch.object(v.time, "monotonic", side_effect=[0, 3]):
+            with self.assertRaisesRegex(v.Invalid, "read_quota_timeout"):
+                limited.read_with_backoff("/v1/requests/" + limited.id, 2)
+
     def test_price_and_budget_preflight(self):
         for change in ("sale", "buy", "budget", "provider"):
             opts, config, api = copy.copy(self.opts), copy.deepcopy(self.catalog), Fixture()
@@ -130,6 +145,23 @@ class VerifyBusiness(unittest.TestCase):
                 report = v.verify(Fixture(outcome), self.opts, self.catalog)
                 self.assertFalse(report["ok"])
                 self.assertFalse(report["summary"]["billing_ok"])
+
+    def test_provider_plan_matches_model_case_and_runtime_mode(self):
+        self.opts.live = True
+        account = self.catalog["accounts"][0]
+        route = next(r for r in account["routes"] if r["model_id"] == "chy-mock")
+        for provider, upstream in (("deepseek", "deepseek-flash"), ("qwen", "qwen4-max"),
+                                   ("minimax", "MiniMax-M4"), ("xai", "grok-4.6")):
+            with self.subTest(provider=provider):
+                account["provider"] = provider
+                route["upstream_model"] = upstream
+                plans, _ = v.plan(self.opts, self.catalog, Fixture().read("/v1/models"))
+                self.assertEqual(plans["chy-mock"]["provider"], provider)
+                self.assertEqual(plans["chy-mock"]["upstream_model"], upstream)
+        for provider in ("mock", "other"):
+            account["provider"] = provider
+            with self.assertRaisesRegex(v.Invalid, "unexpected_provider_or_model"):
+                v.plan(self.opts, self.catalog, Fixture().read("/v1/models"))
 
     def test_invoice_replaces_estimate_and_detects_loss(self):
         report = v.verify(Fixture(), self.opts, self.catalog)

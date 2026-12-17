@@ -13,7 +13,8 @@ flowchart LR
   Dev[开发者调试台] -->|单次请求| Web
   Web -->|项目密钥与幂等键| A[chy-api]
   SDK[直接接入的应用或 SDK] -->|项目密钥与幂等键| A
-  A -->|模型授权和分组限流| Route{账号路由}
+  A -->|授权、价格与本机账号| Policy[可用性与账号路由策略]
+  Policy -->|限流和生成请求预留| Route{协议分发}
   Route -->|本地演示| Mock[模拟上游]
   Route -->|真实授权项目| Adapter[供应商协议适配]
   A <-->|共用一个项目钱包| DB[(PostgreSQL)]
@@ -38,9 +39,13 @@ flowchart TB
   F[财务确认系统] -->|mTLS 和服务令牌| B[chy-finance · 8080]
   A --> R[(Redis · 按供应商和模型组控制 RPM 和并发)]
   A -->|项目授权、价格版本、预留、用量| D[(PostgreSQL 主库)]
-  A --> P{协议适配}
+  A --> Router[实例内路由和熔断]
+  Router -->|选中一个获准账号| P{协议适配}
   P -->|Chat Completions| DS[DeepSeek API]
   P -->|Chat Completions| GPT[OpenAI API]
+  P -->|Chat Completions| QW[阿里云百炼 · 通义千问]
+  P -->|Chat Completions| MM[MiniMax 中国站]
+  P -->|Chat Completions| XA[xAI · Grok]
   P -->|Messages 或 count_tokens| CL[Anthropic API]
   M -->|项目、密钥、账单| D
   B -->|凭证去重和入账| D
@@ -62,7 +67,8 @@ flowchart TB
 | 推理接入 | [inference](../internal/inference/server.go) | 根据项目密钥 HMAC 摘要定位租户，校验项目和密钥状态，限制请求体为 1 MiB |
 | 分组限流 | [limit.go](../internal/inference/limit.go) | 使用 Redis Lua 检查项目在所选供应商及模型组内的额度和可选的跨项目上限，查询单独计数 |
 | 参数与协议 | [request](../internal/request/request.go) | 校验 JSON 重复字段、角色、工具、最大输出及模型上下文，补齐默认值并生成规范化请求 |
-| 授权与路由 | [catalog.go](../internal/inference/catalog.go) | 只选择当前地区、项目、模型和合同都允许的渠道，优先级数值小者优先，同级按路由 ID 排序。未加载账号不会收到流量 |
+| 授权目录 | [catalog.go](../internal/inference/catalog.go) | 查询符合地区、项目、价格和合同要求的候选，校验本机模型映射，列目录时按公开 ID 去重 |
+| 账号路由 | [router.go](../internal/router/router.go) · [routing.go](../internal/inference/routing.go) | 从可用的最高优先层中按稳定顺序、权重、预计成本或耗时选择，按渠道和真实模型记录结果。详见[路由配置](accounts.md#多账号路由与熔断) |
 | 上游适配 | [provider](../internal/provider/provider.go) | 固定供应商 HTTPS 地址，转换请求，解析 JSON 或 SSE，归一化用量。单次请求最长 180 秒，禁止重定向和自动重放 |
 | 预留与记账 | [billing.go](../internal/inference/billing.go) | 以项目和幂等键抢占，锁定销售价，记录尝试、采购成本、用量和结算事件。禁止 API 角色直接调整总余额 |
 | 租户与财务 | [control](../internal/control/server.go) | 管理面验证身份及角色，签发和吊销项目密钥，查询用量流水。财务面按外部凭证确认入账，单独监听和授权 |
@@ -86,7 +92,11 @@ sequenceDiagram
   C->>A: 项目密钥、模型别名、消息和幂等键
   A->>D: 校验密钥、租户及项目
   A->>D: 查项目模型、当前销售价与地区授权渠道
-  A->>A: 核对模型映射，确定供应商与模型组
+  A->>A: 核对模型映射，排除熔断渠道，按策略选一个账号
+  break 所有渠道不可用
+    A->>D: 生成请求只读核对项目幂等键
+    A-->>C: 新请求 503，重复请求 409 并返回原编号
+  end
   A->>R: Lua 同时检查项目分组与可选的全组 RPM、并发
   break 超限或 Redis 故障
     A-->>C: 返回 429 或 503，不预留、不出站
@@ -108,6 +118,7 @@ sequenceDiagram
         A-->>C: 逐帧刷新，暂缓成功终帧
       end
       U-->>A: 最终结果和用量
+      A->>A: 记录渠道结果与耗时，本次请求不再转发
       A->>D: 事务二，写成本、用量、pending 和 outbox
       D-->>A: 提交完成
       A-->>C: JSON 正文或流式成功终帧
@@ -122,6 +133,8 @@ sequenceDiagram
     A-->>C: 返回状态、用量、预留与实扣
   end
 ```
+
+**账号与协议。** [路由器](../internal/router/router.go)只接触渠道名称、模型、价格和策略等元数据，返回候选下标。[推理服务](../internal/inference/routing.go)据此取回同一条路由的账号与采购价。[适配器注册表](../internal/provider/registry.go)按供应商选择协议实现，五个兼容供应商共用 [Chat Completions 处理](../internal/provider/compatible.go)，[Anthropic](../internal/provider/anthropic.go)处理 Messages 和计数。渠道健康只影响之后的请求，已发出的调用不会改用第二个账号重发。
 
 **并发和频率。** Redis 使用服务端时钟、60 秒滚动窗口和 240 秒并发租约。每个项目按供应商和模型组分别限流，生成与计数各自计数。可选的全组限额合并所有项目的生成和计数请求。查询使用独立的项目额度。详见[分组限流手册](rate-limiting.md)。
 

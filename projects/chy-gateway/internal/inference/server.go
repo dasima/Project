@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"chy/gateway/internal/provider"
+	"chy/gateway/internal/router"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -25,12 +26,18 @@ type Config struct {
 	Redis    *redis.Client
 	HMACKey  []byte
 	Accounts map[string]provider.Account
+	Router   *router.Router
 	Dev      bool
 	Client   *http.Client
 }
 type Server struct{ Config }
 
-func New(c Config) *Server { return &Server{c} }
+func New(c Config) *Server {
+	if c.Router == nil {
+		c.Router, _ = router.New(router.Config{})
+	}
+	return &Server{c}
+}
 
 type object = map[string]any
 type identity struct {

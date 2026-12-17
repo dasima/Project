@@ -3,8 +3,37 @@ package provider
 import (
 	"encoding/json"
 	"io"
+	"net/http"
 	"strings"
 )
+
+type anthropicAdapter struct{}
+
+func (anthropicAdapter) prepare(a Account, r Request, body document) (destination, error) {
+	if a.QwenWorkspace != "" {
+		return destination{}, ErrUnavailable
+	}
+	endpoint := "https://api.anthropic.com/v1/messages"
+	switch r.Protocol {
+	case "count":
+		endpoint += "/count_tokens"
+		delete(body, "stream")
+	case "chat":
+		if err := toAnthropic(body); err != nil {
+			return destination{}, err
+		}
+	}
+	headers := make(http.Header)
+	headers.Set("x-api-key", a.Key)
+	headers.Set("anthropic-version", "2023-06-01")
+	if r.Protocol != "chat" && r.Beta != "" {
+		if len(r.Beta) > 1024 || strings.Trim(r.Beta, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-,. _") != "" {
+			return destination{}, ErrInvalidRequest
+		}
+		headers.Set("anthropic-beta", r.Beta)
+	}
+	return destination{url: endpoint, referenceHeader: "Request-Id", headers: headers}, nil
+}
 
 func toAnthropic(body document) error {
 	var messages []struct {
@@ -99,7 +128,7 @@ func publicMessage(b []byte, r Request) (document, error) {
 	return obj, nil
 }
 
-func anthropicJSON(b []byte, r Request, emit func([]byte) error) (Usage, error) {
+func (anthropicAdapter) decodeJSON(b []byte, r Request, emit func([]byte) error) (Usage, error) {
 	if r.Protocol == "count" {
 		var n struct {
 			Input *int64 `json:"input_tokens"`
@@ -154,7 +183,7 @@ type envelope struct {
 	Index *int        `json:"index"`
 }
 
-func anthropicStream(rd io.Reader, r Request, emit func([]byte) error) (Usage, error) {
+func (anthropicAdapter) decodeStream(rd io.Reader, r Request, emit func([]byte) error) (Usage, error) {
 	var result Usage
 	var initial claudeUsage
 	var active bool

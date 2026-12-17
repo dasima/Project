@@ -7,7 +7,6 @@ const chatWorkspace = (() => {
   const threads = new Map();
   const drafts = new Map();
   const running = new Map();
-  const providerOrder = ["OpenAI","Anthropic","DeepSeek","chy"];
   const byProvider = (a,b) => providerOrder.indexOf(vendor(a))-providerOrder.indexOf(vendor(b));
   const starters = [
     ["MapPinned", "规划周末旅行", "帮我规划一个周末旅行"],
@@ -87,9 +86,11 @@ const chatWorkspace = (() => {
       }
       if (activeMenu && ["ArrowDown","ArrowUp"].includes(e.key)) {
         e.preventDefault();
-        const buttons = [...activeMenu.querySelectorAll("button:not(:disabled)")];
+        const buttons = [...activeMenu.querySelectorAll("button:not(:disabled):not([hidden])")];
+        if (!buttons.length) return;
         const i = buttons.indexOf(document.activeElement);
-        buttons[(i + (e.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length]?.focus();
+        const next = e.key==="ArrowDown" ? i+1 : i<=0 ? buttons.length-1 : i-1;
+        buttons[next % buttons.length].focus();
       }
       if (e.ctrlKey || e.metaKey) {
         if (e.key.toLowerCase() === "k") { e.preventDefault(); search(); }
@@ -222,8 +223,8 @@ const chatWorkspace = (() => {
         <a class="side-link" href="#models">${icon("Boxes",17)}模型广场</a>
       </div>
       <div class="quick-models">
-        <div class="sidebar-label">切换模型<button data-chat="models" title="查看全部模型" aria-label="查看全部模型">${icon("ChevronRight",15)}</button></div>
-        ${picks.map(id=>`<button data-chat="select" data-model="${esc(id)}" class="side-link ${current.model===id?"active-model":""}">${glyph(id,17)}<span>${esc(nameOf(id))}</span>${current.model===id?icon("Check",15):""}</button>`).join("")}
+        <div class="sidebar-label">切换模型<button data-chat="models" title="查看全部模型" aria-label="查看全部模型">全部 ${state.models.length} ${icon("ChevronRight",14)}</button></div>
+        <div class="quick-options">${picks.map(id=>`<button data-chat="select" data-model="${esc(id)}" title="${vendor(id)} · ${esc(nameOf(id))}" class="side-link ${current.model===id?"active-model":""}">${glyph(id,17)}<span>${esc(nameOf(id))}</span>${current.model===id?icon("Check",15):""}</button>`).join("")}</div>
       </div>
       <div class="sidebar-label">最近对话</div>
       <div class="recent-list">${ordered().map(t=>`<div class="thread-item ${t===current?"is-current":""}">
@@ -236,6 +237,8 @@ const chatWorkspace = (() => {
           <span class="chat-avatar">C</span><span class="profile-label"><b>${state.mode==="live"?"当前项目":state.mode==="mock"?"本地项目":"离线预览"}</b><small>余额 <span id="chatBalance">${money(state.balance?.available_micro)}</span></small></span>${icon("ChevronsUpDown",16)}
         </button>
       </div>`;
+    const active = $(".quick-options .active-model");
+    if (active) active.parentElement.scrollTop=Math.max(0,active.offsetTop+active.offsetHeight-active.parentElement.clientHeight);
   }
 
   function updateControls() {
@@ -440,7 +443,8 @@ const chatWorkspace = (() => {
     menu.style.top=Math.max(8,up?r.top-menu.offsetHeight-6:r.bottom+6)+"px";
     const selected=menu.querySelector('[aria-checked="true"]') || menu.querySelector("button");
     selected?.focus({preventScroll:true});
-    if (selected) menu.scrollTop=Math.max(0,selected.offsetTop+selected.offsetHeight-menu.clientHeight+6);
+    if (selected) selected.scrollIntoView({block:"nearest"});
+    return menu;
   }
 
   function models(anchor) {
@@ -448,7 +452,21 @@ const chatWorkspace = (() => {
     const list=grouped.map(m=>`<button role="menuitemradio" aria-checked="${m.id===current.model}" data-chat="select" data-model="${esc(m.id)}">
       ${glyph(m.id,20)}<span><b>${esc(nameOf(m.id))}</b><small>输入 ${cost(m,"input")}　输出 ${cost(m,"output")}</small></span>
       ${current.model===m.id?icon("Check",17):""}</button>`).join("");
-    popup(anchor,`<div class="menu-label">选择模型 <small>${state.mode==="live"?"":"示例"}价格 / 百万 Token</small></div>${list || '<p>暂无授权模型</p>'}`,"model-menu");
+    const menu=popup(anchor,`<div class="menu-label">选择模型 <small>${state.mode==="live"?"":"示例"}价格 / 百万 Token</small></div>
+      <label class="model-search">${icon("Search",15)}<input type="search" aria-label="搜索模型或供应商" placeholder="搜索模型或供应商" autocomplete="off"></label>
+      <div class="model-options">${list || '<p>暂无授权模型</p>'}<p class="no-matches" hidden>没有匹配的模型</p></div>`,"model-menu");
+    if (!menu || !list) return;
+    const search=menu.querySelector("input"), options=menu.querySelector(".model-options");
+    const buttons=[...options.querySelectorAll("button")];
+    search.oninput=()=>{
+      for (const b of buttons) b.hidden=!matchesModel(b.dataset.model,search.value);
+      options.querySelector(".no-matches").hidden=buttons.some(b=>!b.hidden);
+      options.scrollTop=0;
+    };
+    search.onkeydown=e=>{
+      if (e.key==="Enter" && !e.isComposing) options.querySelector("button:not([hidden])")?.click();
+    };
+    if (innerWidth>720) search.focus({preventScroll:true});
   }
 
   function more(anchor,t) {

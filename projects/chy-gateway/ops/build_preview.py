@@ -1,6 +1,7 @@
 """Build the portable, disconnected UI preview from public demo fixtures only."""
 import argparse
 import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,9 +29,42 @@ def build():
     return html
 
 
+def serve_preview(html, port):
+    """Offer only the generated HTML file, never a directory or a proxy."""
+    data = html.encode("utf-8")
+
+    class Preview(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path != "/" or self.headers.get("Host") not in {
+                f"127.0.0.1:{port}", f"localhost:{port}"
+            }:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; "
+                             "style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'")
+            self.end_headers()
+            self.wfile.write(data)
+
+    with ThreadingHTTPServer(("127.0.0.1", port), Preview) as server:
+        print(f"Offline preview at http://127.0.0.1:{port}/", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, nargs="?", default=ROOT / "preview.html")
+    parser.add_argument("--serve", type=int, metavar="PORT", help="Serve the same preview on loopback")
     args = parser.parse_args()
-    args.destination.write_text(build(), encoding="utf-8")
+    if args.serve is not None and not 1 <= args.serve <= 65535:
+        parser.error("invalid port")
+    html = build()
+    args.destination.write_text(html, encoding="utf-8")
     print("Offline preview ready.")
+    if args.serve:
+        serve_preview(html, args.serve)

@@ -1,5 +1,5 @@
 // Package provider exposes a single, bounded call to an authorized model API.
-// The gateway owns authorization, retries, settlement and final stream markers.
+// The gateway owns authorization, routing, settlement and final stream markers.
 package provider
 
 import (
@@ -14,17 +14,33 @@ import (
 	"time"
 )
 
+// An adapter only prepares a request and decodes its response. The shared
+// transport owns the single HTTP call and all response limits.
+type adapter interface {
+	prepare(Account, Request, document) (destination, error)
+	decodeJSON([]byte, Request, func([]byte) error) (Usage, error)
+	decodeStream(io.Reader, Request, func([]byte) error) (Usage, error)
+}
+
+type destination struct {
+	url, referenceHeader string
+	headers              http.Header
+}
+
 // Group binds a public alias to the expected upstream model and its quota pool.
 // Zero limits leave only the per-project limits in effect.
 type Group struct {
 	Name, Upstream  string
 	RPM, Concurrent int
+	Weight          int // Relative routing weight among accounts for this public model.
 }
 
 type Account struct {
 	Provider, Model, Key string
+	QwenWorkspace        string           // Beijing workspace label, empty for the shared DashScope domain.
 	Groups               map[string]Group // Read-only, keyed by public model ID.
 }
+
 type Request struct {
 	Protocol               string // chat, messages, count
 	Body                   []byte
@@ -73,73 +89,37 @@ func Call(ctx context.Context, client *http.Client, a Account, r Request, emit f
 		return Usage{}, ErrInvalidRequest
 	}
 	if a.Provider == "mock" {
+		if a.QwenWorkspace != "" {
+			return Usage{}, ErrUnavailable
+		}
 		return mock(ctx, a.Model, body, r, emit)
 	}
-	if strings.TrimSpace(a.Key) == "" || strings.TrimSpace(a.Model) == "" {
+	upstream, ok := lookupAdapter(a.Provider)
+	if !ok || strings.TrimSpace(a.Key) == "" || strings.TrimSpace(a.Model) == "" {
 		return Usage{}, ErrUnavailable
-	}
-	if a.Provider != "anthropic" && r.Protocol != "chat" {
-		return Usage{}, ErrInvalidRequest
 	}
 	body["model"] = raw(a.Model)
 	if r.Protocol != "count" {
 		body["stream"] = raw(r.Stream)
 	}
-	endpoint := ""
-	switch a.Provider {
-	case "openai", "deepseek":
-		if a.Provider == "openai" {
-			endpoint = "https://api.openai.com/v1/chat/completions"
-			// Newer OpenAI models require max_completion_tokens, including reasoning.
-			if n, ok := body["max_tokens"]; ok {
-				body["max_completion_tokens"] = n
-				delete(body, "max_tokens")
-			}
-		} else {
-			endpoint = "https://api.deepseek.com/chat/completions"
-		}
-		if r.Stream {
-			body["stream_options"] = raw(map[string]bool{"include_usage": true})
-		}
-	case "anthropic":
-		endpoint = "https://api.anthropic.com/v1/messages"
-		if r.Protocol == "count" {
-			endpoint += "/count_tokens"
-			delete(body, "stream")
-		}
-		if r.Protocol == "chat" {
-			if err := toAnthropic(body); err != nil {
-				return Usage{}, err
-			}
-		}
-	default:
-		return Usage{}, ErrUnavailable
+	target, err := upstream.prepare(a, r, body)
+	if err != nil {
+		return Usage{}, err
 	}
 	b, err := json.Marshal(body)
 	if err != nil {
 		return Usage{}, ErrInvalidRequest
 	}
-	req, err := http.NewRequestWithContext(ctx, "POST", endpoint, bytes.NewReader(b))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target.url, bytes.NewReader(b))
 	if err != nil {
 		return Usage{}, ErrInvalidRequest
 	}
+	req.Header = target.headers
 	req.Header.Set("Content-Type", "application/json")
 	if r.Stream {
 		req.Header.Set("Accept", "text/event-stream")
 	} else {
 		req.Header.Set("Accept", "application/json")
-	}
-	if a.Provider == "anthropic" {
-		req.Header.Set("x-api-key", a.Key)
-		req.Header.Set("anthropic-version", "2023-06-01")
-		if r.Protocol != "chat" && r.Beta != "" {
-			if len(r.Beta) > 1024 || strings.Trim(r.Beta, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-,. _") != "" {
-				return Usage{}, ErrInvalidRequest
-			}
-			req.Header.Set("anthropic-beta", r.Beta)
-		}
-	} else {
-		req.Header.Set("Authorization", "Bearer "+a.Key)
 	}
 	hc := http.Client{Timeout: 180 * time.Second}
 	if client != nil {
@@ -161,11 +141,7 @@ func Call(ctx context.Context, client *http.Client, a Account, r Request, emit f
 	}
 	defer resp.Body.Close()
 	if r.OnReference != nil {
-		header := "X-Request-Id"
-		if a.Provider == "anthropic" {
-			header = "Request-Id"
-		}
-		ref := resp.Header.Get(header)
+		ref := resp.Header.Get(target.referenceHeader)
 		if len(ref) > 0 && len(ref) <= 128 && strings.Trim(ref, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.:-") == "" {
 			r.OnReference(ref)
 		}
@@ -174,12 +150,7 @@ func Call(ctx context.Context, client *http.Client, a Account, r Request, emit f
 		return Usage{}, &HTTPError{resp.StatusCode}
 	}
 	if r.Stream {
-		var u Usage
-		if a.Provider == "anthropic" {
-			u, err = anthropicStream(resp.Body, r, emit)
-		} else {
-			u, err = chatStream(resp.Body, r, emit)
-		}
+		u, err := upstream.decodeStream(resp.Body, r, emit)
 		if err != nil && ctx.Err() != nil {
 			return u, ctx.Err()
 		}
@@ -195,10 +166,7 @@ func Call(ctx context.Context, client *http.Client, a Account, r Request, emit f
 	if len(data) > maxResponse {
 		return Usage{}, ErrProtocol
 	}
-	if a.Provider == "anthropic" {
-		return anthropicJSON(data, r, emit)
-	}
-	return chatJSON(data, r, emit)
+	return upstream.decodeJSON(data, r, emit)
 }
 
 func readError(err error) error {
@@ -215,81 +183,10 @@ func emitJSON(emit func([]byte) error, v any) error {
 	}
 	return emit(b)
 }
-func chatObject(r Request, choices []any, u Usage) map[string]any {
-	kind := "chat.completion"
-	if r.Stream {
-		kind += ".chunk"
-	}
-	doc := map[string]any{"id": r.RequestID, "model": r.PublicModel, "object": kind, "choices": choices}
-	if u.Known {
-		doc["usage"] = map[string]int64{"prompt_tokens": u.Input, "completion_tokens": u.Output, "total_tokens": u.Input + u.Output}
-	}
-	return doc
-}
-func reply(r Request, content string, finish string, u Usage) map[string]any {
-	message := map[string]string{"role": "assistant", "content": content}
-	return chatObject(r, []any{map[string]any{"index": 0, "message": message, "finish_reason": finish}}, u)
-}
-func chunk(r Request, delta map[string]string, finish any) map[string]any {
-	return chatObject(r, []any{map[string]any{"index": 0, "delta": delta, "finish_reason": finish}}, Usage{})
-}
+
 func validUsage(in, out *int64) (Usage, error) {
 	if in == nil || out == nil || *in < 0 || *out < 0 || *in > maxTokens || *out > maxTokens-*in {
 		return Usage{}, ErrUsage
 	}
 	return Usage{*in, *out, true}, nil
-}
-func allowedFinish(s string) bool { return s == "stop" || s == "length" || s == "content_filter" }
-
-type chatResponse struct {
-	Error   json.RawMessage `json:"error"`
-	Choices []struct {
-		Index   int `json:"index"`
-		Message struct {
-			Role    string
-			Content *string
-		} `json:"message"`
-		Delta *struct {
-			Role    string
-			Content *string
-		} `json:"delta"`
-		Finish *string `json:"finish_reason"`
-	} `json:"choices"`
-	Usage *struct {
-		In    *int64 `json:"prompt_tokens"`
-		Out   *int64 `json:"completion_tokens"`
-		Total *int64 `json:"total_tokens"`
-	} `json:"usage"`
-}
-
-func (resp chatResponse) tokens() (Usage, error) {
-	if resp.Usage == nil {
-		return Usage{}, ErrUsage
-	}
-	u, err := validUsage(resp.Usage.In, resp.Usage.Out)
-	if err != nil || (resp.Usage.Total != nil && *resp.Usage.Total != u.Input+u.Output) {
-		return Usage{}, ErrUsage
-	}
-	return u, nil
-}
-func chatJSON(b []byte, r Request, emit func([]byte) error) (Usage, error) {
-	var resp chatResponse
-	if json.Unmarshal(b, &resp) != nil || resp.Error != nil || len(resp.Choices) != 1 {
-		return Usage{}, ErrProtocol
-	}
-	choice := resp.Choices[0]
-	if choice.Index != 0 || choice.Message.Role != "assistant" || choice.Finish == nil || !allowedFinish(*choice.Finish) {
-		return Usage{}, ErrProtocol
-	}
-	content := ""
-	if choice.Message.Content != nil {
-		content = *choice.Message.Content
-	} else if *choice.Finish != "content_filter" {
-		return Usage{}, ErrProtocol
-	}
-	u, err := resp.tokens()
-	if err != nil {
-		return Usage{}, err
-	}
-	return u, emitJSON(emit, reply(r, content, *choice.Finish, u))
 }

@@ -4,10 +4,12 @@ package observe
 import (
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"chy/gateway/internal/provider"
 	"github.com/google/uuid"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -134,9 +136,7 @@ func (w *recorder) FlushError() error {
 // Provider records one dispatch. model must come from the authorized catalog,
 // never the unvalidated request body. A nonpositive first means no output.
 func Provider(name, model, result string, elapsed, first time.Duration, in, out int64) {
-	switch name {
-	case "mock", "openai", "anthropic", "deepseek":
-	default:
+	if name != "mock" && !slices.Contains(provider.ProductionProviders(), name) {
 		name = "other"
 	}
 	if !modelName.MatchString(model) {
